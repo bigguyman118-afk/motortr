@@ -408,6 +408,7 @@ const RENKLER = {
   lacivert:'#1e3a8a', altin:'#fbbf24'
 };
 function renkCoz(r) { if (!r) return '#5eead4'; return RENKLER[r.toLowerCase()] || r; }
+const emojiMi = s => /\p{Extended_Pictographic}/u.test(s || '') || /[\u{1F1E6}-\u{1F1FF}]/u.test(s || '');
 
 const TUS_HARITASI = { ArrowRight:'Sag', ArrowLeft:'Sol', ArrowUp:'Yukari', ArrowDown:'Asagi', Space:'Bosluk' };
 for (let i = 0; i < 26; i++) { const h = String.fromCharCode(65 + i); TUS_HARITASI['Key' + h] = h; }
@@ -1517,7 +1518,7 @@ const _a5=programiAyristir;
 programiAyristir=function(kaynak){const e5={gorunum:[],kanat:[],boru:null},hata=[];
   const L=kaynak.split('\n').map((s,i)=>{if(!s.trim()||/^\s*(#|\/\/)/.test(s))return s;const{k,r}=oku(s);if(!['GORUNUM','KANAT','BORULAR'].includes(k))return s;
     const kotu=m=>{hata.push(`Satır ${i+1}: ${m}`);return '#'};
-    if(k==='GORUNUM'){if(r.length<2)return kotu('GORUNUM şöyle yazılır: GORUNUM oyuncu 🐱');e5.gorunum.push({isim:r[0],emoji:r[1]})}
+    if(k==='GORUNUM'){if(r.length<2)return kotu('GORUNUM şöyle yazılır: GORUNUM oyuncu 🐱');if(!emojiMi(r[1]))return kotu('GORUNUM için emoji yaz: GORUNUM oyuncu 🐱');e5.gorunum.push({isim:r[0],emoji:r[1]})}
     else if(k==='KANAT'){if(r.length<3)return kotu('KANAT şöyle yazılır: KANAT kus BOSLUK 330');e5.kanat.push({isim:r[0],tus:tusCoz(r[1].toUpperCase()),guc:+r[2],o:false,b:false})}
     else{if(r.length<3)return kotu('BORULAR şöyle yazılır: BORULAR 4 200 140 150 yesil');e5.boru={adet:+r[0],aralik:+r[1],bosluk:+r[2],hiz:+r[3]||150,renk:r[4]||'yesil'}}
     return '#'});
@@ -1706,7 +1707,7 @@ ayristir3D=function(kaynak){const g=[],mv=[],hata=[];let hiz=0,zip=0,pn=0;
   const L=kaynak.split('\n').map((s,i)=>{if(!s.trim()||/^\s*(#|\/\/)/.test(s))return s;const{k,r}=oku(s);if(!['GORUNUM','HAREKETLI','HIZ','ZIPLAMA','PARALAR'].includes(k))return s;
     const kotu=m=>{hata.push(`Satır ${i+1}: ${m}`);return '#'};
     switch(k){
-      case 'GORUNUM':if(r.length<2)return kotu('GORUNUM şöyle yazılır: GORUNUM oyuncu 🐱');g.push({isim:r[0],emoji:r[1]});break;
+      case 'GORUNUM':if(r.length<2)return kotu('GORUNUM şöyle yazılır: GORUNUM oyuncu 🐱');if(!emojiMi(r[1]))return kotu('GORUNUM için emoji yaz: GORUNUM oyuncu 🐱');g.push({isim:r[0],emoji:r[1]});break;
       case 'HIZ':if(!(+r[0]>0))return kotu('HIZ şöyle yazılır: HIZ 12');hiz=+r[0];break;
       case 'ZIPLAMA':if(!(+r[0]>0))return kotu('ZIPLAMA şöyle yazılır: ZIPLAMA 10');zip=+r[0];break;
       case 'PARALAR':if(!(+r[0]>0))return kotu('PARALAR şöyle yazılır: PARALAR 8');pn+=Math.min(60,+r[0]);break;
@@ -2395,6 +2396,8 @@ kullaniciKoduCalistir(ORNEKLER.platform);
     '2D güvenli komutlar: ARKAPLAN renk; YERCEKIMI sayi; CAN sayi; ZEMIN y yukseklik renk; OYUNCU isim x y [renk]; PLATFORM isim x y genislik [renk]; PARA isim x y; DUSMAN isim x y; HEDEF isim x y; KARE isim x y genislik yukseklik renk; DAIRE isim x y yaricap renk; HAREKET isim tus yon hiz; ZIPLA isim tus guc; GIDIP_GEL isim sol sag hiz; CARPISINCA isim1 isim2 eylem [deger]; YAZI isim x y renk puan metin; SURE saniye; HEDEF_SKOR sayi; PARALAR adet; MUZIK sakin|hareketli|kapali; GORUNUM isim emoji.',
     '3D güvenli komutlar (yalnızca kodun başında MOD 3D varsa): OYUNCU isim x y z [renk]; KUTU isim x y z boyut [renk]; KURE isim x y z yaricap renk; MODEL isim modelAdi x y z olcek [kati] [donus]; ISIK x y z renk siddet; KAMERA birinci|ucuncu|ustten; TEHLIKE isim x y z; LABIRENT hucre boy renk; CANAVAR isim x y z hiz; PARA isim x y z; DUSMAN isim x y z; HEDEF isim x y z; PARALAR adet; SURE saniye; HEDEF_SKOR sayi; YAZI isim x y renk puan metin; GORUNUM isim model:modelAdi [olcek]; HIZ sayi; ZIPLAMA sayi.',
     '2D kodda MODEL, KUTU, KURE, ISIK, KAMERA, TEHLIKE, LABIRENT ve CANAVAR kullanma. 3D kodda HAREKET, KARE, DAIRE ve PLATFORM kullanma; 3D hareket otomatiktir.',
+    '3D kodda GORUNUM yalnızca "GORUNUM isim model:modelAdi [olcek]" biçiminde kullanılır; 3D GORUNUM satırına emoji veya düz yazı yazma.',
+    'YAZI metni anlamlı ve Türkçe olsun; rastgele harf veya anlamsız kısa metin yazma.',
     'MODEL satırında modelAdi mutlaka şu hazır adlardan biri olmalı: agac cam cicek cali mantar dag gol kaya bulut palmiye kaktus kelebek kus ev kule kale cit kopru kapi cadir fener merdiven tabela bank kulube fabrika cami market araba roket tekne ucak kamyon tren helikopter gemi robot kardanadam kedi insan canavar zombi penguen ayi dinozor sandik varil masa bayrak kilic yildiz altin anahtar kitap elma kalkan.',
     '2D iskeleti: # Oyun; ARKAPLAN lacivert; YERCEKIMI 900; CAN 3; ZEMIN 370 30 gri; OYUNCU oyuncu 40 300; PLATFORM p1 200 290 120; PARA para1 250 260; DUSMAN dusman1 320 344; HEDEF bayrak 470 180; YAZI skor 20 30 beyaz 20 Skor: {SKOR}',
     '2D örnek satırları: HAREKET oyuncu SAG SAGA 220; HAREKET oyuncu SOL SOLA 220; ZIPLA oyuncu BOSLUK 520; CARPISINCA oyuncu para1 SKOR_EKLE 10; CARPISINCA oyuncu dusman* CAN_AZALT 1; GIDIP_GEL dusman1 200 400 80.',
