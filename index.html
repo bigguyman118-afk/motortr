@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#151824">
+<meta name="theme-color" content="#20211c">
 <title>MotorTR — Kod Yazmadan Türkçe Oyun Yap</title>
-<meta name="claude:search" content="Türkçe komutlarla 2D ve 3D oyun yapma aracı. Satır satır düz Türkçe komutlar yazılır, oyun yanında canlı çalışır. Koyu temalı kod editörü, oyun alanı, komut referansı ve adım adım Dil Okulu dersleri vardır. Scratch veya basit bir oyun motoru gibidir.">
+<meta name="claude:search" content="Türkçe komutlarla 2D ve 3D oyun yapma aracı. Satır satır düz Türkçe komutlar yazılır, oyun yanında canlı çalışır. Kâğıt ve mürekkep dokusunda bir atölye arayüzü, koyu kod editörü, oyun alanı, komut referansı ve adım adım dersler vardır. Scratch veya basit bir oyun motoru gibidir.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700,800&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
 <style>
   :root{
     --arka-plan:#0d0f16; --panel:#151824; --panel2:#1b1e2c; --kenar:#2a2f42;
@@ -171,38 +173,291 @@
     .ai-yaz textarea{font-size:16px;}
     .ai-alt{font-size:10.5px;padding:0 10px 8px;}
   }
+
+  /* ===== MOTORTR ATÖLYE KİMLİĞİ ===== */
+  :root{
+    color-scheme:light;
+    --font-display:'Cabinet Grotesk','Arial Narrow',sans-serif;
+    --font-body:'Satoshi','Avenir Next',sans-serif;
+    --font-code:'Cascadia Code','SFMono-Regular',Consolas,monospace;
+    --text-xs:clamp(.75rem,.72rem + .12vw,.875rem);
+    --text-sm:clamp(.875rem,.84rem + .16vw,1rem);
+    --text-base:clamp(1rem,.97rem + .16vw,1.125rem);
+    --text-lg:clamp(1.125rem,1.06rem + .35vw,1.45rem);
+    --text-xl:clamp(1.5rem,1.3rem + .8vw,2.15rem);
+    --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;
+    --space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;
+    --arka-plan:#f3ecdf;--panel:#fff8eb;--panel2:#e8ddce;--kenar:#c9bca9;
+    --vurgu:#235a50;--vurgu2:#b8462c;--sari:#d99b32;--metin:#20211c;--soluk:#5f594e;
+    --ink:#20211c;--ink-soft:#5f594e;--paper:#f3ecdf;--paper-deep:#e5d9c9;
+    --clay:#b8462c;--clay-dark:#96341f;--pine:#235a50;--cream:#fff8eb;
+    --editor:#1b1c18;--editor2:#26271f;--monitor:#141510;
+    --radius-sm:2px;--radius-md:4px;--radius-lg:6px;--radius-xl:8px;--radius-full:999px;
+    --transition-interactive:160ms cubic-bezier(.2,.8,.2,1);
+    --shadow-sm:0 2px 0 rgba(32,33,28,.13);
+    --shadow-md:4px 4px 0 rgba(32,33,28,.14);
+    --shadow-lg:8px 8px 0 rgba(32,33,28,.12);
+  }
+  html{background:var(--paper);}
+  body{
+    display:flex;flex-direction:column;min-height:100dvh;height:100dvh;overflow:hidden;
+    background:var(--paper);color:var(--metin);
+    font-family:var(--font-body);font-size:var(--text-base);line-height:1.55;
+  }
+  button,select,input,textarea{font-family:var(--font-body);}
+  button,select{border-radius:var(--radius-sm);border:1px solid var(--ink);}
+  button{box-shadow:2px 2px 0 rgba(32,33,28,.16);transition:transform var(--transition-interactive),box-shadow var(--transition-interactive),background var(--transition-interactive),color var(--transition-interactive);}
+  button:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 rgba(32,33,28,.2);}
+  button:active{transform:translate(1px,1px);box-shadow:none;}
+  button.birincil{background:var(--clay);color:var(--cream);border-color:var(--clay-dark);font-weight:800;}
+  button.birincil:hover{background:var(--clay-dark);}
+  button.tehlike{background:transparent;color:var(--clay-dark);border-color:var(--clay);}
+  button.tehlike:hover{background:#f0d8cf;}
+  button.ikincil{background:var(--panel);color:var(--ink);border-color:var(--kenar);}
+  button.ikincil:hover,select:hover{background:var(--panel2);border-color:var(--ink);}
+  select{background:var(--panel);color:var(--ink);border-color:var(--kenar);}
+  :focus-visible{outline:2px solid var(--clay);outline-offset:2px;}
+  ::selection{background:#e7b8a9;color:var(--ink);}
+
+  #sekmeler{
+    counter-reset:sekme;flex:none;display:flex;align-items:stretch;gap:2px;
+    height:52px;padding:0 18px;background:var(--ink);border:0;
+  }
+  #sekmeler button{
+    counter-increment:sekme;display:flex;align-items:center;gap:10px;
+    min-height:52px;padding:0 18px;border:0;border-radius:0;background:transparent;
+    color:#c9c0b0;box-shadow:none;font-size:var(--text-xs);font-weight:800;
+    letter-spacing:.075em;text-transform:uppercase;
+  }
+  #sekmeler button::before{content:counter(sekme,decimal-leading-zero);color:#8d8578;font-family:var(--font-code);font-size:10px;letter-spacing:.02em;}
+  #sekmeler button:hover{transform:none;background:#30312a;color:var(--cream);box-shadow:none;}
+  #sekmeler button.on{background:var(--paper);color:var(--ink);box-shadow:inset 0 3px 0 var(--clay);}
+  #sekmeler button.on::before{color:var(--clay);}
+  #sekmeler .kisa{display:none;}
+  #sekmeler::after{content:"TÜRKÇE KOMUT DİLİ / v8";margin-left:auto;display:flex;align-items:center;padding-right:2px;color:#8d8578;font-family:var(--font-code);font-size:10px;letter-spacing:.08em;}
+
+  header{
+    flex:none;display:grid;grid-template-columns:minmax(190px,270px) minmax(0,1fr);
+    align-items:start;gap:16px;padding:15px 20px 14px;background:var(--paper);border-bottom:2px solid var(--ink);
+  }
+  .marka-grup{display:flex;flex-direction:column;align-items:flex-start;gap:7px;}
+  header h1{
+    margin:0;white-space:nowrap;font-family:var(--font-display);
+    font-size:clamp(1.7rem,2.3vw,2.2rem);font-weight:800;line-height:.86;
+    letter-spacing:-.06em;text-transform:uppercase;
+  }
+  header h1 span{margin-left:.12em;color:var(--clay);}
+  header .aciklama{max-width:none;color:var(--soluk);font-size:var(--text-xs);line-height:1.35;}
+  .arac-grubu{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 16px;min-width:0;}
+  .arac-ana,.arac-yan{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;}
+  header select,header button{min-height:38px;font-size:var(--text-xs);padding:7px 11px;}
+  header button.birincil{min-width:94px;}
+  header input[type=file]{display:none;}
+
+  .govde{flex:1;min-height:0;height:auto!important;display:flex;background:var(--paper);}
+  .duzenleyici-sutun{width:44%;min-width:360px;min-height:0;background:var(--editor);border-right:2px solid var(--ink);}
+  .editor{background:var(--editor);}
+  #kod{
+    background:var(--editor);color:#f0e7d8;caret-color:#f0805d;
+    font-family:var(--font-code);font-size:14.5px;line-height:1.8;padding:18px 18px 24px;
+  }
+  #kod::selection{background:#724436;color:#fff8eb;}
+  #satirNo{
+    min-width:48px;padding:18px 9px 24px 10px;background:#171813;color:#737366;
+    border-right:1px solid #3b3c33;font-family:var(--font-code);font-size:14.5px;line-height:1.8;
+  }
+  #konsol{
+    height:156px;padding:12px 16px;background:#11120f;color:#b8b3a5;
+    border-top:1px solid #3b3c33;font-family:var(--font-code);font-size:12.5px;
+  }
+  #konsol .bilgi{color:#dcb267;}
+  #konsol .hata{color:#f18c6f;}
+  #konsol .satir{margin:3px 0;}
+
+  .sag-sutun{align-items:center;justify-content:flex-start;padding:20px;gap:16px;background:var(--paper);}
+  .durum-cubugu{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(760px,100%);
+    padding:0;gap:0;background:var(--ink);border:0;border-radius:0;color:var(--cream);
+    font-size:var(--text-xs);box-shadow:4px 4px 0 var(--paper-deep);
+  }
+  .durum-cubugu span{padding:10px 12px;white-space:nowrap;text-transform:uppercase;letter-spacing:.045em;}
+  .durum-cubugu span+span{border-left:1px solid #4e4e43;}
+  .durum-cubugu span b{display:inline-block;margin-left:6px;color:#e5b45e;font-family:var(--font-code);font-size:13px;font-variant-numeric:tabular-nums;}
+  #oyunKap{
+    width:min(760px,100%);padding:12px 12px 8px;background:var(--ink);
+    border:1px solid #0b0c09;border-radius:3px;box-shadow:8px 8px 0 var(--paper-deep);
+  }
+  #oyunAlani{display:block;width:100%;height:auto;max-width:100%;background:var(--monitor);border:1px solid #57594c;border-radius:0;}
+  #dokun{padding:10px 2px 2px;}
+  #dokun button{
+    width:50px;height:50px;border-radius:2px;border:1px solid #9f9788;
+    background:#303128;color:var(--cream);box-shadow:none;font-size:18px;
+  }
+  #dokun button.bas{background:var(--clay);border-color:var(--clay);color:var(--cream);}
+
+  .api-panel{
+    width:min(760px,100%);max-width:760px;padding:20px;background:var(--panel);
+    border:1px solid var(--ink);border-radius:0;box-shadow:4px 4px 0 var(--paper-deep);
+    font-size:var(--text-sm);line-height:1.65;
+  }
+  .api-panel h2{margin:0 0 12px;color:var(--pine);font-family:var(--font-display);font-size:var(--text-xl);font-weight:800;letter-spacing:-.035em;text-transform:uppercase;}
+  .api-panel code{background:#eadfce;color:var(--pine);border:1px solid #d3c3ae;border-radius:1px;padding:1px 4px;font-family:var(--font-code);font-size:.9em;}
+  .api-panel .satir-aciklama{color:var(--soluk);}
+  .api-panel details{border-top:1px solid var(--kenar);padding:2px 0;}
+  .api-panel details:first-of-type{border-top:2px solid var(--ink);}
+  .api-panel details summary{color:var(--ink);padding:10px 0;font-size:var(--text-sm);font-weight:800;list-style-position:outside;}
+  .api-panel details[open] summary{color:var(--clay-dark);}
+  .yeni{background:#e6be72;color:#3c2a0b;border-radius:1px;font-family:var(--font-code);font-size:9px;letter-spacing:.06em;}
+  details summary{color:var(--pine);}
+
+  #kutuphane,#ogretici{width:320px;min-width:290px;padding:18px;background:var(--panel);border-right:1px solid var(--ink);color:var(--ink);}
+  #kutuphane h2,#ogretici h2{color:var(--clay-dark);font-family:var(--font-display);font-size:var(--text-lg);font-weight:800;letter-spacing:-.02em;}
+  #kutuphane .soluk,#ogretici .soluk{color:var(--soluk);}
+  #kutuphane button,#ogretici button{background:var(--cream);color:var(--ink);border-color:var(--kenar);box-shadow:none;font-size:var(--text-xs);}
+  #kutuphane button:hover,#ogretici button:hover{background:var(--panel2);border-color:var(--ink);}
+  .ders{background:var(--cream);border:1px solid var(--kenar);border-radius:0;padding:12px;}
+  .ders.bitti{border-color:var(--pine);}
+  .ders h3{color:var(--pine);}
+  .ders code{background:#eadfce;color:var(--clay-dark);border:1px solid #d3c3ae;border-radius:1px;font-family:var(--font-code);}
+  .kapat{background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:none;}
+
+  #mobilAlt{background:var(--ink);border-top:1px solid #000;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));}
+  #mobilAlt button{background:#303128;color:#d5ccbc;border-color:#57584c;box-shadow:none;border-radius:1px;}
+  #mobilAlt button.on{background:var(--paper);color:var(--ink);border-color:var(--paper);}
+
+  #atolye{
+    --bg:#1c1d18;--pn:#25261f;--ln:#45473b;--tx:#f3ecdf;--ac:#c15a3b;
+    flex:1;min-height:0;height:auto!important;background:var(--bg);color:var(--tx);
+    font-family:var(--font-body);
+  }
+  #atolye .bar{background:var(--pn);border-bottom:1px solid var(--ln);padding:8px;gap:5px;}
+  #atolye button{
+    background:#303128;color:var(--tx);border:1px solid #56584a;border-radius:1px;
+    padding:7px 9px;box-shadow:none;font-family:var(--font-body);font-size:12px;
+  }
+  #atolye button:hover{background:#3b3c32;border-color:#898372;}
+  #atolye button.on{background:var(--ac);border-color:var(--ac);color:#17120e;}
+  #atolye #side{background:var(--pn);border-left:1px solid var(--ln);}
+  #atolye h4{color:#bdb4a4;letter-spacing:.08em;}
+  #atolye input[type=number],#atolye #mdAd,#atolye #nm{background:#171813;color:var(--tx);border-color:#555749;border-radius:1px;}
+  #atolye #tut{background:#171813f2;border-color:#67695a;border-radius:2px;}
+  #atolye #galeri{background:#171813f5;border-color:#67695a;border-radius:2px;}
+  #atolye .gc{background:#292a23;border-color:#555749;border-radius:2px;}
+  #atolye .gc .ik{filter:saturate(.85);}
+  #atolye #hud{background:#10110ed9;border:1px solid #4b4c40;border-radius:1px;color:#d7cfbf;}
+
+  #aiAsistan{flex:1;min-height:0;height:auto!important;background:var(--paper);}
+  .ai-kabuk{max-width:980px;padding:clamp(16px,3vw,32px);}
+  .ai-ust{padding-bottom:18px;border-bottom:2px solid var(--ink);align-items:flex-end;}
+  .ai-rozet{
+    display:inline-block;margin-bottom:10px;padding:3px 7px;background:transparent;
+    color:var(--clay-dark);border:1px solid var(--clay);border-radius:1px;
+    font-family:var(--font-code);font-size:10px;letter-spacing:.1em;
+  }
+  .ai-ust h2{margin:0;color:var(--ink);font-family:var(--font-display);font-size:var(--text-xl);font-weight:800;letter-spacing:-.04em;text-transform:uppercase;}
+  .ai-ust p{max-width:58ch;color:var(--soluk);font-size:var(--text-sm);line-height:1.55;}
+  .ai-kilit{padding:24px 0;}
+  .ai-kart{
+    width:min(560px,100%);padding:24px;background:var(--panel);border:1px solid var(--ink);
+    border-radius:0;box-shadow:6px 6px 0 var(--paper-deep);
+  }
+  .ai-kart h2{font-family:var(--font-display);font-size:var(--text-lg);font-weight:800;letter-spacing:-.02em;text-transform:uppercase;}
+  .ai-kart p{color:var(--soluk);font-size:var(--text-sm);}
+  .ai-alan label{color:var(--ink);font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+  .ai-alan input,.ai-alan select{background:var(--cream);color:var(--ink);border:1px solid var(--kenar);border-radius:1px;min-height:42px;}
+  .ai-not{color:var(--soluk) !important;}
+  .ai-sohbet{background:var(--cream);border:1px solid var(--ink);border-radius:0;box-shadow:4px 4px 0 var(--paper-deep);}
+  .ai-sohbet-ust{background:var(--panel2);border-bottom:1px solid var(--kenar);padding:10px 14px;}
+  .ai-sohbet-ust b{font-size:var(--text-sm);}
+  .ai-sohbet-ust span{color:var(--soluk);font-family:var(--font-code);font-size:10px;}
+  .ai-sohbet-ust button{background:var(--cream);border-color:var(--kenar);box-shadow:none;font-size:var(--text-xs);}
+  .ai-mesaj{border:1px solid var(--kenar);border-radius:1px;background:var(--paper);font-size:var(--text-sm);}
+  .ai-mesaj.asistan{background:var(--paper);}
+  .ai-mesaj.kullanici{align-self:flex-end;background:var(--clay);border-color:var(--clay-dark);color:var(--cream);}
+  .ai-mesaj.bilgi{border-style:dashed;color:var(--soluk);}
+  .ai-mesaj.hata{background:#f5ded6;border-color:#d9a092;color:#7e2a19;}
+  .ai-kod-btn{background:var(--ink);color:var(--cream);border-color:var(--ink);box-shadow:none;font-size:var(--text-xs);}
+  .ai-yaz{background:var(--panel2);border-top:1px solid var(--kenar);padding:10px 12px;}
+  .ai-yaz textarea{background:var(--cream);color:var(--ink);border:1px solid var(--kenar);border-radius:1px;font-size:var(--text-sm);}
+  .ai-alt{color:var(--soluk);}
+  .ai-durum{color:var(--pine);font-weight:700;}
+  .ai-durum.hata{color:var(--clay-dark);}
+
+  @media (min-width:901px) and (max-width:1250px){
+    header{grid-template-columns:1fr;gap:12px;}
+    .marka-grup{flex-direction:row;align-items:baseline;gap:14px;}
+    .arac-grubu{justify-content:flex-start;}
+  }
+
+  @media (max-width:900px){
+    body{height:100dvh;min-height:0;}
+    #sekmeler{height:48px;padding:0 8px;gap:0;}
+    #sekmeler button{flex:1;min-height:48px;justify-content:center;padding:0 6px;font-size:11px;letter-spacing:.03em;gap:5px;}
+    #sekmeler button::before{font-size:9px;}
+    #sekmeler .uzun{display:none;}
+    #sekmeler .kisa{display:inline;}
+    #sekmeler::after{display:none;}
+    header{display:block;padding:8px 10px;overflow:hidden;}
+    .marka-grup{display:none;}
+    .arac-grubu{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;}
+    .arac-grubu::-webkit-scrollbar{display:none;}
+    .arac-ana,.arac-yan{flex:none;flex-wrap:nowrap;}
+    header select,header button{min-height:44px;}
+    .duzenleyici-sutun{width:100%;min-width:0;border-right:0;}
+    .sag-sutun{padding:10px;gap:10px;}
+    .durum-cubugu{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .durum-cubugu span:nth-child(3){border-left:0;border-top:1px solid #4e4e43;}
+    .durum-cubugu span:nth-child(4){border-top:1px solid #4e4e43;}
+    #oyunKap{width:100%;padding:8px 8px 6px;box-shadow:4px 4px 0 var(--paper-deep);}
+    .api-panel{padding:16px;}
+    .api-panel h2{font-size:var(--text-lg);}
+    #kutuphane,#ogretici{width:auto;min-width:0;border-right:0;}
+    .ai-kabuk{padding:12px;}
+    .ai-ust{align-items:flex-start;}
+    .ai-ust h2{font-size:var(--text-lg);}
+    .ai-kart{padding:18px;box-shadow:4px 4px 0 var(--paper-deep);}
+    .ai-sohbet{box-shadow:3px 3px 0 var(--paper-deep);}
+  }
 </style>
 </head>
 <body data-sekme="oyun">
-<nav id="sekmeler"><button data-s="oyun" class="on">🎮 Oyun Stüdyosu</button><button data-s="atolye">🧊 Model Atölyesi</button><button data-s="ai">AI Asistan</button></nav>
+<nav id="sekmeler" aria-label="Çalışma alanları"><button data-s="oyun" class="on"><span class="uzun">Oyun Stüdyosu</span><span class="kisa">Oyun</span></button><button data-s="atolye"><span class="uzun">Model Atölyesi</span><span class="kisa">Model</span></button><button data-s="ai"><span class="uzun">Fikir Masası</span><span class="kisa">Fikir</span></button></nav>
 
 <header>
-  <h1>🎮 MotorTR</h1>
-  <div class="aciklama">Kod bilmeden oyun yap: her satır düz bir Türkçe komut.</div>
-  <select id="ornekSecici">
-    <option value="">— Örnek seç —</option>
-    <option value="bos">Boş Sahne</option>
-    <option value="platform">Platform Oyunu</option>
-    <option value="yakala">Yakala Oyunu</option>
-    <option value="kaydirmali">Kaydırmalı Dünya (Kamera) 🆕</option>
-  </select>
-  <select id="komutEkle" title="Komut ekle"><option value="">➕ Komut ekle</option></select>
-  <button class="birincil" id="calistirBtn">▶ Çalıştır</button>
-  <button class="ikincil" id="grafikBtn" title="Gerçek 3D / klasik görünüm">🖥 Gerçek 3D</button>
-  <button class="ikincil" id="duraklatBtn">⏸ Duraklat (P)</button>
-  <button class="tehlike" id="durdurBtn">⏹ Durdur</button>
-  <button class="ikincil" id="kutBtn">🎮 Kütüphane</button>
-  <button class="ikincil" id="ogrBtn">📚 Öğren</button>
-  <select id="yuvaSec" title="Kayıt yuvası veya dosya"><option value="1">Yuva 1</option><option value="2">Yuva 2</option><option value="3">Yuva 3</option><option value="dosya">Dosya (.txt)</option></select>
-  <button class="ikincil" id="indirBtn">💾 Kaydet</button>
-  <button class="ikincil" id="yukleBtn">📂 Yükle</button>
-  <input type="file" id="dosyaSecici" accept=".txt,.motortr" style="display:none;">
+  <div class="marka-grup">
+    <h1>MotorTR <span>Atölye</span></h1>
+    <div class="aciklama">Türkçe komutlarla oyun kurma masası.</div>
+  </div>
+  <div class="arac-grubu">
+    <div class="arac-ana">
+      <select id="ornekSecici" aria-label="Hazır örnek">
+        <option value="">— Örnek seç —</option>
+        <option value="bos">Boş Sahne</option>
+        <option value="platform">Platform Oyunu</option>
+        <option value="yakala">Yakala Oyunu</option>
+        <option value="kaydirmali">Kaydırmalı Dünya (Kamera)</option>
+      </select>
+      <select id="komutEkle" title="Komut ekle" aria-label="Komut ekle"><option value="">Komut ekle</option></select>
+      <button class="birincil" id="calistirBtn">Çalıştır</button>
+      <button class="ikincil" id="grafikBtn" title="Gerçek 3D / klasik görünüm">Gerçek 3D</button>
+      <button class="ikincil" id="duraklatBtn">Duraklat (P)</button>
+      <button class="tehlike" id="durdurBtn">Durdur</button>
+    </div>
+    <div class="arac-yan">
+      <button class="ikincil" id="kutBtn">Kütüphane</button>
+      <button class="ikincil" id="ogrBtn">Dersler</button>
+      <select id="yuvaSec" title="Kayıt yuvası veya dosya" aria-label="Kayıt yuvası veya dosya"><option value="1">Yuva 1</option><option value="2">Yuva 2</option><option value="3">Yuva 3</option><option value="dosya">Dosya (.txt)</option></select>
+      <button class="ikincil" id="indirBtn">Kaydet</button>
+      <button class="ikincil" id="yukleBtn">Yükle</button>
+      <input type="file" id="dosyaSecici" accept=".txt,.motortr" style="display:none;">
+    </div>
+  </div>
 </header>
 
 <div class="govde">
   <div class="duzenleyici-sutun">
     <div class="editor"><pre id="satirNo">1</pre><textarea id="kod" spellcheck="false" wrap="off"></textarea></div>
-    <div id="konsol"><div class="satir bilgi">🟢 Hazır. Her satıra bir komut yaz, sonra Çalıştır'a bas.</div></div>
+    <div id="konsol"><div class="satir bilgi">Hazır. Her satıra bir komut yaz, sonra Çalıştır'a bas.</div></div>
   </div>
 
   <div id="kutuphane" hidden></div>
@@ -219,7 +474,7 @@
     <div id="dokun"><div class="dsol"><button data-t="Yukari">▲</button><button data-t="Sol">◀</button><button data-t="Asagi">▼</button><button data-t="Sag">▶</button></div><div class="dsag"><button data-t="Bosluk" aria-label="Zıpla / Ateş">⤒</button><button data-t="F" aria-label="Ateş">🔥</button></div></div>
 
     <div class="api-panel">
-      <h2>📘 Komutlar</h2>
+      <h2>Komutlar</h2>
 
       <details open><summary>Genel Ayarlar</summary>
       <div class="satir-aciklama">
@@ -246,7 +501,7 @@
         <code>SINIRLA isim</code><span class="yeni">YENİ</span> — nesneyi dünya sınırları dışına çıkarmaz
       </div></details>
 
-      <details><summary>Kamera 🆕</summary>
+      <details><summary>Kamera</summary>
       <div class="satir-aciklama">
         <code>KAMERA_TAKIP isim</code> — kamera bu nesneyi takip eder (yatay kaydırma). <code>DUNYA_GENISLIK</code> ile birlikte kullanılır.
       </div></details>
@@ -263,13 +518,13 @@
         <code>MESAJ metin...</code>, <code>BASA_DON</code>, <code>SES_CAL efekt</code><span class="yeni">YENİ</span>
       </div></details>
 
-      <details><summary>Ses Efektleri 🆕</summary>
+      <details><summary>Ses Efektleri</summary>
       <div class="satir-aciklama">
         Dosya gerekmez, hazır efektler: <code>para</code>, <code>zipla</code>, <code>vurus</code>, <code>kazan</code>, <code>kaybet</code><br>
         Kullanım: <code>CARPISINCA oyuncu para SES_CAL para</code>
       </div></details>
 
-      <details><summary>Yeni Oyun Türleri 🆕</summary>
+      <details><summary>Yeni Oyun Türleri</summary>
       <div class="satir-aciklama">
         <code>OYUNCU isim x y renk</code> · <code>PLATFORM isim x y genislik</code> · <code>PARA isim x y</code> · <code>DUSMAN isim x y</code> · <code>HEDEF isim x y</code><br>
         <code>ATES isim tus hiz hedefOnek</code> — mermi atar (uzay oyunu)<br>
@@ -281,7 +536,7 @@
         <code>3D için:</code> <code>MOD 3D</code>, <code>KUTU</code>, <code>KURE</code>, <code>KAMERA birinci</code><br><code>LABIRENT n boy renk</code> — 3D labirent kurar<br><code>CANAVAR isim x y z hiz</code> — 3D’de kovalayan düşman<br><code>ATES oyuncu F hiz hedefOnek</code> — 3D’de mermi atar<br><code>DUSEREK_COK onek adet yaricap renk hiz</code> — 3D’de gökten düşen nesneler<br><code>SURE</code>, <code>HEDEF_SKOR</code> — 3D’de de çalışır
       </div></details>
 
-      <details><summary>Yeni (v6) 🆕</summary>
+      <details><summary>Yeni (v6)</summary>
       <div class="satir-aciklama">
         <code>SEVIYE 1</code>, <code>SEVIYE 2</code> — kodu seviyelere böler; ilk SEVIYE’den öncesi hepsinde geçerli<br>
         <code>GORUNUM isim 🐱</code> — nesneyi emoji yapar (<code>dusman*</code> grup)<br>
@@ -291,7 +546,7 @@
         Yeni sesler: <code>patla</code>, <code>guc</code>, <code>tik</code> · ➕ Komut ekle menüsü · 3 kayıt yuvası · dokunmatik tuşlar
       </div></details>
 
-      <details><summary>Yeni (v7) 🆕</summary>
+      <details><summary>Yeni (v7)</summary>
       <div class="satir-aciklama">
         <code>OYUNCU2 isim x y</code> — ikinci oyuncu (A D W S)<br>
         <code>PARALAR 8</code> — rastgele para dağıtır (2D ve 3D)<br>
@@ -300,7 +555,7 @@
         ⏸ Duraklat (P) · Rekor skoru · satır numaraları · parçacık efektleri
       </div></details>
 
-      <details><summary>Yeni (v8) 🆕 Modeller ve gerçek 3D</summary>
+      <details><summary>Yeni (v8) — Modeller ve gerçek 3D</summary>
       <div class="satir-aciklama">
         <code>MODEL isim modelAdi x y z olcek [kati] [donus]</code> — model yerleştirir (ev, agac, araba, kule, kaya, bulut hazır)<br>
         <code>GORUNUM oyuncu model:araba 0.6</code> — nesneye model giydirir<br>
@@ -350,20 +605,20 @@
 </div>
 </div>
 </div>
-<section id="aiAsistan" hidden aria-label="MotorTR AI Asistan">
+<section id="aiAsistan" hidden aria-label="MotorTR fikir masası">
   <div class="ai-kabuk">
     <div class="ai-ust">
       <div>
-        <span class="ai-rozet">YAPAY ZEKA</span>
-        <h2>MotorTR AI</h2>
-        <p>Oyun fikrini yaz; Türkçe komutlarla yol gösteren bir asistandan yardım al.</p>
+        <span class="ai-rozet">YARDIMCI</span>
+        <h2>Fikir Masası</h2>
+        <p>Oyun fikrini yaz; Türkçe komutlara dönüşen bir çalışma arkadaşından yardım al.</p>
       </div>
     </div>
 
     <div class="ai-kilit" id="aiKilit">
       <div class="ai-kart">
-        <h2>AI asistanını başlat</h2>
-        <p>AI özelliği için bir sağlayıcı ve API anahtarı gerekiyor. Anahtar kodda veya depoda tutulmaz; yalnızca bu sekmede, tarayıcı belleğinde kalır.</p>
+        <h2>Yardımcıyı başlat</h2>
+        <p>Yardımcıyı kullanmak için bir sağlayıcı ve API anahtarı gerekiyor. Anahtar kodda veya depoda tutulmaz; yalnızca bu sekmede, tarayıcı belleğinde kalır.</p>
         <div class="ai-alan">
           <label for="aiSaglayici">Sağlayıcı</label>
           <select id="aiSaglayici">
@@ -376,7 +631,7 @@
           <input id="aiAnahtar" type="password" autocomplete="off" spellcheck="false" placeholder="Anahtarını buraya gir">
         </div>
         <p class="ai-not" id="aiModelBilgi">Glassly modeli: glassly</p>
-        <button class="birincil ai-baslat" id="aiBaslat" type="button">AI'yi başlat</button>
+        <button class="birincil ai-baslat" id="aiBaslat" type="button">Yardımcıyı başlat</button>
         <p class="ai-not" id="aiKilitDurum" aria-live="polite">Anahtar yalnızca bu oturum için kullanılır; kaydedilmez.</p>
       </div>
     </div>
@@ -395,7 +650,7 @@
     </div>
   </div>
 </section>
-<div id="mobilAlt"><button data-m="kod">💻 Kod</button><button data-m="oyun" class="on">🎮 Oyun</button><button data-m="kut">📚 Kütüphane</button><button data-m="ogr">🎓 Dersler</button></div>
+<div id="mobilAlt"><button data-m="kod">Kod</button><button data-m="oyun" class="on">Oyun</button><button data-m="kut">Kütüphane</button><button data-m="ogr">Dersler</button></div>
 <script>
 /* ============================================================
    MOTORTR v2 — SATIR KOMUTLU ÇEKİRDEK MOTOR
@@ -2018,7 +2273,7 @@ const _m3y8=motor3.yukle;
 motor3.yukle=function(p){_m3y8.call(this,p);this.g3=false;if(GRAFIK_ACIK&&p.grafik!=='klasik'&&g3Hazir()){try{g3Kur(this);this.g3=true}catch(e){this.g3=false;log('⚠ Gerçek 3D başlatılamadı; klasik görünüm kullanılıyor.','hata')}}};
 const _m3c8=motor3.ciz;
 motor3.ciz=function(){if(this.g3){try{g3Ciz(this);return}catch(e){this.g3=false;log('⚠ Gerçek 3D hatası: '+e.message+' — klasik görünüme geçildi.','hata')}}_m3c8.call(this)};
-document.getElementById('grafikBtn').onclick=()=>{GRAFIK_ACIK=!GRAFIK_ACIK;document.getElementById('grafikBtn').textContent=GRAFIK_ACIK?'🖥 Gerçek 3D':'🖥 Klasik 3D';
+document.getElementById('grafikBtn').onclick=()=>{GRAFIK_ACIK=!GRAFIK_ACIK;document.getElementById('grafikBtn').textContent=GRAFIK_ACIK?'Gerçek 3D':'Klasik 3D';
   if(motor3.p){if(GRAFIK_ACIK&&g3Hazir()){try{g3Kur(motor3);motor3.g3=true}catch(e){motor3.g3=false}}else motor3.g3=false;if(!motor3.calisiyor&&AKTIF3)motor3.ciz()}};
 
 /* --- yeni 3D örnekler --- */
@@ -2046,6 +2301,25 @@ PARALAR 10
 SURE 50
 HEDEF_SKOR 100
 YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Süre: {SURE}`;
+ORNEKLER.araba3d=`# 3D Araba Yarışı: ok tuşlarıyla sür, altınları topla, bayrağa ulaş
+MOD 3D
+ARKAPLAN #87ceeb
+ZEMIN #4b5563
+OYUNCU araba 0 0 0
+GORUNUM araba model:araba 0.6
+KAMERA ucuncu
+HIZ 16
+ISIK 0 9 0 beyaz 0.8
+KUTU cit1 8 0 18 1 1.2 40 kirmizi
+KUTU cit2 -8 0 18 1 1.2 40 kirmizi
+PARA c1 0 1 8
+PARA c2 0 1 16
+PARA c3 0 1 24
+HEDEF finis 0 1 36
+SURE 45
+HEDEF_SKOR 30
+YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Süre: {SURE}
+YAZI kontrol 20 55 beyaz 16 Ok tuşlarıyla sür`;
 ORNEKLER.orman3d=`# Orman Hazinesi: ağaçların arasında altın topla, kurttan kaç
 MOD 3D
 ARKAPLAN #2b4a3a
@@ -2097,8 +2371,9 @@ HEDEF_SKOR 100
 YAZI bilgi 20 30 #1b4332 20 Skor: {SKOR}   Süre: {SURE}`;
 KUTUP[0][1].unshift(['koy3d','🏘️','Sihirli Köy','56 hazır modelden köy: kale, çam, çadır, robot oyuncu.']);
 KUTUP[0][1].unshift(['kasaba3d','🚗','Kasaba Turu','Araba modeliyle evler ve ağaçlar arasında altın topla (gerçek 3D).'],['orman3d','🌲','Orman Hazinesi','Ağaç modelleri, ışık ve gölge, kurttan kaç.']);
+KUTUP[0][1].unshift(['araba3d','🏁','3D Araba Yarışı','Ok tuşlarıyla araba sür, altınları topla, bayrağa ulaş.']);
 {const kp=document.getElementById('kutuphane');kp.innerHTML='<h2>🎮 Oyun Kütüphanesi</h2><p class="soluk">Bir oyunu aç, oyna, kodunu değiştirip kendi oyununu yap.</p>'+KUTUP.map(([b,L])=>`<h3 style="margin:6px 0 0;color:var(--vurgu)">${b}</h3>`+L.map(([id,em,ad,ac])=>`<div class="ders"><h3>${em} ${ad}</h3><p>${ac}</p><button data-id="${id}">▶ Oyna</button></div>`).join('')).join('');
-  const s=document.getElementById('ornekSecici');[['koy3d','3D Sihirli Köy 🆕'],['kasaba3d','3D Kasaba Turu 🆕'],['orman3d','3D Orman Hazinesi 🆕']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)})}
+  const s=document.getElementById('ornekSecici');[['araba3d','3D Araba Yarışı 🆕'],['koy3d','3D Sihirli Köy 🆕'],['kasaba3d','3D Kasaba Turu 🆕'],['orman3d','3D Orman Hazinesi 🆕']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)})}
 DERSLER.push(
 {b:'20 · Modeller ve gerçek 3D',a:'<code>MODEL isim modelAdi x y z olcek [kati] [donus]</code> hazır modeli yerleştirir; <code>kati</code> yazarsan çarpılabilir olur. <code>GORUNUM oyuncu model:araba 0.6</code> oyuncuya model giydirir. <code>ISIK x y z renk siddet</code> ışık ekler. Modelleri 🧊 Model Atölyesi’nde sen yaparsın.',k:ORNEKLER.kasaba3d,g:'ev1 yerine bir kule koy (model adını kule yap).',i:'MODEL ev1 kule 9 0 7 1 kati',c:s=>/^MODEL EV1 KULE /m.test(s)},
 {b:'21 · Atölyeden oyuna',a:'🧊 Model Atölyesi’nde 🎮 Oyuncu, 🪙 Para, 🏁 Hedef işaretçilerini ve Küp (zemin/duvar) şekillerini yerleştir, <b>🎮 Oyuna aktar</b>a bas: sahnen oyun koduna dönüşür ve hemen oynanır.',k:'MOD 3D\nZEMIN yesil\nOYUNCU oyuncu 0 0 0\nMODEL agac1 agac 4 0 4 1',g:'Sekmeyi aç, bir şekil ekle ve 🎮 Oyuna aktar’a bas, sonra buradan Kontrol et’e dön.',i:'Aktarılan kod KUTU, KURE veya MODEL satırları içerir.',c:s=>/ATOLYESI/.test(s)});
@@ -2396,6 +2671,8 @@ kullaniciKoduCalistir(ORNEKLER.platform);
     '2D güvenli komutlar: ARKAPLAN renk; YERCEKIMI sayi; CAN sayi; ZEMIN y yukseklik renk; OYUNCU isim x y [renk]; PLATFORM isim x y genislik [renk]; PARA isim x y; DUSMAN isim x y; HEDEF isim x y; KARE isim x y genislik yukseklik renk; DAIRE isim x y yaricap renk; HAREKET isim tus yon hiz; ZIPLA isim tus guc; GIDIP_GEL isim sol sag hiz; CARPISINCA isim1 isim2 eylem [deger]; YAZI isim x y renk puan metin; SURE saniye; HEDEF_SKOR sayi; PARALAR adet; MUZIK sakin|hareketli|kapali; GORUNUM isim emoji.',
     '3D güvenli komutlar (yalnızca kodun başında MOD 3D varsa): OYUNCU isim x y z [renk]; KUTU isim x y z boyut [renk]; KURE isim x y z yaricap renk; MODEL isim modelAdi x y z olcek [kati] [donus]; ISIK x y z renk siddet; KAMERA birinci|ucuncu|ustten; TEHLIKE isim x y z; LABIRENT hucre boy renk; CANAVAR isim x y z hiz; PARA isim x y z; DUSMAN isim x y z; HEDEF isim x y z; PARALAR adet; SURE saniye; HEDEF_SKOR sayi; YAZI isim x y renk puan metin; GORUNUM isim model:modelAdi [olcek]; HIZ sayi; ZIPLAMA sayi.',
     '2D kodda MODEL, KUTU, KURE, ISIK, KAMERA, TEHLIKE, LABIRENT ve CANAVAR kullanma. 3D kodda HAREKET, KARE, DAIRE ve PLATFORM kullanma; 3D hareket otomatiktir.',
+    '3D oyuncu ok tuşlarıyla kontrol edilir: ↑ ileri, ↓ geri, ← ve → dön, A/D yana. Kullanıcı 3D oyunu ok tuşlarıyla kontrol etmek isterse bunu destekle; "3D oyunlarda ok tuşları desteklenmiyor" deme ve 3D koda HAREKET ekleme.',
+    '3D araba yarışı istenirse "OYUNCU araba 0 0 0" ve "GORUNUM araba model:araba 0.6" kullan; araba modelini oyuncunun üstüne ayrıca "MODEL ... kati" olarak koyma. HIZ, KAMERA ucuncu, PARA ve HEDEF ile yarış kur.',
     '3D kodda GORUNUM yalnızca "GORUNUM isim model:modelAdi [olcek]" biçiminde kullanılır; 3D GORUNUM satırına emoji veya düz yazı yazma.',
     'YAZI metni anlamlı ve Türkçe olsun; rastgele harf veya anlamsız kısa metin yazma.',
     'MODEL satırında modelAdi mutlaka şu hazır adlardan biri olmalı: agac cam cicek cali mantar dag gol kaya bulut palmiye kaktus kelebek kus ev kule kale cit kopru kapi cadir fener merdiven tabela bank kulube fabrika cami market araba roket tekne ucak kamyon tren helikopter gemi robot kardanadam kedi insan canavar zombi penguen ayi dinozor sandik varil masa bayrak kilic yildiz altin anahtar kitap elma kalkan.',
