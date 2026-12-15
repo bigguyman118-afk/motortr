@@ -2159,11 +2159,13 @@ function modalMove(x,y){
 }
 // Girdi
 const ptrs=new Map();let moved=0,lastPinch=0,lastMid=null;
+const arayuzde=e=>!!(e.target&&e.target.closest&&e.target.closest('#galeri,#tut'));
 vp.addEventListener('contextmenu',e=>e.preventDefault());
-vp.addEventListener('pointerdown',e=>{vp.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey});moved=0;
+vp.addEventListener('pointerdown',e=>{if(arayuzde(e))return;vp.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey});moved=0;
  if(sculptOn&&sel&&sel.userData.t!=='light'&&e.button===0&&!mode&&ptrs.size===1&&pick(e))sculpting=true;
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];lastPinch=Math.hypot(a.x-b.x,a.y-b.y);lastMid=[(a.x+b.x)/2,(a.y+b.y)/2]}});
 vp.addEventListener('pointermove',e=>{
+ if(arayuzde(e))return;
  const p=ptrs.get(e.pointerId);const rc=vp.getBoundingClientRect();
  if(mode){modalMove(e.clientX-rc.left,e.clientY-rc.top);return}
  if(sculpting){sculpt(e);return}
@@ -2174,6 +2176,7 @@ vp.addEventListener('pointermove',e=>{
  updCam();
 });
 vp.addEventListener('pointerup',e=>{
+ if(arayuzde(e))return;
  const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);
  if(sculpting){sculpting=false;sel.geometry.computeBoundingSphere();push();return}
  if(mode&&start){end();push();return}if(mode){return}
@@ -2181,7 +2184,7 @@ vp.addEventListener('pointerup',e=>{
   ray.setFromCamera(new THREE.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),cam);
   const h=ray.intersectObjects(objs);select(h.length?h[0].object:null)}
 });
-vp.addEventListener('wheel',e=>{e.preventDefault();rad=Math.min(80,Math.max(1.5,rad*(1+e.deltaY*0.001)));updCam()},{passive:false});
+vp.addEventListener('wheel',e=>{if(arayuzde(e))return;e.preventDefault();rad=Math.min(80,Math.max(1.5,rad*(1+e.deltaY*0.001)));updCam()},{passive:false});
 addEventListener('keydown',e=>{
  if(!acik()||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const k=e.key.toLowerCase();
  if((e.ctrlKey||e.metaKey)&&(k==='z'||k==='y')){e.preventDefault();restore(k==='y'||e.shiftKey?hi+1:hi-1);return}
@@ -2280,20 +2283,23 @@ function oyunaAktar(){const L=['# 🧊 Model Atölyesi’nden aktarıldı','MOD 
 let mdSay=0,galKat='hepsi';
 const gal=document.createElement('div');gal.id='galeri';gal.hidden=true;vp.appendChild(gal);
 const KATL=[['hepsi','Hepsi'],['doga','🌳 Doğa'],['yapi','🏠 Yapı'],['arac','🚗 Araç'],['karakter','🤖 Karakter'],['esya','🧰 Eşya'],['benim','⭐ Benim']];
+function galeriKapat(){gal.hidden=true}
 function galeriCiz(){gal.innerHTML='';const bas=document.createElement('div');bas.className='gb';const bt=document.createElement('b');bt.textContent='📚 Hazır Modeller';bas.appendChild(bt);
   KATL.forEach(([k,ad])=>{const b=document.createElement('button');b.textContent=ad;if(k===galKat)b.className='on';b.onclick=()=>{galKat=k;galeriCiz()};bas.appendChild(b)});
-  const x=document.createElement('button');x.textContent='✕';x.style.marginLeft='auto';x.onclick=()=>{gal.hidden=true};bas.appendChild(x);gal.appendChild(bas);
+  const x=document.createElement('button');x.textContent='✕ Kapat';x.setAttribute('aria-label','Hazır modeller galerisini kapat');x.style.marginLeft='auto';x.onclick=galeriKapat;bas.appendChild(x);gal.appendChild(bas);
   const g=document.createElement('div');g.className='gg';
   MODELLER.forEach((P,ad)=>{const M=HMETA[ad],kat=M?M[2]:'benim';if(galKat!=='hepsi'&&galKat!==kat)return;const b=modelBoyut(ad);if(!b)return;
     const c=document.createElement('div');c.className='gc',ik=document.createElement('div'),n2=document.createElement('div'),bo=document.createElement('div'),bb=document.createElement('button');
     ik.className='ik';ik.textContent=M?M[0]:'📦';n2.className='ad';n2.textContent=M?M[1]:ad;bo.className='bo';bo.textContent=b.w.toFixed(1)+' × '+b.h.toFixed(1)+' × '+b.d.toFixed(1);bb.textContent='➕ Ekle';bb.onclick=()=>sahneyeEkle(ad);
     c.appendChild(ik);c.appendChild(n2);c.appendChild(bo);c.appendChild(bb);g.appendChild(c)});
   gal.appendChild(g)}
-function galeriAc(){galeriCiz();gal.hidden=false}
+function galeriAc(){if(ti>=0)tgo(-1);galeriCiz();gal.hidden=false}
 function sahneyeEkle(ad){const b=modelBoyut(ad);if(!b)return;BEK=ad;add('model');const m=objs[objs.length-1],M=HMETA[ad];
-  m.position.set(Math.round(tgt.x),b.h/2,Math.round(tgt.z));m.name=(M?M[1]:ad)+'.'+String(++mdSay).padStart(3,'0');push();ui();gal.hidden=true;
+  m.position.set(Math.round(tgt.x),b.h/2,Math.round(tgt.z));m.name=(M?M[1]:ad)+'.'+String(++mdSay).padStart(3,'0');push();ui();galeriKapat();
   hudYaz('➕ '+m.name+' eklendi. G taşı, R döndür, S ölçekle. Oyunda MODEL olarak aktarılır.')}
-$('bgal').onclick=()=>{if(gal.hidden)galeriAc();else gal.hidden=true};
+$('bgal').onclick=()=>{if(gal.hidden)galeriAc();else galeriKapat()};
+const _bhelp=$('bhelp').onclick;$('bhelp').onclick=()=>{galeriKapat();_bhelp()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!gal.hidden){e.preventDefault();galeriKapat()}});
 function modelAc(o){/* model nesnesini parçalara aç (kaydetme için) */const P=MODELLER.get(o.userData.ad),b=modelBoyut(o.userData.ad);if(!P||!b)return[];const ym=b.minY+b.h/2,O=new THREE.Matrix4().compose(o.position,o.quaternion,o.scale),m4=new THREE.Matrix4(),pp=new THREE.Vector3(),qq=new THREE.Quaternion(),ss=new THREE.Vector3(),e=new THREE.Euler();
   return P.map(d=>{m4.compose(new THREE.Vector3(d.p[0]-b.cx,d.p[1]-ym,d.p[2]-b.cz),new THREE.Quaternion().setFromEuler(new THREE.Euler(d.r[0],d.r[1],d.r[2])),new THREE.Vector3(d.s[0],d.s[1],d.s[2]));m4.premultiply(O);m4.decompose(pp,qq,ss);e.setFromQuaternion(qq,'XYZ');
     return{t:d.t,p:pp.toArray(),r:[e.x,e.y,e.z],s:ss.toArray(),c:d.c,m:d.m,q:d.q,g:d.g}})}
