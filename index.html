@@ -987,7 +987,7 @@ function ayristir3D(kaynak){
       case 'YAZI':p.yazi.push({x:+r[1],y:+r[2],renk:renkCoz(r[3]),puan:+r[4]||20,metin:r.slice(5).join(' ')});break;
       case 'CARPISINCA':if(r[2]==='bitir'){if(r[3])kt(r[0],r[1],'MESAJ '+r.slice(3).join(' '));kt(r[0],r[1],'BITIR')}
         else kt(r[0],r[1],r[2].toUpperCase()+' '+r.slice(3).join(' '));break;
-      default:hata.push(['KARE','DAIRE'].includes(k)?`Satır ${n}: 3D modunda ${k==='KARE'?'KARE yerine KUTU':'DAIRE yerine KURE'} kullan.`:(KOMUTLAR.includes(k)?`Satır ${n}: "${k}" komutu 3D modunda kullanılmıyor. 3D'de hareket otomatik: ↑↓ yürü, ←→ dön, A/D yana.`:`Satır ${n}: bilinmeyen komut "${k}"${oneri(k)}`))}});
+      default:hata.push(['KARE','DAIRE'].includes(k)?`Satır ${n}: 3D modunda ${k==='KARE'?'KARE yerine KUTU':'DAIRE yerine KURE'} kullan.`:(KOMUTLAR.includes(k)?`Satır ${n}: "${k}" komutu 3D modunda kullanılmıyor.${k==='HAREKET'?" 3D'de hareket otomatik: ↑↓ yürü, ←→ dön, A/D yana.":''}`:`Satır ${n}: bilinmeyen komut "${k}"${oneri(k)}`))}});
   p.can=p.can||0;return{p,hata}}
 
 const motor3={calisiyor:false,
