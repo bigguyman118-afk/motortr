@@ -2356,11 +2356,16 @@ kullaniciKoduCalistir(ORNEKLER.platform);
     'Sen MotorTR oyun stüdyosunun Türkçe AI asistanısın.',
     'Kullanıcı kod bilmeden satır satır Türkçe komutlarla 2D ve 3D oyun yapar.',
     'Yanıtlarını Türkçe, kısa ve uygulanabilir ver.',
-    'Gerekirse MotorTR komutlarıyla çalışan kod bloğu ver; kod bloğunu ```motortr ... ``` biçiminde yaz.',
-    'Bilinen komutlar: ARKAPLAN, YERCEKIMI, CAN, KARE, DAIRE, ZEMIN, YAZI, OYUNCU, PLATFORM, DUSMAN, PARA, HEDEF, HAREKET, ZIPLA, GIDIP_GEL, CARPISINCA, MODEL, KUTU, KURE, ISIK.',
-    '3D modunda HAREKET kullanılmaz; 3D hareket otomatiktir. Emin olmadığın komutu uydurma.',
-    'Kullanıcı senden kod istemediyse yalnızca açıklama veya öneri ver.'
-  ].join(' ');
+    'Kod istendiğinde yalnızca tek ve eksiksiz bir ```motortr ... ``` bloğu ver. Blok dışına kod, "..." veya "Satır ..." yazma. Kodu yarım bırakma.',
+    'Her satır tek komut olsun. Açıklama satırı # ile başlar.',
+    '2D komutları: ARKAPLAN renk; YERCEKIMI sayi; CAN sayi; ZEMIN y yukseklik renk; OYUNCU isim x y [renk]; PLATFORM isim x y genislik [renk]; PARA isim x y; DUSMAN isim x y; HEDEF isim x y; KARE isim x y genislik yukseklik renk; DAIRE isim x y yaricap renk; HAREKET isim tus yon hiz; ZIPLA isim tus guc; GIDIP_GEL isim sol sag hiz; CARPISINCA isim1 isim2 eylem [deger]; YAZI isim x y renk puan metin.',
+    '3D komutları yalnızca kodun başında MOD 3D varsa kullanılabilir: OYUNCU isim x y z [renk]; KUTU isim x y z boyut [renk]; KURE isim x y z yaricap renk; MODEL isim modelAdi x y z olcek; ISIK x y z renk siddet; KAMERA birinci|ucuncu|ustten; TEHLIKE isim x y z; LABIRENT hucre boy renk; CANAVAR isim x y z hiz. 2D kodda MODEL, KUTU, KURE, ISIK, KAMERA, TEHLIKE, LABIRENT ve CANAVAR kullanma.',
+    '3D modunda HAREKET, KARE ve DAIRE kullanılmaz; 3D hareket otomatiktir (ok tuşları ve A/D).',
+    '2D örnek satırları: # Basit oyun; ARKAPLAN lacivert; YERCEKIMI 900; CAN 3; ZEMIN 370 30 gri; OYUNCU oyuncu 40 300; PLATFORM p1 200 290 120; PARA para1 250 260; DUSMAN dusman1 320 344; HEDEF bayrak 470 180; YAZI skor 20 30 beyaz 20 Skor: {SKOR}',
+    '3D örnek satırları: # Basit 3D oyun; MOD 3D; ARKAPLAN #87ceeb; ZEMIN yesil; OYUNCU oyuncu 0 0 0; KUTU kutu1 3 0 6 2 kirmizi; PARA c1 0 1 4; DUSMAN d1 3 0 5; HEDEF bayrak 0 1 8',
+    'Renkler: kirmizi, yesil, mavi, sari, turuncu, mor, pembe, turkuaz, beyaz, siyah, gri, kahverengi, lacivert, altin veya #rrggbb.',
+    'Emin olmadığın komutu veya parametreyi uydurma. Kullanıcı kod istemediyse yalnızca açıklama veya öneri ver.'
+  ].join('\n');
   const durum = { saglayici: 'glassly', anahtar: '', mesajlar: [], basladi: false, mesgul: false };
 
   function durumYaz(metin, hata) {
@@ -2383,11 +2388,17 @@ kullaniciKoduCalistir(ORNEKLER.platform);
     const m = String(metin || '').match(/```(?:motortr|motor-tr|txt)?\s*\n?([\s\S]*?)```/i);
     return m ? m[1].trim() : '';
   }
+  function kodTamMi(kod) {
+    const satirlar = String(kod || '').split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith('#') && !s.startsWith('//'));
+    const komutlar = satirlar.map(s => s.split(/\s+/)[0].toUpperCase());
+    return /^\s*MOD\s+3\s*D\b/im.test(kod) || (satirlar.length >= 5 && komutlar.includes('OYUNCU'));
+  }
   function koduAktar(kod) {
     const editor = $('kod');
     if (!editor || !kod) return;
+    const tam = kodTamMi(kod);
     const mevcut = editor.value.replace(/\s*$/, '');
-    editor.value = mevcut ? mevcut + '\n\n' + kod + '\n' : kod + '\n';
+    editor.value = tam ? kod.trim() + '\n' : (mevcut ? mevcut + '\n\n' + kod.trim() + '\n' : kod.trim() + '\n');
     editor.dispatchEvent(new Event('input', { bubbles: true }));
     const oyun = document.querySelector('#sekmeler button[data-s="oyun"]');
     if (oyun) oyun.click();
@@ -2404,7 +2415,7 @@ kullaniciKoduCalistir(ORNEKLER.platform);
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'ikincil ai-kod-btn';
-        b.textContent = 'Kodu editöre ekle';
+        b.textContent = kodTamMi(kod) ? 'Kodu editöre aktar' : 'Kodu sonuna ekle';
         b.onclick = () => koduAktar(kod);
         d.appendChild(b);
       }
@@ -2471,7 +2482,7 @@ kullaniciKoduCalistir(ORNEKLER.platform);
         body: JSON.stringify({
           model: cfg.model,
           messages: [{ role: 'system', content: SISTEM }, ...gecmis],
-          max_tokens: 512
+          max_tokens: 1400
         }),
         signal: kontrol.signal
       });
