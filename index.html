@@ -116,10 +116,65 @@
     #atolye{flex:1;height:auto;min-height:0;} #atolye .bar{flex-wrap:nowrap;overflow-x:auto;max-height:none;scrollbar-width:none;} #atolye .bar>*{flex:none;} #atolye button{min-height:40px;}
     #atolye input[type=number],#atolye #mdAd{font-size:16px;} #atolye #side{height:38%;} #atolye .gb button{min-height:36px;}
   }
+
+  /* ===== AI Asistan ===== */
+  #aiAsistan{display:flex;flex-direction:column;height:calc(100vh - 40px);background:var(--arka-plan);overflow:hidden;}
+  #aiAsistan[hidden]{display:none;}
+  #aiAsistan *{box-sizing:border-box;}
+  .ai-kabuk{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;max-width:980px;margin:0 auto;padding:20px;}
+  .ai-ust{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--kenar);}
+  .ai-ust h2{font-size:20px;margin:0 0 4px;color:var(--metin);}
+  .ai-ust p{margin:0;color:var(--soluk);font-size:13px;line-height:1.5;}
+  .ai-rozet{display:inline-block;background:var(--vurgu);color:#0a0c12;font-size:10px;font-weight:800;letter-spacing:.08em;border-radius:999px;padding:3px 8px;margin-bottom:8px;}
+  .ai-kilit{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .ai-kilit[hidden]{display:none;}
+  .ai-kart{width:min(520px,100%);background:var(--panel);border:1px solid var(--kenar);border-radius:14px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25);}
+  .ai-kart h2{font-size:19px;margin:0 0 8px;}
+  .ai-kart p{color:var(--soluk);font-size:13px;line-height:1.6;margin:0 0 14px;}
+  .ai-alan{display:flex;flex-direction:column;gap:6px;margin:12px 0;}
+  .ai-alan label{font-size:12px;color:var(--soluk);font-weight:600;}
+  .ai-alan input,.ai-alan select{width:100%;min-height:40px;background:var(--panel2);color:var(--metin);border:1px solid var(--kenar);border-radius:7px;padding:8px 10px;font:inherit;}
+  .ai-kart .ai-baslat{width:100%;margin-top:6px;min-height:42px;}
+  .ai-not{font-size:11.5px !important;color:var(--soluk);line-height:1.55 !important;margin:14px 0 0 !important;}
+  .ai-sohbet{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--kenar);border-radius:12px;overflow:hidden;}
+  .ai-sohbet[hidden]{display:none;}
+  .ai-sohbet-ust{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--kenar);background:var(--panel2);}
+  .ai-sohbet-ust b{font-size:13px;}
+  .ai-sohbet-ust span{color:var(--soluk);font-size:11px;}
+  .ai-sohbet-ust .ai-eylemler{display:flex;gap:6px;}
+  .ai-sohbet-ust button{padding:5px 9px;font-size:11px;}
+  .ai-mesajlar{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;}
+  .ai-mesaj{max-width:88%;border:1px solid var(--kenar);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .ai-mesaj.asistan{align-self:flex-start;background:var(--panel2);}
+  .ai-mesaj.kullanici{align-self:flex-end;background:#123b36;border-color:#1f6b60;color:#d9fff8;}
+  .ai-mesaj.bilgi{align-self:flex-start;border-style:dashed;color:var(--soluk);}
+  .ai-mesaj.hata{align-self:stretch;max-width:100%;background:#351923;border-color:#713247;color:#fecdd3;font-size:12.5px;}
+  .ai-kod-btn{margin-top:9px;padding:5px 9px;font-size:11px;}
+  .ai-yaz{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--kenar);background:var(--panel2);align-items:flex-end;}
+  .ai-yaz textarea{flex:1;min-height:46px;max-height:160px;resize:vertical;background:var(--arka-plan);color:var(--metin);border:1px solid var(--kenar);border-radius:8px;padding:10px;font:inherit;font-size:13px;line-height:1.5;}
+  .ai-yaz button{min-height:46px;white-space:nowrap;}
+  .ai-alt{display:flex;justify-content:space-between;gap:10px;padding:0 14px 10px;font-size:11px;color:var(--soluk);line-height:1.4;}
+  .ai-alt span:last-child{text-align:right;}
+  .ai-durum{color:var(--vurgu);}
+  .ai-durum.hata{color:#fca5a5;}
+  body[data-sekme="ai"] #mobilAlt{display:none;}
+  @media (max-width:900px){
+    #aiAsistan{flex:1;height:auto;min-height:0;}
+    .ai-kabuk{padding:10px;}
+    .ai-ust{padding:4px 2px 10px;}
+    .ai-ust h2{font-size:18px;}
+    .ai-kilit{padding:8px;}
+    .ai-kart{padding:18px;}
+    .ai-sohbet-ust{align-items:flex-start;flex-wrap:wrap;}
+    .ai-mesaj{max-width:94%;}
+    .ai-yaz{padding:8px;}
+    .ai-yaz textarea{font-size:16px;}
+    .ai-alt{font-size:10.5px;padding:0 10px 8px;}
+  }
 </style>
 </head>
 <body data-sekme="oyun">
-<nav id="sekmeler"><button data-s="oyun" class="on">🎮 Oyun Stüdyosu</button><button data-s="atolye">🧊 Model Atölyesi</button></nav>
+<nav id="sekmeler"><button data-s="oyun" class="on">🎮 Oyun Stüdyosu</button><button data-s="atolye">🧊 Model Atölyesi</button><button data-s="ai">AI Asistan</button></nav>
 
 <header>
   <h1>🎮 MotorTR</h1>
@@ -295,6 +350,51 @@
 </div>
 </div>
 </div>
+<section id="aiAsistan" hidden aria-label="MotorTR AI Asistan">
+  <div class="ai-kabuk">
+    <div class="ai-ust">
+      <div>
+        <span class="ai-rozet">YAPAY ZEKA</span>
+        <h2>MotorTR AI</h2>
+        <p>Oyun fikrini yaz; Türkçe komutlarla yol gösteren bir asistandan yardım al.</p>
+      </div>
+    </div>
+
+    <div class="ai-kilit" id="aiKilit">
+      <div class="ai-kart">
+        <h2>AI asistanını başlat</h2>
+        <p>AI özelliği için bir sağlayıcı ve API anahtarı gerekiyor. Anahtar kodda veya depoda tutulmaz; yalnızca bu sekmede, tarayıcı belleğinde kalır.</p>
+        <div class="ai-alan">
+          <label for="aiSaglayici">Sağlayıcı</label>
+          <select id="aiSaglayici">
+            <option value="glassly">Glassly (OpenAI uyumlu)</option>
+            <option value="gemini">Gemini</option>
+          </select>
+        </div>
+        <div class="ai-alan">
+          <label for="aiAnahtar">API anahtarı</label>
+          <input id="aiAnahtar" type="password" autocomplete="off" spellcheck="false" placeholder="Anahtarını buraya gir">
+        </div>
+        <p class="ai-not" id="aiModelBilgi">Glassly modeli: glassly</p>
+        <button class="birincil ai-baslat" id="aiBaslat" type="button">AI'yi başlat</button>
+        <p class="ai-not" id="aiKilitDurum" aria-live="polite">Anahtar yalnızca bu oturum için kullanılır; kaydedilmez.</p>
+      </div>
+    </div>
+
+    <div class="ai-sohbet" id="aiSohbet" hidden>
+      <div class="ai-sohbet-ust">
+        <div><b id="aiAktifAd">Glassly</b> <span id="aiAktifModel">glassly</span></div>
+        <div class="ai-eylemler"><button class="ikincil" id="aiAnahtarDegistir" type="button">Anahtarı değiştir</button><button class="ikincil" id="aiYeni" type="button">Yeni sohbet</button></div>
+      </div>
+      <div class="ai-mesajlar" id="aiMesajlar" aria-live="polite"></div>
+      <form class="ai-yaz" id="aiForm">
+        <textarea id="aiSoru" rows="2" maxlength="4000" placeholder="Örn: 3D engelli bir parkur oyunu kur."></textarea>
+        <button class="birincil" id="aiGonder" type="submit">Gönder</button>
+      </form>
+      <div class="ai-alt"><span class="ai-durum" id="aiDurum">Hazır.</span><span>Enter: gönder · Shift+Enter: yeni satır</span></div>
+    </div>
+  </div>
+</section>
 <div id="mobilAlt"><button data-m="kod">💻 Kod</button><button data-m="oyun" class="on">🎮 Oyun</button><button data-m="kut">📚 Kütüphane</button><button data-m="ogr">🎓 Dersler</button></div>
 <script>
 /* ============================================================
@@ -1820,10 +1920,11 @@ function modelMesh(ad){const P=MODELLER.get(ad),b=modelBoyut(ad);if(!P||!b)retur
   ic.position.set(-b.cx,-b.minY,-b.cz);g.add(ic);return g}
 
 /* --- sekmeler --- */
-let SD=false;const _dur=duraklat;duraklat=function(){if(document.body.dataset.sekme==='atolye')return;_dur()};
-function sekmeAc(s){const at=s==='atolye';document.body.dataset.sekme=s;document.querySelector('header').hidden=at;document.querySelector('.govde').hidden=at;document.getElementById('atolye').hidden=!at;
+let SD=false;const _dur=duraklat;duraklat=function(){if(document.body.dataset.sekme==='atolye'||document.body.dataset.sekme==='ai')return;_dur()};
+function sekmeAc(s){const at=s==='atolye',ai=s==='ai',tam=at||ai;document.body.dataset.sekme=s;document.querySelector('header').hidden=tam;document.querySelector('.govde').hidden=tam;document.getElementById('atolye').hidden=!at;const aiD=document.getElementById('aiAsistan');if(aiD)aiD.hidden=!ai;
   document.querySelectorAll('#sekmeler button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
-  if(at){const M=AKTIF3?motor3:cekirdek;if(M.calisiyor){_dur();SD=true}if(window.Atolye)Atolye.goster()}else if(SD){_dur();SD=false}}
+  if(tam){const M=AKTIF3?motor3:cekirdek;if(M.calisiyor){_dur();SD=true}}
+  if(at){if(window.Atolye)Atolye.goster()}else if(ai){if(window.MotorTRAI)MotorTRAI.goster()}else if(SD){_dur();SD=false}}
 document.querySelectorAll('#sekmeler button').forEach(b=>b.onclick=()=>sekmeAc(b.dataset.s));
 function oyunaGonder(kod){sekmeAc('oyun');kodAlani.value=kod;document.getElementById('ornekSecici').value='';kullaniciKoduCalistir(kod)}
 function koduEkle(satir){let k=kodAlani.value;if(!/^\s*MOD\s+3\s*D/m.test(norm(k))){k='MOD 3D\nARKAPLAN #9ad7ff\nZEMIN #7fb069\nOYUNCU oyuncu 0 0 0\n';log('ℹ Editörde 3D oyun yoktu; 3D başlangıç şablonu açıldı.','bilgi')}
@@ -2234,6 +2335,253 @@ document.body.dataset.mt='oyun';mobIsaret();
 document.getElementById('kod').value=ORNEKLER.platform;
 document.getElementById('ornekSecici').value='platform';
 kullaniciKoduCalistir(ORNEKLER.platform);
+</script>
+<script>
+/* ===== AI Asistan: anahtar yalnızca oturum belleğinde ===== */
+(() => {
+  const $ = id => document.getElementById(id);
+  const SAGLAYICILAR = {
+    glassly: {
+      ad: 'Glassly',
+      model: 'glassly',
+      url: 'https://ai.glassly.biz/v1/chat/completions'
+    },
+    gemini: {
+      ad: 'Gemini',
+      model: 'gemini-2.5-flash',
+      url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+    }
+  };
+  const SISTEM = [
+    'Sen MotorTR oyun stüdyosunun Türkçe AI asistanısın.',
+    'Kullanıcı kod bilmeden satır satır Türkçe komutlarla 2D ve 3D oyun yapar.',
+    'Yanıtlarını Türkçe, kısa ve uygulanabilir ver.',
+    'Gerekirse MotorTR komutlarıyla çalışan kod bloğu ver; kod bloğunu ```motortr ... ``` biçiminde yaz.',
+    'Bilinen komutlar: ARKAPLAN, YERCEKIMI, CAN, KARE, DAIRE, ZEMIN, YAZI, OYUNCU, PLATFORM, DUSMAN, PARA, HEDEF, HAREKET, ZIPLA, GIDIP_GEL, CARPISINCA, MODEL, KUTU, KURE, ISIK.',
+    '3D modunda HAREKET kullanılmaz; 3D hareket otomatiktir. Emin olmadığın komutu uydurma.',
+    'Kullanıcı senden kod istemediyse yalnızca açıklama veya öneri ver.'
+  ].join(' ');
+  const durum = { saglayici: 'glassly', anahtar: '', mesajlar: [], basladi: false, mesgul: false };
+
+  function durumYaz(metin, hata) {
+    const d = $('aiDurum');
+    if (!d) return;
+    d.textContent = metin;
+    d.classList.toggle('hata', !!hata);
+  }
+  function kilitDurum(metin, hata) {
+    const d = $('aiKilitDurum');
+    if (!d) return;
+    d.textContent = metin;
+    d.style.color = hata ? '#fca5a5' : '';
+  }
+  function kaydir() {
+    const m = $('aiMesajlar');
+    if (m) m.scrollTop = m.scrollHeight;
+  }
+  function kodBul(metin) {
+    const m = String(metin || '').match(/```(?:motortr|motor-tr|txt)?\s*\n?([\s\S]*?)```/i);
+    return m ? m[1].trim() : '';
+  }
+  function koduAktar(kod) {
+    const editor = $('kod');
+    if (!editor || !kod) return;
+    const mevcut = editor.value.replace(/\s*$/, '');
+    editor.value = mevcut ? mevcut + '\n\n' + kod + '\n' : kod + '\n';
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    const oyun = document.querySelector('#sekmeler button[data-s="oyun"]');
+    if (oyun) oyun.click();
+  }
+  function mesajEkle(rol, metin, secenek) {
+    const kutu = $('aiMesajlar');
+    if (!kutu) return;
+    const d = document.createElement('div');
+    d.className = 'ai-mesaj ' + rol;
+    d.textContent = metin;
+    if (rol === 'asistan' && !(secenek && secenek.kodYok)) {
+      const kod = kodBul(metin);
+      if (kod) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ikincil ai-kod-btn';
+        b.textContent = 'Kodu editöre ekle';
+        b.onclick = () => koduAktar(kod);
+        d.appendChild(b);
+      }
+    }
+    kutu.appendChild(d);
+    kaydir();
+  }
+  function temizHata(mesaj) {
+    let s = String(mesaj || 'Bilinmeyen hata');
+    if (durum.anahtar) s = s.split(durum.anahtar).join('[gizli]');
+    return s.length > 500 ? s.slice(0, 500) + '…' : s;
+  }
+  function saglayiciBilgi() {
+    const sec = $('aiSaglayici');
+    const cfg = SAGLAYICILAR[sec && sec.value] || SAGLAYICILAR.glassly;
+    const bilgi = $('aiModelBilgi');
+    if (bilgi) bilgi.textContent = cfg.ad + ' modeli: ' + cfg.model;
+    const anahtar = $('aiAnahtar');
+    if (anahtar) anahtar.placeholder = cfg.ad + ' API anahtarını gir';
+  }
+  function basla() {
+    const sec = $('aiSaglayici');
+    const anahtar = $('aiAnahtar');
+    const saglayici = sec ? sec.value : 'glassly';
+    const deger = anahtar ? anahtar.value.trim() : '';
+    if (!SAGLAYICILAR[saglayici]) return;
+    if (!deger) {
+      kilitDurum('Devam etmek için API anahtarı gerekiyor.', true);
+      if (anahtar) anahtar.focus();
+      return;
+    }
+    durum.saglayici = saglayici;
+    durum.anahtar = deger;
+    durum.mesajlar = [];
+    durum.basladi = true;
+    durum.mesgul = false;
+    if (anahtar) {
+      anahtar.value = '';
+      anahtar.blur();
+    }
+    $('aiKilit').hidden = true;
+    $('aiSohbet').hidden = false;
+    $('aiAktifAd').textContent = SAGLAYICILAR[saglayici].ad;
+    $('aiAktifModel').textContent = SAGLAYICILAR[saglayici].model;
+    $('aiMesajlar').replaceChildren();
+    mesajEkle('bilgi', 'Merhaba. Oyun fikrini veya takıldığın yeri yaz; Türkçe komutlarla yardımcı olayım. API anahtarın yalnızca bu sekmede tutuluyor.', { kodYok: true });
+    durumYaz('Hazır. Anahtar bu sekmede bellekte.', false);
+    const soru = $('aiSoru');
+    if (soru) soru.focus();
+  }
+  async function cevapAl() {
+    const cfg = SAGLAYICILAR[durum.saglayici];
+    if (!cfg) throw new Error('Bilinmeyen AI sağlayıcısı.');
+    const kontrol = new AbortController();
+    const zaman = setTimeout(() => kontrol.abort(), 60000);
+    try {
+      const gecmis = durum.mesajlar.slice(-12).map(m => ({ role: m.role, content: m.content }));
+      const yanit = await fetch(cfg.url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + durum.anahtar
+        },
+        body: JSON.stringify({
+          model: cfg.model,
+          messages: [{ role: 'system', content: SISTEM }, ...gecmis],
+          max_tokens: 512
+        }),
+        signal: kontrol.signal
+      });
+      let veri = null;
+      try { veri = await yanit.json(); } catch (e) { veri = null; }
+      if (!yanit.ok) {
+        const mesaj = veri && veri.error && (veri.error.message || veri.error.code);
+        throw new Error(mesaj ? String(mesaj) : 'API hatası (HTTP ' + yanit.status + ').');
+      }
+      const icerik = veri && veri.choices && veri.choices[0] && veri.choices[0].message
+        ? veri.choices[0].message.content : '';
+      const metin = Array.isArray(icerik)
+        ? icerik.map(x => typeof x === 'string' ? x : (x && x.text) || '').join('')
+        : String(icerik || '');
+      if (!metin.trim()) throw new Error('AI boş yanıt döndürdü.');
+      return metin.trim();
+    } finally {
+      clearTimeout(zaman);
+    }
+  }
+  async function gonder(olay) {
+    if (olay) olay.preventDefault();
+    if (durum.mesgul) return;
+    if (!durum.basladi || !durum.anahtar) {
+      durumYaz('Önce AI asistanını başlat.', true);
+      return;
+    }
+    const alan = $('aiSoru');
+    const soru = alan ? alan.value.trim() : '';
+    if (!soru) {
+      durumYaz('Bir soru veya oyun fikri yaz.', true);
+      return;
+    }
+    durum.mesgul = true;
+    $('aiGonder').disabled = true;
+    $('aiYeni').disabled = true;
+    if (alan) alan.value = '';
+    mesajEkle('kullanici', soru, { kodYok: true });
+    durum.mesajlar.push({ role: 'user', content: soru });
+    durumYaz('Yanıt bekleniyor…', false);
+    try {
+      const cevap = await cevapAl();
+      mesajEkle('asistan', cevap);
+      durum.mesajlar.push({ role: 'assistant', content: cevap });
+      durumYaz('Hazır.', false);
+    } catch (e) {
+      const mesaj = e && e.name === 'AbortError'
+        ? 'İstek zaman aşımına uğradı.'
+        : 'AI yanıtı alınamadı: ' + temizHata(e && e.message);
+      mesajEkle('hata', mesaj, { kodYok: true });
+      durumYaz(mesaj, true);
+    } finally {
+      durum.mesgul = false;
+      $('aiGonder').disabled = false;
+      $('aiYeni').disabled = false;
+      if (alan) alan.focus();
+    }
+  }
+  function yeniSohbet() {
+    if (durum.mesgul) return;
+    durum.mesajlar = [];
+    $('aiMesajlar').replaceChildren();
+    mesajEkle('bilgi', 'Yeni sohbet. Oyun fikrini veya takıldığın yeri yaz.', { kodYok: true });
+    durumYaz('Hazır.', false);
+    const alan = $('aiSoru');
+    if (alan) alan.focus();
+  }
+  function anahtarDegistir() {
+    if (durum.mesgul) return;
+    durum.anahtar = '';
+    durum.basladi = false;
+    durum.mesajlar = [];
+    $('aiSohbet').hidden = true;
+    $('aiKilit').hidden = false;
+    $('aiAnahtar').value = '';
+    kilitDurum('Yeni anahtar gir; sohbet sıfırlanır.', false);
+    saglayiciBilgi();
+    $('aiAnahtar').focus();
+  }
+  function goster() {
+    if (durum.basladi) {
+      $('aiKilit').hidden = true;
+      $('aiSohbet').hidden = false;
+      const alan = $('aiSoru');
+      if (alan) alan.focus();
+    } else {
+      $('aiKilit').hidden = false;
+      $('aiSohbet').hidden = true;
+      saglayiciBilgi();
+    }
+  }
+
+  saglayiciBilgi();
+  const sec = $('aiSaglayici');
+  if (sec) sec.addEventListener('change', saglayiciBilgi);
+  const anahtar = $('aiAnahtar');
+  if (anahtar) anahtar.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); basla(); } });
+  $('aiBaslat').addEventListener('click', basla);
+  $('aiForm').addEventListener('submit', gonder);
+  $('aiYeni').addEventListener('click', yeniSohbet);
+  $('aiAnahtarDegistir').addEventListener('click', anahtarDegistir);
+  const soru = $('aiSoru');
+  if (soru) soru.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      $('aiForm').requestSubmit();
+    }
+  });
+  window.MotorTRAI = { goster };
+})();
 </script>
 </body>
 </html>
