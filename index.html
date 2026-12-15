@@ -304,7 +304,7 @@
       <div class="satir-aciklama">
         <code>MODEL isim modelAdi x y z olcek [kati] [donus]</code> — model yerleştirir (ev, agac, araba, kule, kaya, bulut hazır)<br>
         <code>GORUNUM oyuncu model:araba 0.6</code> — nesneye model giydirir<br>
-        <b>36 hazır model</b> (🧊 Model Atölyesi → 📚 Hazır modeller): agac cam cicek cali mantar dag gol kaya bulut · ev kule kale cit kopru kapi cadir fener merdiven tabela bank · araba roket tekne ucak · robot kardanadam kedi insan canavar · sandik varil masa bayrak kilic yildiz altin<br>
+        <b>56 hazır model</b> (🧊 Model Atölyesi → 📚 Hazır modeller): agac cam cicek cali mantar dag gol kaya bulut palmiye kaktus kelebek kus · ev kule kale cit kopru kapi cadir fener merdiven tabela bank kulube fabrika cami market · araba roket tekne ucak kamyon tren helikopter gemi · robot kardanadam kedi insan canavar zombi penguen ayi dinozor · sandik varil masa bayrak kilic yildiz altin anahtar kitap elma kalkan<br>
         <code>ISIK x y z renk siddet</code> — nokta ışığı · <code>GRAFIK klasik</code> — eski çizici<br>
         🧊 <b>Model Atölyesi</b> sekmesi: şekilleri birleştir, 📦 kaydet, 🎮 Oyuna aktar ile seviyeni koda çevir
       </div></details>
@@ -1854,12 +1854,17 @@ const HAZIR={
   kule:[P_('cylinder',[0,2.5,0],[1,2.5,1],0x8d99ae),P_('cone',[0,5.8,0],[1.3,.8,1.3],0xbc4749)],
   kaya:[P_('ico',[0,.8,0],[1.2,.8,1],0x7a7a7a,[0,0,0],.95)],
   bulut:[P_('sphere',[0,0,0],[1.2,.8,.8],0xffffff),P_('sphere',[1,-.1,0],[.9,.6,.7],0xffffff),P_('sphere',[-1,-.1,0],[.9,.6,.7],0xffffff)]};
-/* ===== Hazır model kütüphanesi (36 model) ===== */
+/* ===== Hazır model kütüphanesi (56 model) ===== */
 const HMETA={agac:['🌳','Ağaç','doga'],cam:['🌲','Çam','doga'],cicek:['🌸','Çiçek','doga'],cali:['🌿','Çalı','doga'],mantar:['🍄','Mantar','doga'],dag:['⛰️','Dağ','doga'],gol:['🌊','Göl','doga'],kaya:['🪨','Kaya','doga'],bulut:['☁️','Bulut','doga'],
   ev:['🏠','Ev','yapi'],kule:['🗼','Kule','yapi'],kale:['🏰','Kale','yapi'],cit:['🚧','Çit','yapi'],kopru:['🌉','Köprü','yapi'],kapi:['⛩️','Kemer','yapi'],cadir:['⛺','Çadır','yapi'],fener:['💡','Fener','yapi'],merdiven:['🪜','Merdiven','yapi'],tabela:['🪧','Tabela','yapi'],bank:['🪑','Bank','yapi'],
   araba:['🚗','Araba','arac'],roket:['🚀','Roket','arac'],tekne:['⛵','Tekne','arac'],ucak:['✈️','Uçak','arac'],
   robot:['🤖','Robot','karakter'],kardanadam:['⛄','Kardan Adam','karakter'],kedi:['🐱','Kedi','karakter'],insan:['🧍','İnsan','karakter'],canavar:['👾','Canavar','karakter'],
   sandik:['🧰','Sandık','esya'],varil:['🛢️','Varil','esya'],masa:['🪵','Masa','esya'],bayrak:['🏁','Bayrak','esya'],kilic:['⚔️','Kılıç','esya'],yildiz:['⭐','Yıldız','esya'],altin:['🪙','Altın','esya']};
+Object.assign(HMETA,{palmiye:['🌴','Palmiye','doga'],kaktus:['🌵','Kaktüs','doga'],kelebek:['🦋','Kelebek','doga'],kus:['🐦','Kuş','doga'],
+  kulube:['🛖','Kulübe','yapi'],fabrika:['🏭','Fabrika','yapi'],cami:['🕌','Cami','yapi'],market:['🏪','Market','yapi'],
+  kamyon:['🚚','Kamyon','arac'],tren:['🚂','Tren','arac'],helikopter:['🚁','Helikopter','arac'],gemi:['🚢','Gemi','arac'],
+  zombi:['🧟','Zombi','karakter'],penguen:['🐧','Penguen','karakter'],ayi:['🐻','Ayı','karakter'],dinozor:['🦖','Dinozor','karakter'],
+  anahtar:['🔑','Anahtar','esya'],kitap:['📖','Kitap','esya'],elma:['🍎','Elma','esya'],kalkan:['🛡️','Kalkan','esya']});
 const SOL=(t,p,s,c,r,q,m)=>({t,p,r:r||[0,0,0],s,c,m:m||0,q:q==null?.8:q,g:null}),HP=Math.PI/2;
 Object.assign(HAZIR,{
  cam:[SOL('cylinder',[0,.5,0],[.2,.5,.2],0x6b4423),SOL('cone',[0,1.5,0],[1,.8,1],0x1b5e20),SOL('cone',[0,2.4,0],[.8,.7,.8],0x2e7d32),SOL('cone',[0,3.2,0],[.55,.6,.55],0x388e3c)],
@@ -1892,6 +1897,28 @@ Object.assign(HAZIR,{
  kilic:[SOL('cube',[0,1.2,0],[.06,.8,.015],0xcfd8dc,[0,0,0],.3,.8),SOL('cube',[0,.4,0],[.25,.04,.04],0xffd54f,[0,0,0],.4,.6),SOL('cylinder',[0,.2,0],[.04,.2,.04],0x5d4037),SOL('sphere',[0,-.02,0],[.06,.06,.06],0xffd54f)],
  yildiz:[SOL('ico',[0,1,0],[.35,.35,.1],0xffd54f),...[0,1,2,3,4].map(k=>{const a=HP+k*2*Math.PI/5;return SOL('cone',[Math.cos(a)*.5,1+Math.sin(a)*.5,0],[.22,.35,.1],0xffd54f,[0,0,a-HP])})],
  altin:[SOL('cylinder',[0,.08,0],[.4,.08,.4],0xffc107,[0,0,0],.3,.8),SOL('cylinder',[0,.24,0],[.38,.08,.38],0xffca28,[0,0,0],.3,.8),SOL('cylinder',[0,.4,0],[.36,.08,.36],0xffd54f,[0,0,0],.3,.8)]});
+Object.assign(HAZIR,{
+ palmiye:[P_('cylinder',[0,2.2,0],[.18,2.2,.18],0x8b5a2b),P_('sphere',[0,4.5,0],[1.4,.35,1.4],0x2e7d32),P_('cone',[.9,4.4,0],[.65,.3,.8],0x388e3c,[0,0,-1]),P_('cone',[-.9,4.4,0],[.65,.3,.8],0x388e3c,[0,0,1]),P_('cone',[0,4.4,.9],[.8,.3,.65],0x2e7d32,[1,0,0]),P_('cone',[0,4.4,-.9],[.8,.3,.65],0x2e7d32,[-1,0,0])],
+ kaktus:[P_('cylinder',[0,1.3,0],[.3,1.3,.3],0x2e7d32),P_('sphere',[0,2.65,0],[.3,.3,.3],0x388e3c),P_('cylinder',[.55,1.45,0],[.18,.55,.18],0x2e7d32,[0,0,-.9]),P_('cylinder',[.82,1.85,0],[.18,.45,.18],0x388e3c),P_('cylinder',[-.55,1.05,0],[.18,.45,.18],0x2e7d32,[0,0,.9]),P_('cylinder',[-.82,1.4,0],[.18,.35,.18],0x388e3c),P_('sphere',[.82,2.3,0],[.18,.18,.18],0x43a047),P_('sphere',[-.82,1.8,0],[.18,.18,.18],0x43a047)],
+ kelebek:[P_('cylinder',[0,.55,0],[.06,.55,.06],0x5d4037),P_('sphere',[0,1.1,0],[.18,.18,.18],0x5d4037),P_('sphere',[-.45,.8,0],[.45,.08,.32],0x8e24aa),P_('sphere',[.45,.8,0],[.45,.08,.32],0xec407a),P_('sphere',[-.25,.62,0],[.28,.06,.22],0xab47bc),P_('sphere',[.25,.62,0],[.28,.06,.22],0xf06292),P_('cylinder',[.08,1.18,-.05],[.02,.2,.02],0x5d4037,[.3,0,0]),P_('cylinder',[-.08,1.18,-.05],[.02,.2,.02],0x5d4037,[.3,0,0])],
+ kus:[P_('sphere',[0,.5,0],[.3,.35,.5],0x42a5f5),P_('sphere',[0,1,.3],[.25,.25,.25],0x64b5f6),P_('cone',[0,1,.65],[.08,.18,.08],0xffb300,[HP,0,0]),P_('cube',[.28,.5,0],[.08,.18,.35],0x1e88e5,[0,0,.15]),P_('cube',[-.28,.5,0],[.08,.18,.35],0x1e88e5,[0,0,-.15]),P_('cone',[0,.45,-.55],[.18,.4,.18],0x1e88e5,[-HP,0,0]),P_('sphere',[.08,1.05,.52],[.04,.04,.03],0x111111),P_('sphere',[-.08,1.05,.52],[.04,.04,.03],0x111111)],
+ kulube:[P_('cube',[0,1,0],[1.1,1,1.1],0xc49a6c),P_('cone',[0,2.5,0],[1.5,.8,1.5],0x8d6e63),P_('cube',[0,.6,1.1],[.25,.6,.05],0x5d4037),P_('cube',[.55,1.5,1.01],[.2,.2,.05],0x9ad7ff)],
+ fabrika:[P_('cube',[0,1,0],[1.8,1,1.2],0x78909c),P_('cube',[0,2.1,0],[1.8,.2,1.2],0x546e7a),P_('cylinder',[-1.1,2.8,0],[.15,.8,.15],0x455a64),P_('cylinder',[1.1,2.8,0],[.15,.8,.15],0x455a64),P_('sphere',[-1.1,3.8,0],[.35,.25,.35],0xeceff1),P_('sphere',[1.1,3.8,0],[.35,.25,.35],0xeceff1),P_('cube',[0,1.1,1.21],[.45,.25,.02],0xffca28),P_('cube',[.6,1.1,1.21],[.25,.25,.02],0x90caf9)],
+ cami:[P_('cube',[0,.8,0],[1.2,.8,1.2],0xe9d8a6),P_('sphere',[0,1.9,0],[.9,.6,.9],0x2e7d32),P_('cylinder',[1.4,1.5,0],[.18,1.5,.18],0xe9d8a6),P_('cone',[1.4,3.2,0],[.28,.5,.28],0x2e7d32),P_('cube',[0,.45,1.21],[.3,.7,.05],0x6d4c41),P_('cylinder',[0,2.45,0],[.04,.2,.04],0xffd54f)],
+ market:[P_('cube',[0,1,0],[1.5,1,1],0xfff3e0),P_('cube',[0,2.1,0],[1.6,.15,1.1],0x90a4ae),P_('cube',[0,1.1,1.01],[.8,.18,.04],0xef5350),P_('cube',[-.55,1.1,1.02],[.25,.18,.05],0xffffff),P_('cube',[.55,1.1,1.02],[.25,.18,.05],0xffffff),P_('cube',[0,1.4,1.02],[.6,.2,.04],0x42a5f5)],
+ kamyon:[P_('cube',[0,.75,.7],[.65,.6,.7],0xd62828),P_('cube',[0,.75,-.55],[.9,.55,1.2],0xeceff1),P_('cube',[0,1.2,.7],[.55,.3,.5],0x90caf9),...[[.8,-.2],[-.8,-.2],[.8,-1.0],[-.8,-1.0]].map(([x,z])=>P_('torus',[x,.35,z],[.3,.3,.3],0x222222,[0,HP,0]))],
+ tren:[P_('cube',[0,.9,0],[.8,.6,2],0x37474f),P_('cube',[0,1.45,-.4],[.6,.45,.6],0x90a4ae),P_('cube',[0,1.3,.5],[.55,.4,.35],0x455a64),P_('cylinder',[0,1.9,.8],[.12,.45,.12],0x263238),P_('sphere',[0,2.3,.8],[.2,.2,.2],0xeceff1),...[[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7],[.7,1.4],[-.7,1.4]].map(([x,z])=>P_('torus',[x,.3,z],[.28,.28,.28],0x222222,[0,HP,0]))],
+ helikopter:[P_('sphere',[0,1,0],[.65,.4,.7],0x1e88e5),P_('cube',[0,1.1,-.9],[.15,.15,.8],0x90a4ae),P_('cube',[0,1.6,0],[1.8,.04,.08],0x263238),P_('cube',[0,1.62,0],[.08,.04,1.8],0x263238),P_('cube',[0,1.5,-1.5],[.05,.5,.15],0x455a64),P_('cube',[.45,.55,0],[.06,.5,.06],0x455a64),P_('cube',[-.45,.55,0],[.06,.5,.06],0x455a64),P_('cube',[0,.3,0],[.8,.05,.3],0x455a64)],
+ gemi:[P_('cube',[0,.35,0],[.8,.35,1.8],0x8d6e63),P_('cube',[0,.65,.2],[.65,.15,1.2],0xd7ccc8),P_('cube',[0,1.05,-.2],[.5,.4,.6],0xeceff1),P_('cylinder',[0,1.8,0],[.05,1,.05],0x5d4037),P_('cube',[.3,1.9,.3],[.02,.7,.5],0xffffff),P_('cube',[0,.55,1],[.5,.05,.1],0xbc4749)],
+ zombi:[P_('sphere',[0,1.7,0],[.2,.22,.2],0x7cb342),P_('cube',[0,1.05,0],[.3,.45,.16],0x455a64),P_('cube',[.38,1,0],[.08,.4,.08],0x7cb342,[0,0,-.3]),P_('cube',[-.38,1,0],[.08,.4,.08],0x7cb342,[0,0,.3]),P_('cube',[.12,.35,0],[.1,.35,.1],0x37474f),P_('cube',[-.12,.35,0],[.1,.35,.1],0x37474f),P_('sphere',[.08,1.75,.18],[.04,.04,.02],0xffeb3b),P_('sphere',[-.08,1.75,.18],[.04,.04,.02],0xffeb3b)],
+ penguen:[P_('sphere',[0,.8,0],[.5,.7,.4],0x212121),P_('sphere',[0,.7,.25],[.34,.52,.15],0xffffff),P_('sphere',[0,1.45,0],[.3,.3,.3],0x212121),P_('cone',[0,1.45,.35],[.1,.2,.1],0xff9800,[HP,0,0]),P_('sphere',[.12,1.55,.25],[.04,.04,.03],0xffffff),P_('sphere',[-.12,1.55,.25],[.04,.04,.03],0xffffff),P_('cube',[.2,.08,.1],[.16,.06,.25],0xff9800),P_('cube',[-.2,.08,.1],[.16,.06,.25],0xff9800)],
+ ayi:[P_('sphere',[0,.8,0],[.6,.6,.5],0x8d6e63),P_('sphere',[0,1.55,.25],[.4,.4,.4],0x8d6e63),P_('sphere',[.28,1.85,.25],[.16,.16,.16],0x6d4c41),P_('sphere',[-.28,1.85,.25],[.16,.16,.16],0x6d4c41),P_('sphere',[0,1.45,.55],[.2,.15,.15],0xd7b377),P_('sphere',[.2,.35,0],[.22,.35,.22],0x6d4c41),P_('sphere',[-.2,.35,0],[.22,.35,.22],0x6d4c41),P_('sphere',[0,.8,-.42],[.15,.18,.15],0x6d4c41)],
+ dinozor:[P_('sphere',[0,.9,0],[.7,.6,.9],0x4caf50),P_('sphere',[0,1.5,.8],[.35,.35,.35],0x4caf50),P_('cone',[0,.75,-.9],[.3,.8,.3],0x388e3c,[-HP,0,0]),P_('cylinder',[.35,.2,.5],[.15,.4,.15],0x2e7d32),P_('cylinder',[-.35,.2,.5],[.15,.4,.15],0x2e7d32),P_('cylinder',[.25,.2,-.4],[.15,.4,.15],0x2e7d32),P_('cylinder',[-.25,.2,-.4],[.15,.4,.15],0x2e7d32),P_('cone',[0,1.55,-.4],[.12,.3,.12],0xffeb3b),P_('cone',[0,1.55,0],[.12,.3,.12],0xffeb3b),P_('cone',[0,1.55,.4],[.12,.3,.12],0xffeb3b),P_('sphere',[.12,1.65,1.05],[.04,.04,.03],0x111111),P_('sphere',[-.12,1.65,1.05],[.04,.04,.03],0x111111)],
+ anahtar:[P_('cylinder',[0,.4,0],[.08,.4,.08],0xffc107),P_('torus',[0,.85,0],[.25,.25,.08],0xffd54f),P_('cube',[.2,.15,0],[.18,.08,.06],0xffc107),P_('cube',[.25,.28,0],[.12,.08,.06],0xffc107)],
+ kitap:[P_('cube',[0,.15,0],[.65,.05,.45],0x1976d2),P_('cube',[0,.35,0],[.6,.3,.4],0xf5f5f5),P_('cube',[0,.52,0],[.65,.05,.45],0x1976d2),P_('cube',[-.33,.35,0],[.03,.3,.4],0x0d47a1)],
+ elma:[P_('sphere',[0,.5,0],[.4,.4,.4],0xe53935),P_('cylinder',[0,.95,0],[.04,.15,.04],0x6d4c41),P_('cone',[.18,1.05,0],[.14,.05,.22],0x43a047,[0,0,.5])],
+ kalkan:[P_('cube',[0,.75,0],[.65,.9,.12],0x1e88e5),P_('sphere',[0,.75,.08],[.2,.2,.08],0xffd54f),P_('cube',[0,.1,0],[.65,.08,.12],0xffd54f)]
+});
 let BEK=null;
 function birlesikGeo(ad){const P=MODELLER.get(ad),b=modelBoyut(ad),pos=[],nor=[],col=[],ym=b.minY+b.h/2,m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),c=new THREE.Color();
   for(const d of P){let g=GEOS[d.t]();if(d.g){g.attributes.position.array.set(d.g);g.attributes.position.needsUpdate=true}
@@ -2067,7 +2094,7 @@ PARALAR 10
 SURE 55
 HEDEF_SKOR 100
 YAZI bilgi 20 30 #1b4332 20 Skor: {SKOR}   Süre: {SURE}`;
-KUTUP[0][1].unshift(['koy3d','🏘️','Sihirli Köy','36 hazır modelden köy: kale, çam, çadır, robot oyuncu.']);
+KUTUP[0][1].unshift(['koy3d','🏘️','Sihirli Köy','56 hazır modelden köy: kale, çam, çadır, robot oyuncu.']);
 KUTUP[0][1].unshift(['kasaba3d','🚗','Kasaba Turu','Araba modeliyle evler ve ağaçlar arasında altın topla (gerçek 3D).'],['orman3d','🌲','Orman Hazinesi','Ağaç modelleri, ışık ve gölge, kurttan kaç.']);
 {const kp=document.getElementById('kutuphane');kp.innerHTML='<h2>🎮 Oyun Kütüphanesi</h2><p class="soluk">Bir oyunu aç, oyna, kodunu değiştirip kendi oyununu yap.</p>'+KUTUP.map(([b,L])=>`<h3 style="margin:6px 0 0;color:var(--vurgu)">${b}</h3>`+L.map(([id,em,ad,ac])=>`<div class="ders"><h3>${em} ${ad}</h3><p>${ac}</p><button data-id="${id}">▶ Oyna</button></div>`).join('')).join('');
   const s=document.getElementById('ornekSecici');[['koy3d','3D Sihirli Köy 🆕'],['kasaba3d','3D Kasaba Turu 🆕'],['orman3d','3D Orman Hazinesi 🆕']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)})}
@@ -2284,7 +2311,7 @@ let mdSay=0,galKat='hepsi';
 const gal=document.createElement('div');gal.id='galeri';gal.hidden=true;vp.appendChild(gal);
 const KATL=[['hepsi','Hepsi'],['doga','🌳 Doğa'],['yapi','🏠 Yapı'],['arac','🚗 Araç'],['karakter','🤖 Karakter'],['esya','🧰 Eşya'],['benim','⭐ Benim']];
 function galeriKapat(){gal.hidden=true}
-function galeriCiz(){gal.innerHTML='';const bas=document.createElement('div');bas.className='gb';const bt=document.createElement('b');bt.textContent='📚 Hazır Modeller';bas.appendChild(bt);
+function galeriCiz(){gal.innerHTML='';const bas=document.createElement('div');bas.className='gb';const bt=document.createElement('b');bt.textContent='📚 Hazır Modeller ('+Object.keys(HMETA).length+')';bas.appendChild(bt);
   KATL.forEach(([k,ad])=>{const b=document.createElement('button');b.textContent=ad;if(k===galKat)b.className='on';b.onclick=()=>{galKat=k;galeriCiz()};bas.appendChild(b)});
   const x=document.createElement('button');x.textContent='✕ Kapat';x.setAttribute('aria-label','Hazır modeller galerisini kapat');x.style.marginLeft='auto';x.onclick=galeriKapat;bas.appendChild(x);gal.appendChild(bas);
   const g=document.createElement('div');g.className='gg';
@@ -2360,17 +2387,21 @@ kullaniciKoduCalistir(ORNEKLER.platform);
   };
   const SISTEM = [
     'Sen MotorTR oyun stüdyosunun Türkçe AI asistanısın.',
-    'Kullanıcı kod bilmeden satır satır Türkçe komutlarla 2D ve 3D oyun yapar.',
-    'Yanıtlarını Türkçe, kısa ve uygulanabilir ver.',
-    'Kod istendiğinde yalnızca tek ve eksiksiz bir ```motortr ... ``` bloğu ver. Blok dışına kod, "..." veya "Satır ..." yazma. Kodu yarım bırakma.',
-    'Her satır tek komut olsun. Açıklama satırı # ile başlar.',
-    '2D komutları: ARKAPLAN renk; YERCEKIMI sayi; CAN sayi; ZEMIN y yukseklik renk; OYUNCU isim x y [renk]; PLATFORM isim x y genislik [renk]; PARA isim x y; DUSMAN isim x y; HEDEF isim x y; KARE isim x y genislik yukseklik renk; DAIRE isim x y yaricap renk; HAREKET isim tus yon hiz; ZIPLA isim tus guc; GIDIP_GEL isim sol sag hiz; CARPISINCA isim1 isim2 eylem [deger]; YAZI isim x y renk puan metin.',
-    '3D komutları yalnızca kodun başında MOD 3D varsa kullanılabilir: OYUNCU isim x y z [renk]; KUTU isim x y z boyut [renk]; KURE isim x y z yaricap renk; MODEL isim modelAdi x y z olcek; ISIK x y z renk siddet; KAMERA birinci|ucuncu|ustten; TEHLIKE isim x y z; LABIRENT hucre boy renk; CANAVAR isim x y z hiz. 2D kodda MODEL, KUTU, KURE, ISIK, KAMERA, TEHLIKE, LABIRENT ve CANAVAR kullanma.',
-    '3D modunda HAREKET, KARE ve DAIRE kullanılmaz; 3D hareket otomatiktir (ok tuşları ve A/D).',
-    '2D örnek satırları: # Basit oyun; ARKAPLAN lacivert; YERCEKIMI 900; CAN 3; ZEMIN 370 30 gri; OYUNCU oyuncu 40 300; PLATFORM p1 200 290 120; PARA para1 250 260; DUSMAN dusman1 320 344; HEDEF bayrak 470 180; YAZI skor 20 30 beyaz 20 Skor: {SKOR}',
-    '3D örnek satırları: # Basit 3D oyun; MOD 3D; ARKAPLAN #87ceeb; ZEMIN yesil; OYUNCU oyuncu 0 0 0; KUTU kutu1 3 0 6 2 kirmizi; PARA c1 0 1 4; DUSMAN d1 3 0 5; HEDEF bayrak 0 1 8',
+    'Kullanıcı kod bilmeden satır satır Türkçe komutlarla 2D ve 3D oyun yapar. Yanıtların Türkçe, kısa ve uygulanabilir olsun.',
+    'Oyun yap/kur/oluştur/başlat veya "bir oyun istiyorum" gibi ifadeler kod isteğidir; doğrudan kod bloğu ver.',
+    'Kod istendiğinde yalnızca tek ve eksiksiz bir ```motortr ... ``` bloğu ver. Blok dışına açıklama, kod, "..." veya "Satır ..." yazma. Kodu yarım bırakma.',
+    'Her satır tek komut olsun; açıklama satırı # ile başlasın. Kod 12-80 satır arasında ve hemen oynanabilir olsun.',
+    'Aşağıdaki örneklerdeki ; yalnızca örnekleri ayırmak içindir; kodda noktalı virgül kullanma, her komutu ayrı satıra yaz.',
+    '2D güvenli komutlar: ARKAPLAN renk; YERCEKIMI sayi; CAN sayi; ZEMIN y yukseklik renk; OYUNCU isim x y [renk]; PLATFORM isim x y genislik [renk]; PARA isim x y; DUSMAN isim x y; HEDEF isim x y; KARE isim x y genislik yukseklik renk; DAIRE isim x y yaricap renk; HAREKET isim tus yon hiz; ZIPLA isim tus guc; GIDIP_GEL isim sol sag hiz; CARPISINCA isim1 isim2 eylem [deger]; YAZI isim x y renk puan metin; SURE saniye; HEDEF_SKOR sayi; PARALAR adet; MUZIK sakin|hareketli|kapali; GORUNUM isim emoji.',
+    '3D güvenli komutlar (yalnızca kodun başında MOD 3D varsa): OYUNCU isim x y z [renk]; KUTU isim x y z boyut [renk]; KURE isim x y z yaricap renk; MODEL isim modelAdi x y z olcek [kati] [donus]; ISIK x y z renk siddet; KAMERA birinci|ucuncu|ustten; TEHLIKE isim x y z; LABIRENT hucre boy renk; CANAVAR isim x y z hiz; PARA isim x y z; DUSMAN isim x y z; HEDEF isim x y z; PARALAR adet; SURE saniye; HEDEF_SKOR sayi; YAZI isim x y renk puan metin; GORUNUM isim model:modelAdi [olcek]; HIZ sayi; ZIPLAMA sayi.',
+    '2D kodda MODEL, KUTU, KURE, ISIK, KAMERA, TEHLIKE, LABIRENT ve CANAVAR kullanma. 3D kodda HAREKET, KARE, DAIRE ve PLATFORM kullanma; 3D hareket otomatiktir.',
+    'MODEL satırında modelAdi mutlaka şu hazır adlardan biri olmalı: agac cam cicek cali mantar dag gol kaya bulut palmiye kaktus kelebek kus ev kule kale cit kopru kapi cadir fener merdiven tabela bank kulube fabrika cami market araba roket tekne ucak kamyon tren helikopter gemi robot kardanadam kedi insan canavar zombi penguen ayi dinozor sandik varil masa bayrak kilic yildiz altin anahtar kitap elma kalkan.',
+    '2D iskeleti: # Oyun; ARKAPLAN lacivert; YERCEKIMI 900; CAN 3; ZEMIN 370 30 gri; OYUNCU oyuncu 40 300; PLATFORM p1 200 290 120; PARA para1 250 260; DUSMAN dusman1 320 344; HEDEF bayrak 470 180; YAZI skor 20 30 beyaz 20 Skor: {SKOR}',
+    '2D örnek satırları: HAREKET oyuncu SAG SAGA 220; HAREKET oyuncu SOL SOLA 220; ZIPLA oyuncu BOSLUK 520; CARPISINCA oyuncu para1 SKOR_EKLE 10; CARPISINCA oyuncu dusman* CAN_AZALT 1; GIDIP_GEL dusman1 200 400 80.',
+    '3D iskeleti: # 3D Oyun; MOD 3D; ARKAPLAN #87ceeb; ZEMIN yesil; OYUNCU oyuncu 0 0 0; ISIK 0 8 0 beyaz 0.8; PARA c1 0 1 4; DUSMAN d1 3 0 5; HEDEF bayrak 0 1 8',
+    '3D örnek satırları: MODEL ev1 ev 8 0 7 1 kati; MODEL cam1 cam -6 0 5 1.2; CANAVAR kurt1 12 0 12 2; KAMERA ucuncu; HIZ 10.',
     'Renkler: kirmizi, yesil, mavi, sari, turuncu, mor, pembe, turkuaz, beyaz, siyah, gri, kahverengi, lacivert, altin veya #rrggbb.',
-    'Emin olmadığın komutu veya parametreyi uydurma. Kullanıcı kod istemediyse yalnızca açıklama veya öneri ver.'
+    'Emin olmadığın komutu veya parametreyi uydurma. Kullanıcı kod istemediyse yalnızca açıklama veya öneri ver; kod istemeden kod bloğu üretme.'
   ].join('\n');
   const durum = { saglayici: 'glassly', anahtar: '', mesajlar: [], basladi: false, mesgul: false };
 
@@ -2488,7 +2519,9 @@ kullaniciKoduCalistir(ORNEKLER.platform);
         body: JSON.stringify({
           model: cfg.model,
           messages: [{ role: 'system', content: SISTEM }, ...gecmis],
-          max_tokens: 1400
+          max_tokens: 2200,
+          temperature: 0.25,
+          stream: false
         }),
         signal: kontrol.signal
       });
