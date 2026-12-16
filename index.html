@@ -972,9 +972,9 @@ class MotorTRCekirdek {
     for (const s of this.sinirlamalar) {
       const n = this.nesneMap.get(s.isim);
       if (!n) continue;
-      const genislik = n.genislik || n.yaricap * 2;
-      if (n.x < 0) { n.x = 0; if (n.vx < 0) n.vx = 0; }
-      if (n.x + genislik > this.dunyaGenislik) { n.x = this.dunyaGenislik - genislik; if (n.vx > 0) n.vx = 0; }
+      const r = n.tur === 'daire' ? n.yaricap : 0, w = r ? 2 * r : n.genislik;
+      if (n.x - r < 0) { n.x = r; if (n.vx < 0) n.vx = 0; }
+      if (n.x - r + w > this.dunyaGenislik) { n.x = this.dunyaGenislik - w + r; if (n.vx > 0) n.vx = 0; }
     }
 
     for (const h of this.nesneler) {
@@ -1036,13 +1036,14 @@ class MotorTRCekirdek {
   }
 
   _cakismaCoz(a, b) {
-    const ka = this._kutu(a), kb = this._kutu(b);
-    const ust = ka.alt - kb.ust, alt = kb.alt - ka.ust, sol = ka.sag - kb.sol, sag = kb.sag - ka.sol;
+    const k = this._kutu(a), t = this._kutu(b), r = a.tur === 'daire' ? a.yaricap : 0;
+    const w = k.sag - k.sol, h = k.alt - k.ust;
+    const ust = k.alt - t.ust, alt = t.alt - k.ust, sol = k.sag - t.sol, sag = t.sag - k.sol;
     const en = Math.min(ust, alt, sol, sag);
-    if (en === ust && a.vy >= 0) { a.y = kb.ust - (a.yukseklik || a.yaricap * 2); a.vy = 0; a.yerde = true; }
-    else if (en === alt && a.vy < 0) { a.y = kb.alt; a.vy = 0; }
-    else if (en === sol) { a.x = kb.sol - (a.genislik || a.yaricap * 2); }
-    else if (en === sag) { a.x = kb.sag; }
+    if (en === ust && a.vy >= 0) { a.y = t.ust - h + r; a.vy = 0; a.yerde = true; }
+    else if (en === alt && a.vy < 0) { a.y = t.alt + r; a.vy = 0; }
+    else if (en === sol) { a.x = t.sol - w + r; }
+    else if (en === sag) { a.x = t.sag + r; }
   }
 
   _ciz() {
@@ -2552,6 +2553,16 @@ function tutCheck(){if(ti<0||tdone)return;const s=T[ti];if(s.manual||!s.ok(ts))r
 $('bhelp').onclick=()=>tgo(0);
 function ilkGiris(){if(ilkG)return;ilkG=true;try{if(!localStorage.getItem('mbt'))tgo(0)}catch(e){tgo(0)}}
 resize();updCam();add('cube');
+/* Galeri: 3D küçük resimler ve arama */
+{const eski=galeriCiz,resim=new Map();let ren,ara='';
+function kucuk(ad){if(resim.has(ad))return resim.get(ad);let u='';try{ren||(ren=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),ren.setSize(160,120));
+ const S=new THREE.Scene(),m=modelMesh(ad),kutu=new THREE.Box3().setFromObject(m),o=kutu.getCenter(new THREE.Vector3()),d=kutu.getSize(new THREE.Vector3()).length()||1,c=new THREE.PerspectiveCamera(35,4/3,.01,1000),l=new THREE.DirectionalLight(0xffffff,.8);
+ l.position.set(3,5,4);S.add(m,l,new THREE.HemisphereLight(0xffffff,0x555555,.7));c.position.set(o.x+d*.9,o.y+d*.6,o.z+d*1.2);c.lookAt(o);ren.render(S,c);u=ren.domElement.toDataURL()}catch(e){}resim.set(ad,u);return u}
+galeriCiz=function(){eski();const adlar=[];MODELLER.forEach((P,ad)=>adlar.push(ad));const bas=gal.querySelector('.gb'),i=document.createElement('input');i.className='gara';i.placeholder='Model ara…';i.value=ara;bas.appendChild(i);
+ const kart=[...gal.querySelectorAll('.gc')],suz=()=>kart.forEach(c=>c.style.display=c.querySelector('.ad').textContent.toLocaleLowerCase('tr').includes(ara.toLocaleLowerCase('tr'))?'':'none');
+ kart.forEach(c=>{const isim=c.querySelector('.ad').textContent,ad=adlar.find(a=>(HMETA[a]?HMETA[a][1]:a)===isim),u=ad&&kucuk(ad);if(u){const im=new Image();im.src=u;im.alt=isim;c.querySelector('.ik').replaceChildren(im)}});
+ i.oninput=()=>{ara=i.value;suz()};suz()}}
+
 (function loop(){requestAnimationFrame(loop);if(playing&&acik()){frame=(frame+0.4)%101;$('fr').value=frame;$('frl').textContent=Math.floor(frame);evalAnim(frame)}if(acik()){tutCheck();ren.render(scene,cam)}})();
 
 /* ===== MotorTR bağlantısı: model kütüphanesi ve oyuna aktarma ===== */
@@ -2912,6 +2923,47 @@ kullaniciKoduCalistir(ORNEKLER.platform);
   });
   window.MotorTRAI = { goster };
 })();
+</script>
+<style>
+#atolye #galeri .gc{border-radius:10px;transition:transform .12s,border-color .12s}
+#atolye #galeri .gc:hover{transform:translateY(-3px);border-color:var(--ac)}
+#atolye #galeri .gc img{width:100%;aspect-ratio:4/3;object-fit:contain}
+#atolye button{border-radius:6px}#atolye button:hover{filter:brightness(1.25)}
+#atolye .gara{margin-left:auto;padding:6px 10px;border-radius:6px;min-width:160px}
+</style>
+<script>
+/* Yeni komutlar */
+{const ay=programiAyristir;programiAyristir=function(k){const ek={ruzgar:0,atilma:[]},hata=[];
+const L=k.split('\n').map((s,i)=>{const t=s.trim().split(/\s+/),c=t[0].toUpperCase(),r=t.slice(1),n=v=>Number(v),yaz=()=>hata.push('Satır '+(i+1)+': '+c+' eksik ya da hatalı');
+ if(c==='RUZGAR'){isFinite(n(r[0]))?ek.ruzgar=n(r[0]):yaz();return ''}
+ if(c==='ATILMA'){r.length>2&&n(r[2])>0?ek.atilma.push({isim:r[0],tus:tusCoz(r[1].toUpperCase()),mesafe:n(r[2])}):yaz();return ''}
+ return s});
+/* Sıra komutları tek satıra açılır, satır numaraları korunur */
+const cok=[];L.forEach((s,i)=>{const t=s.trim().split(/\s+/),c=t[0].toUpperCase(),r=t.slice(1);
+ if(c!=='KARE_SIRA'&&c!=='DAIRE_SIRA')return;L[i]='';const [ad,adet,x,y,ara]=r;
+ if(!(+adet>0&&isFinite(+x)&&isFinite(+y)&&isFinite(+ara)&&r.length>5)){hata.push('Satır '+(i+1)+': örnek: KARE_SIRA blok 6 40 300 90 60 20 yesil SABIT');return}
+ for(let j=0;j<Math.min(+adet,60);j++)cok.push([c.split('_')[0],ad+(j+1),+x+j*ara,y,...r.slice(5)].join(' '))});
+const s=ay(L.concat(cok).join('\n'));s.hatalar=hata.concat(s.hatalar);s.program.yeni=ek;return s};
+const yk=cekirdek.yukle;cekirdek.yukle=function(p){yk.call(this,p);this.yeni=p.yeni;(p.yeni?.atilma||[]).forEach(a=>a.son=0)};
+const g=MotorTRCekirdek.prototype._guncelle;MotorTRCekirdek.prototype._guncelle=function(dt){const e=this.yeni;
+ if(e){for(const n of this.nesneler)if(n.aktif&&!n.sabit&&n.tur!=='yazi')n.x+=e.ruzgar*dt;
+  for(const a of e.atilma){const n=this.nesneMap.get(a.isim);if(!n)continue;if(n.x>n._ox)n._yon=1;if(n.x<n._ox)n._yon=-1;n._ox=n.x;
+   if(this.tusDurumu[a.tus]&&performance.now()-a.son>600){a.son=performance.now();n.x+=(n._yon||1)*a.mesafe}}}
+ g.call(this,dt)}}
+addEventListener('blur',()=>{for(const k in cekirdek.tusDurumu)cekirdek.tusDurumu[k]=false});
+
+/* Hazır modeller: ayrıntılı ağaç ve yeni modeller */
+{const q=SOL,ekle=(k,ik,ad,kat,P)=>{if(MODELLER.has(k)&&JSON.stringify(MODELLER.get(k))!==JSON.stringify(HAZIR[k]))return;HAZIR[k]=P;MODELLER.set(k,P);HMETA[k]=[ik,ad,kat];MBC.delete(k)};
+const tekerler=(x,z)=>[-x,x].flatMap(a=>[-z,z].map(b=>q('torus',[a,.35,b],[.3,.3,.4],0x222222,[0,HP,0])));
+ekle('agac','🌳','Ağaç','doga',[q('cylinder',[0,.7,0],[.22,.7,.22],0x7a5230),q('sphere',[0,1.9,0],[.95,.85,.95],0x2f8f3e),q('sphere',[.6,1.6,.2],[.6,.55,.6],0x3da64b),q('sphere',[-.55,1.65,-.2],[.65,.6,.65],0x27793a),q('sphere',[0,2.6,0],[.6,.55,.6],0x4cb85a)]);
+ekle('spor_araba','🏎️','Spor Araba','arac',[q('cube',[0,.5,0],[.8,.22,1.6],0xd62828,0,.3,.4),q('cube',[0,.9,-.2],[.62,.22,.65],0x8ecae6,0,.15,.5),q('cube',[0,1,-1.5],[.8,.05,.18],0x222222),q('sphere',[-.5,.55,1.58],[.14,.1,.08],0xfff3b0),q('sphere',[.5,.55,1.58],[.14,.1,.08],0xfff3b0),...tekerler(.85,1)]);
+ekle('kale_kulesi','🏰','Kale Kulesi','yapi',[q('cylinder',[0,1.5,0],[.9,1.5,.9],0x9a9a9a),q('cylinder',[0,3.15,0],[1.15,.15,1.15],0x7d7d7d),q('cone',[0,4,0],[1.1,.7,1.1],0x9b2226),q('cube',[0,.5,.88],[.3,.5,.08],0x5a3a1a),q('cube',[0,2.2,.9],[.15,.25,.05],0x222222)]);
+ekle('robot','🤖','Robot','karakter',[q('cube',[0,1.3,0],[.5,.55,.35],0x8d99ae,0,.35,.7),q('cube',[0,2.2,0],[.38,.3,.32],0xbfc6d4,0,.3,.7),q('sphere',[-.15,2.25,.32],[.09,.09,.06],0x00e5ff),q('sphere',[.15,2.25,.32],[.09,.09,.06],0x00e5ff),...[-.25,.25].map(x=>q('cylinder',[x,.4,0],[.14,.4,.14],0x444a58)),...[-.68,.68].map(x=>q('cylinder',[x,1.3,0],[.12,.5,.12],0x8d99ae)),q('cylinder',[0,2.65,0],[.03,.18,.03],0xff5500)]);}
+
+/* Yeni örnek oyunlar */
+{const O={'Rüzgârlı Koşu':'ARKAPLAN #87ceeb\nYERCEKIMI 900\nZEMIN 360 40 yesil\nKARE oyuncu 50 300 30 30 mavi\nHAREKET oyuncu SAG SAGA 250\nHAREKET oyuncu SOL SOLA 250\nZIPLA oyuncu BOSLUK 450\nATILMA oyuncu X 90\nRUZGAR -60\nDAIRE_SIRA elma 5 150 340 90 10 kirmizi\nCARPISINCA oyuncu elma* SKOR_EKLE 10\nCARPISINCA oyuncu elma* SIL\nSINIRLA oyuncu\nYAZI bilgi 20 30 siyah 18 Skor: {SKOR}  (X: atıl)',
+'Basamaklar':'ARKAPLAN #1d2b53\nYERCEKIMI 900\nZEMIN 370 30 gri\nKARE oyuncu 30 320 28 28 sari\nHAREKET oyuncu SAG SAGA 220\nHAREKET oyuncu SOL SOLA 220\nZIPLA oyuncu BOSLUK 480\nKARE_SIRA basamak 5 120 310 95 70 18 turuncu SABIT\nSINIRLA oyuncu'};
+const s=document.createElement('select');s.add(new Option('✨ Yeni örnekler',''));for(const k in O)s.add(new Option(k));s.onchange=()=>{if(!s.value)return;const t=O[s.value];document.getElementById('kod').value=t;kullaniciKoduCalistir(t);s.value=''};document.getElementById('ornekSecici').after(s)}
 </script>
 </body>
 </html>
