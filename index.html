@@ -419,6 +419,8 @@
     .ai-sohbet{box-shadow:3px 3px 0 var(--paper-deep);}
   }
 </style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23c05a3a%22/%3E%3Cpath%20d%3D%22M32%209l20%2011.500v23L32%2055%2012%2043.500v-23z%22%20fill%3D%22%23f5ecdf%22/%3E%3Cpath%20d%3D%22M26%2022l18%2010-18%2010z%22%20fill%3D%22%23232323%22/%3E%3C/svg%3E">
+<style>#motorLogo{width:30px;height:30px;flex:none;align-self:center;margin:0 4px 0 10px}</style>
 </head>
 <body data-sekme="oyun">
 <nav id="sekmeler" aria-label="Çalışma alanları"><button data-s="oyun" class="on"><span class="uzun">Oyun Stüdyosu</span><span class="kisa">Oyun</span></button><button data-s="atolye"><span class="uzun">Model Atölyesi</span><span class="kisa">Model</span></button><button data-s="ai"><span class="uzun">Fikir Masası</span><span class="kisa">Fikir</span></button></nav>
@@ -2965,5 +2967,6 @@ ekle('robot','🤖','Robot','karakter',[q('cube',[0,1.3,0],[.5,.55,.35],0x8d99ae
 'Basamaklar':'ARKAPLAN #1d2b53\nYERCEKIMI 900\nZEMIN 370 30 gri\nKARE oyuncu 30 320 28 28 sari\nHAREKET oyuncu SAG SAGA 220\nHAREKET oyuncu SOL SOLA 220\nZIPLA oyuncu BOSLUK 480\nKARE_SIRA basamak 5 120 310 95 70 18 turuncu SABIT\nSINIRLA oyuncu'};
 const s=document.createElement('select');s.add(new Option('✨ Yeni örnekler',''));for(const k in O)s.add(new Option(k));s.onchange=()=>{if(!s.value)return;const t=O[s.value];document.getElementById('kod').value=t;kullaniciKoduCalistir(t);s.value=''};document.getElementById('ornekSecici').after(s)}
 </script>
+<script>{const l=new Image();l.id='motorLogo';l.alt='MotorTR logosu';l.src=document.querySelector('link[rel="icon"]').href;document.getElementById('sekmeler').prepend(l)}</script>
 </body>
 </html>
