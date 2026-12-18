@@ -504,6 +504,20 @@
 #atolye #tut .bt{flex-wrap:wrap}
 @media(max-width:345px){#atolye .modelTop strong{font-size:14px}#atolye .modelTop button{font-size:10px;padding:3px}}
 </style>
+<script>
+const codappProfile=(()=>{
+ const session='codapp:active',prefix='codapp:user:';
+ let user=null;
+ try{
+  const s=JSON.parse(sessionStorage.getItem(session));
+  if(s&&JSON.parse(localStorage.getItem(prefix+s.key))?.id===s.id)user=s;
+ }catch{}
+ const scope=user?'codapp:'+user.id+':':'';
+ return {user,session,prefix,
+  getItem:k=>localStorage.getItem(scope+k),
+  setItem:(k,v)=>localStorage.setItem(scope+k,v)};
+})();
+</script>
 </head>
 <body data-sekme="oyun">
 <nav id="sekmeler" aria-label="Çalışma alanları"><button data-s="oyun" class="on"><span class="uzun">Oyun Stüdyosu</span><span class="kisa">Oyun</span></button><button data-s="atolye"><span class="uzun">Model Atölyesi</span><span class="kisa">Model</span></button><button data-s="ai"><span class="uzun">Fikir Masası</span><span class="kisa">Fikir</span></button></nav>
@@ -1513,8 +1527,8 @@ document.getElementById('durdurBtn').addEventListener('click',()=>motor3.durdur(
 
 /* ===== Kaydet / Yükle (tarayıcı hafızası) ===== */
 {const b1=document.getElementById('indirBtn'),b2=document.getElementById('yukleBtn'),n1=b1.cloneNode(true),n2=b2.cloneNode(true);b1.replaceWith(n1);b2.replaceWith(n2);
- n1.onclick=()=>{try{localStorage.setItem('motortr_kod',kodAlani.value);log('💾 Tarayıcıya kaydedildi.','bilgi')}catch(e){log('⚠ Kaydedilemedi.','hata')}};
- n2.onclick=()=>{try{const v=localStorage.getItem('motortr_kod');if(v!==null){kodAlani.value=v;editoreYuklendi();log('📂 Kayıtlı kod yüklendi.','bilgi')}else log('Henüz kayıtlı kod yok.')}catch(e){log('⚠ Yüklenemedi.','hata')}}}
+ n1.onclick=()=>{try{codappProfile.setItem('motortr_kod',kodAlani.value);log('💾 Tarayıcıya kaydedildi.','bilgi')}catch(e){log('⚠ Kaydedilemedi.','hata')}};
+ n2.onclick=()=>{try{const v=codappProfile.getItem('motortr_kod');if(v!==null){kodAlani.value=v;editoreYuklendi();log('📂 Kayıtlı kod yüklendi.','bilgi')}else log('Henüz kayıtlı kod yok.')}catch(e){log('⚠ Yüklenemedi.','hata')}}}
 
 /* ===== Yeni örnekler ===== */
 ORNEKLER.platform=ORNEKLER.platform.replace(/^(DAIRE para.*SABIT)$/m,'$1 GECER');
@@ -1926,9 +1940,9 @@ const KE=[['Genel',['ARKAPLAN lacivert','YERCEKIMI 900','CAN 3','SURE 60','HEDEF
  s.onchange=()=>{const v=s.value;if(!v)return;const a=kodAlani,i=a.selectionStart,on=a.value.slice(0,i),so=a.value.slice(a.selectionEnd);a.setRangeText((on&&!on.endsWith('\n')?'\n':'')+v+'\n',i,a.selectionEnd,'end');s.value='';a.focus();a.dispatchEvent(new Event('input'))}}
 {const b1=document.getElementById('indirBtn'),b2=document.getElementById('yukleBtn'),n1=b1.cloneNode(true),n2=b2.cloneNode(true),y=()=>document.getElementById('yuvaSec').value;b1.replaceWith(n1);b2.replaceWith(n2);
  n1.onclick=()=>{if(y()==='dosya'){try{const blob=new Blob([kodAlani.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='oyunum.codapp.txt';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);log('💾 Kod dosya olarak indirildi.','bilgi')}catch(e){log('⚠ Dosya indirilemedi.','hata')}return}
-   try{localStorage.setItem('motortr_kod_'+y(),kodAlani.value);log('💾 Yuva '+y()+' kaydedildi.','bilgi')}catch(e){log('⚠ Kaydedilemedi.','hata')}};
+   try{codappProfile.setItem('motortr_kod_'+y(),kodAlani.value);log('💾 Yuva '+y()+' kaydedildi.','bilgi')}catch(e){log('⚠ Kaydedilemedi.','hata')}};
  n2.onclick=()=>{if(y()==='dosya'){document.getElementById('dosyaSecici').click();return}
-   try{const v=localStorage.getItem('motortr_kod_'+y());if(v!==null){kodAlani.value=v;editoreYuklendi();log('📂 Yuva '+y()+' yüklendi.','bilgi')}else log('Yuva '+y()+' boş.')}catch(e){log('⚠ Yüklenemedi.','hata')}}}
+   try{const v=codappProfile.getItem('motortr_kod_'+y());if(v!==null){kodAlani.value=v;editoreYuklendi();log('📂 Yuva '+y()+' yüklendi.','bilgi')}else log('Yuva '+y()+' boş.')}catch(e){log('⚠ Yüklenemedi.','hata')}}}
 
 /* --- yeni örnekler --- */
 ORNEKLER.flappy=`# Flappy Kuş: Boşluk ile kanat çırp, borulardan geç
@@ -2081,8 +2095,8 @@ const satirGuncelle=()=>{const n=kodAlani.value.split('\n').length;snEl.textCont
 kodAlani.addEventListener('input',satirGuncelle);kodAlani.addEventListener('scroll',()=>{snEl.scrollTop=kodAlani.scrollTop});
 let AKTIF3=false,DUR=false;
 const REK={k:'',v:0};
-function rekorKur(kod){REK.k='motortr_rekor_'+hs(kod);try{REK.v=+localStorage.getItem(REK.k)||0}catch(e){REK.v=0}document.getElementById('rekorGoster').textContent=REK.v}
-setInterval(()=>{const M=AKTIF3?motor3:cekirdek;if(M.skor>REK.v){REK.v=M.skor;document.getElementById('rekorGoster').textContent=REK.v;try{localStorage.setItem(REK.k,REK.v)}catch(e){}}},600);
+function rekorKur(kod){REK.k='motortr_rekor_'+hs(kod);try{REK.v=+codappProfile.getItem(REK.k)||0}catch(e){REK.v=0}document.getElementById('rekorGoster').textContent=REK.v}
+setInterval(()=>{const M=AKTIF3?motor3:cekirdek;if(M.skor>REK.v){REK.v=M.skor;document.getElementById('rekorGoster').textContent=REK.v;try{codappProfile.setItem(REK.k,REK.v)}catch(e){}}},600);
 const _k5=kullaniciKoduCalistir;
 kullaniciKoduCalistir=function(k){DUR=false;satirGuncelle();rekorKur(k);_k5(k);if(!SV.liste.length)AKTIF3=/^\s*MOD\s+3\s*D/m.test(norm(k))};
 function duraklat(){const M=AKTIF3?motor3:cekirdek;if(M.calisiyor){M.durdur();DUR=true;log('⏸ Duraklatıldı. Devam için P.')}else if(DUR){M.baslat();DUR=false}}
@@ -2284,8 +2298,8 @@ function birlesikGeo(ad){const P=MODELLER.get(ad),b=modelBoyut(ad),pos=[],nor=[]
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));G.setAttribute('color',new THREE.Float32BufferAttribute(col,3));G.computeBoundingSphere();return G}
 GEOS.model=()=>birlesikGeo(BEK);
 
-function modellerYaz(){try{const o={};MODELLER.forEach((v,k)=>{if(!HAZIR[k]||JSON.stringify(v)!==JSON.stringify(HAZIR[k]))o[k]=v});localStorage.setItem('motortr_modeller',JSON.stringify(o))}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem('motortr_modeller')||'{}');for(const k in o)MODELLER.set(k,o[k])}catch(e){}
+function modellerYaz(){try{const o={};MODELLER.forEach((v,k)=>{if(!HAZIR[k]||JSON.stringify(v)!==JSON.stringify(HAZIR[k]))o[k]=v});codappProfile.setItem('motortr_modeller',JSON.stringify(o))}catch(e){}}
+try{const o=JSON.parse(codappProfile.getItem('motortr_modeller')||'{}');for(const k in o)MODELLER.set(k,o[k])}catch(e){}
 for(const k in HAZIR)if(!MODELLER.has(k))MODELLER.set(k,HAZIR[k]);
 function parcaKutu(d){const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9],pts=[];
   if(d.g){for(let i=0;i<d.g.length;i+=3)pts.push([d.g[i],d.g[i+1],d.g[i+2]])}else{const n=NAT[d.t]||[1,1,1];for(const a of[-1,1])for(const b of[-1,1])for(const c of[-1,1])pts.push([a*n[0],b*n[1],c*n[2]])}
@@ -2642,7 +2656,7 @@ vp.addEventListener('pointerup',e=>{
 });
 vp.addEventListener('wheel',e=>{if(arayuzde(e))return;e.preventDefault();rad=Math.min(80,Math.max(1.5,rad*(1+e.deltaY*0.001)));updCam()},{passive:false});
 addEventListener('keydown',e=>{
- if(!acik()||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const k=e.key.toLowerCase();
+ if(document.getElementById('profilePanel')?.open||!acik()||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const k=e.key.toLowerCase();
  if((e.ctrlKey||e.metaKey)&&(k==='z'||k==='y')){e.preventDefault();restore(k==='y'||e.shiftKey?hi+1:hi-1);return}
  if(mode){if('xyz'.includes(k)){axis=axis===k?null:k;if(start)modalMove(start.x,start.y);hud()}else if(k==='escape')cancel();else if(k==='enter'){end();push()}return}
  if(e.ctrlKey||e.metaKey||e.altKey)return;if(k==='f')fitObjects(sel?[sel]:objs);else if(k==='g'||k==='r'||k==='s')begin(k);
@@ -2661,8 +2675,8 @@ function evalAnim(f){objs.forEach(o=>{const k=o.userData.kf;if(!k||!k.length)ret
 $('bkf').onclick=()=>{if(!sel)return;const f=+$('fr').value,k=(sel.userData.kf||[]).filter(x=>x.f!==f);k.push({f,p:sel.position.toArray(),q:sel.quaternion.toArray(),s:sel.scale.toArray()});k.sort((x,y)=>x.f-y.f);sel.userData.kf=k;push();$('hud').textContent='Anahtar kare: '+f};
 $('fr').oninput=e=>{frame=+e.target.value;$('frl').textContent=frame;evalAnim(frame)};
 $('bpl').onclick=()=>{playing=!playing;$('bpl').classList.toggle('on',playing);$('bpl').textContent=playing?'■':'▶'};
-$('bsv').onclick=()=>{try{localStorage.setItem('mb',JSON.stringify(snapAll()));$('hud').textContent='Kaydedildi'}catch(e){$('hud').textContent='Kaydedilemedi'}};
-$('bld').onclick=()=>{try{const s=JSON.parse(localStorage.getItem('mb')||'null');if(s){hist.length=hi+1;hist.push(s.map(d=>({...d,g:d.g?Object.values(d.g):null})));restore(hist.length-1)}}catch(e){}};
+$('bsv').onclick=()=>{try{codappProfile.setItem('mb',JSON.stringify(snapAll()));$('hud').textContent='Kaydedildi'}catch(e){$('hud').textContent='Kaydedilemedi'}};
+$('bld').onclick=()=>{try{const s=JSON.parse(codappProfile.getItem('mb')||'null');if(s){hist.length=hi+1;hist.push(s.map(d=>({...d,g:d.g?Object.values(d.g):null})));restore(hist.length-1)}}catch(e){}};
 let sculptOn=false,sculpting=false;const ray=new THREE.Raycaster();
 function pick(e){const rc=vp.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),cam);return ray.intersectObject(sel)[0]||null}
 function sculpt(e){const h=pick(e);if(!h)return;const g=sel.geometry,a=g.attributes.position,c=sel.worldToLocal(h.point.clone()),n=h.face.normal.clone(),r=+$('brs').value,s=+$('bst').value*(e.shiftKey?-1:1),v=new THREE.Vector3();
@@ -2699,11 +2713,11 @@ let ti=-1,ts=null,tdone=false;const tp=document.createElement('div');tp.id='tut'
 function tutRender(){if(ti<0){tp.style.display='none';return}const s=T[ti];tp.style.display='block';
  tp.innerHTML='<b>'+s.t+'</b><div>'+s.d+'</div>'+(tdone?'<div class="ok">✓ Harika!</div>':'')+'<div class="pg"><i style="width:'+Math.round(ti/(T.length-1)*100)+'%"></i></div><div class="bt">'+(ti>0?'<button id="tb">Geri</button>':'')+'<button id="tc">Kapat</button><button id="tn" class="on">'+(s.last?'Bitir':'İleri')+'</button></div>';
  if(ti>0)tp.querySelector('#tb').onclick=()=>tgo(ti-1);tp.querySelector('#tc').onclick=()=>tgo(-1);tp.querySelector('#tn').onclick=()=>tgo(s.last?-1:ti+1)}
-function tgo(i){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));tdone=false;ti=i;if(i<0){try{localStorage.setItem('mbt','1')}catch(e){}tutRender();return}
+function tgo(i){document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));tdone=false;ti=i;if(i<0){try{codappProfile.setItem('mbt','1')}catch(e){}tutRender();return}
  const s=T[i];ts=s.s?s.s():null;if(s.hl){const e=document.querySelector(s.hl);if(e){if(e.dataset.group!=null&&toolbar.contains(e)){showTools(+e.dataset.group);toolbar.scrollLeft=e.offsetLeft-toolbar.offsetLeft-20}e.classList.add('hl')}}tutRender()}
 function tutCheck(){if(ti<0||tdone)return;const s=T[ti];if(s.manual||!s.ok(ts))return;tdone=true;tutRender();const i=ti;setTimeout(()=>{if(ti===i)tgo(i+1)},900)}
 $('bhelp').onclick=()=>tgo(0);
-function ilkGiris(){if(ilkG)return;ilkG=true;try{if(!localStorage.getItem('mbt'))tgo(0)}catch(e){tgo(0)}}
+function ilkGiris(){if(ilkG)return;ilkG=true;try{if(!codappProfile.getItem('mbt'))tgo(0)}catch(e){tgo(0)}}
 
 function filterObjects(){
  const term=norm($('objFind').value.trim());
@@ -3391,12 +3405,12 @@ function editoreYuklendi(){
  function kaydet(){
   clearTimeout(timer);if(!dirty)return;
   try{if(!a.value.trim()){status.textContent='Son dolu taslak korundu';dirty=false;return}
-   localStorage.setItem(key,a.value);dirty=false;restore.disabled=false;status.textContent='Taslak bu cihazda kayıtlı'
+   codappProfile.setItem(key,a.value);dirty=false;restore.disabled=false;status.textContent='Taslak bu cihazda kayıtlı'
   }catch{status.textContent='Taslak kaydedilemedi. Dosya olarak indir.'}
  }
- try{restore.disabled=!localStorage.getItem(key)}catch{restore.disabled=true}
+ try{restore.disabled=!codappProfile.getItem(key)}catch{restore.disabled=true}
  if(!restore.disabled){status.textContent='Kayıtlı taslak var';log('Son düzenlemelerini Menü → Taslağı aç ile geri alabilirsin.','bilgi')}
- restore.onclick=()=>{try{const v=localStorage.getItem(key);if(!v||v===a.value)return;
+ restore.onclick=()=>{try{const v=codappProfile.getItem(key);if(!v||v===a.value)return;
  if(a.value.trim()&&a.value!==ORNEKLER.platform&&!confirm('Editördeki kod kayıtlı taslakla değiştirilsin mi?'))return;
  dirty=false;a.value=v;editoreYuklendi();menu.classList.remove('acik');a.focus()
  }catch{status.textContent='Taslak okunamadı'}}
@@ -3726,5 +3740,118 @@ document.querySelectorAll('#dokun button').forEach(b=>{
 }
 </style>
 <style>@media(max-width:900px){#mobilAlt{position:relative;z-index:40}#kutuphane,#ogretici{bottom:calc(43px + env(safe-area-inset-bottom))}}</style>
+<style>
+#sekmeler #profileButton{margin-left:auto;background:#f0edff;color:var(--clay-dark);max-width:180px;flex:none}
+#profileButton span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#profilePanel{width:min(400px,94vw);max-height:92dvh;border:1px solid var(--kenar);border-radius:22px;padding:24px;color:var(--ink);box-shadow:0 22px 70px #15214633;overflow:auto;margin:auto}
+#profilePanel::backdrop{background:#18224766;backdrop-filter:blur(4px)}
+#profilePanel h2{font:750 24px/1.3 var(--font-body);letter-spacing:-.04em;margin:0 40px 12px 0;overflow-wrap:anywhere}
+#profilePanel p{font:14px/1.5 var(--font-body);color:var(--soluk);margin:10px 0}
+#profilePanel label{display:block;margin:14px 0 6px;font-size:14px;font-weight:600}
+#profilePanel input{width:100%;border:1px solid #ccd3e1;border-radius:10px;padding:12px;font:16px var(--font-body);color:var(--ink);background:#f9faff}
+#profilePanel button{width:100%;min-height:44px;background:var(--panel2);color:var(--clay-dark);border:none;margin-top:8px}
+#profilePanel .primary{color:white;background:var(--clay)}
+#profilePanel #profileClose{width:36px;min-height:36px;position:absolute;right:14px;top:8px}
+#profilePanel #profileError{color:#ab2044}
+#profilePanel #profileError:empty{display:none}
+#profilePanel button:disabled{opacity:.55}
+@media(max-width:900px){
+ #sekmeler #profileButton{padding:0 8px;max-width:84px;font-size:12px}
+ #sekmeler #profileButton svg{display:none}
+}
+@media(max-width:430px){
+ #sekmeler button[data-s] svg{display:none}
+ #sekmeler .brand svg{width:25px;height:25px;margin:0}
+ #sekmeler #profileButton{max-width:66px;padding:0 5px}
+}
+</style>
+<dialog id="profilePanel" aria-labelledby="profileHeading">
+<button type="button" id="profileClose" aria-label="Kapat">✕</button>
+<h2 id="profileHeading">Giriş yap</h2>
+<p>Yerel profil yalnızca bu tarayıcıda çalışır. Kayıtlar cihazlar arasında eşitlenmez. Tarayıcı verilerini silersen profil ve kayıtlar silinir.</p>
+<form id="profileForm">
+<label for="profileName">Kullanıcı adı</label>
+<input id="profileName" required minlength="3" maxlength="24" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="3–24 karakter">
+<label for="profilePass">Parola</label>
+<input id="profilePass" required type="password" minlength="8" maxlength="128" autocomplete="current-password" placeholder="En az 8 karakter">
+<div id="profileRepeat" hidden><label for="profileAgain">Parolayı doğrula</label>
+<input id="profileAgain" type="password" maxlength="128" autocomplete="new-password">
+<p>Bu profil için benzersiz bir parola seç. Parola kurtarma yoktur. Yerel dosyalar şifrelenmez.</p></div>
+<button class="primary" id="profileSubmit" type="submit">Giriş yap</button>
+<button type="button" id="profileSwitch">Yeni profil oluştur</button>
+</form>
+<button type="button" class="primary" id="profileExit" hidden>Çıkış yap</button>
+<p id="profileError" role="alert"></p>
+<p>Oturum değiştiğinde sayfa yenilenir. Önce açık çalışmanı kaydet.</p>
+</dialog>
+<script>
+(()=>{
+ const $=id=>document.getElementById('profile'+id);
+ const {user,session,prefix}=codappProfile, panel=$('Panel'),form=$('Form'),pass=$('Pass'),again=$('Again');
+ const button=document.createElement('button');
+ button.id='profileButton';button.setAttribute('aria-haspopup','dialog');
+ button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span></span>';
+ button.lastChild.textContent=user?user.name:'Giriş yap';
+ document.getElementById('sekmeler').append(button);
+ let signup=false,busy=false;
+ function mode(create){
+  signup=create;pass.value=again.value='';$('Error').textContent='';
+  $('Repeat').hidden=!create;again.required=create;again.disabled=!create;
+  pass.autocomplete=create?'new-password':'current-password';
+  $('Heading').textContent=$('Submit').textContent=create?'Profil oluştur':'Giriş yap';
+  $('Switch').textContent=create?'Hesabın var mı? Giriş yap':'Yeni profil oluştur';
+ }
+ button.onclick=()=>{
+  mode(false);form.hidden=!!user;$('Exit').hidden=!user;
+  if(user)$('Heading').textContent=user.name;
+  panel.showModal()
+ };
+ $('Close').onclick=()=>panel.close();
+ panel.onclose=()=>{form.reset();pass.value=again.value=''};
+ panel.addEventListener('keydown',e=>e.stopPropagation());
+ $('Switch').onclick=()=>mode(!signup);
+ $('Exit').onclick=()=>{
+  try{sessionStorage.removeItem(session);location.reload()}
+  catch{$('Error').textContent='Oturum kapatılamadı. Tarayıcı izinlerini kontrol et.'}
+ };
+ const hex=data=>Array.from(new Uint8Array(data),n=>n.toString(16).padStart(2,'0')).join('');
+ async function derive(secret,salt){
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:600000,hash:'SHA-256'},key,256))
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const name=$('Name').value.trim().normalize('NFC'),key=name.toLocaleLowerCase('tr'),id=prefix+key;
+  const error=msg=>$('Error').textContent=msg;
+  if(!/^[\p{L}\p{N}_.-]{3,24}$/u.test(name))return error('3–24 harf, sayı, nokta, tire veya alt çizgi kullan.');
+  if(signup&&pass.value!==again.value)return error('Parolalar eşleşmiyor.');
+  if(!window.crypto?.subtle)return error('Giriş için Codapp’i HTTPS üzerinden aç.');
+  busy=true;error('');
+  for(const b of panel.querySelectorAll('button,input'))b.disabled=true;
+  $('Submit').textContent='Kontrol ediliyor…';
+  try{
+   let record=JSON.parse(localStorage.getItem(id));
+   if(signup&&record)return error('Bu kullanıcı adı bu tarayıcıda kayıtlı.');
+   const salt=record?.salt||hex(crypto.getRandomValues(new Uint8Array(16)));
+   const hash=await derive(pass.value,salt);
+   if(!panel.open)return;
+   if(signup){
+    if(localStorage.getItem(id))return error('Bu kullanıcı adı zaten kayıtlı.');
+    record={name,id:crypto.randomUUID(),salt,hash};
+    localStorage.setItem(id,JSON.stringify(record))
+   }else if(!record||record.hash!==hash)return error('Kullanıcı adı veya parola hatalı.');
+   sessionStorage.setItem(session,JSON.stringify({key,name:record.name,id:record.id}));
+   pass.value=again.value='';location.reload()
+  }catch{error('Profil açılamadı. Tarayıcının depolama izinlerini kontrol et.')}
+  finally{
+   busy=false;for(const b of panel.querySelectorAll('button,input'))b.disabled=false;
+   again.disabled=!signup;$('Submit').textContent=signup?'Profil oluştur':'Giriş yap'
+  }
+ };
+ panel.oncancel=e=>{if(busy)e.preventDefault()};
+ addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+})();
+</script>
 </body>
 </html>
