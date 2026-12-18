@@ -3861,5 +3861,205 @@ document.querySelectorAll('#dokun button').forEach(b=>{
  addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 })();
 </script>
+<style>
+#sekmeler #clubOpen{color:#4932bc;background:#f1efff}
+#club{margin:auto;width:min(960px,96vw);max-height:94dvh;padding:0;border:0;border-radius:22px;background:var(--paper);color:var(--ink);box-shadow:0 25px 95px #1c25413d}
+body:not([data-sekme="oyun"]) #restoreStudio{display:none}
+#club::backdrop{background:#151d3b80;backdrop-filter:blur(4px)}
+#club[open]{display:flex;flex-direction:column}
+#club [hidden],#restoreStudio[hidden]{display:none!important}
+#clubTop,#clubFilters,.clubActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#clubTop{background:white;padding:17px 22px;border-bottom:1px solid var(--kenar)}
+#club h2,#club h3,#club p{margin:0;overflow-wrap:anywhere}
+#club h2{font-size:22px;letter-spacing:-.04em;margin-right:auto}
+#club h3{font-size:17px;line-height:1.3}
+#club button,#club a,#restoreStudio{font:650 13px var(--font-body);padding:10px 14px;border-radius:11px;background:#eeecff;border:0;color:#5138c7;cursor:pointer;text-decoration:none;min-height:40px}
+#club .go,#restoreStudio{background:var(--clay);color:white}
+#club button:hover,#club a:hover{filter:brightness(.95)}
+#club input,#club textarea,#club select{border:1px solid var(--kenar);padding:11px;border-radius:11px;font:15px var(--font-body);color:var(--ink);background:white;min-width:0}
+#clubSearch{flex:1}
+#clubBody{padding:22px;overflow:auto;overscroll-behavior:contain}
+#club p,#club summary{font-size:14px;color:var(--soluk);line-height:1.5}
+#club summary{cursor:pointer}
+#club pre{background:var(--paper);font-size:12px;padding:12px;border-radius:10px;max-height:200px;overflow:auto}
+#club #clubState{margin:14px 0}
+#clubGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:15px}
+#club article,#clubForm{padding:16px;background:white;border:1px solid var(--kenar);border-radius:17px;display:flex;flex-direction:column;gap:12px;min-width:0}
+#club article .clubActions{margin-top:auto}
+#club .gameArt{height:88px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;color:white;font:700 16px var(--font-body);padding:20px}
+.gameArt svg{width:106px;height:66px}
+#clubForm{max-width:600px;margin:auto;padding:22px}
+#clubForm label{display:grid;gap:6px;font-weight:600;font-size:14px}
+#club #clubError{color:#ad2651}
+#clubFeedback{padding:10px 0;overflow-wrap:anywhere}
+#club #clubShareURL{width:100%}
+#restoreStudio{margin:4px 10px;flex:none}
+@media(max-width:900px){
+ #sekmeler #clubOpen{flex:none;min-width:40px;padding:0 8px}
+ #sekmeler #clubOpen svg{display:block;width:20px;height:20px}
+ #clubOpen span{display:none}
+ #clubTop,#clubBody{padding:12px}
+ #club h2{font-size:18px}
+ #club button,#club a{padding:9px 11px}
+ #club input,#club select,#club textarea{font-size:16px}
+ #clubForm{padding:14px}
+ #clubSearch{width:100%;flex-basis:100%}
+ #clubFilters select{flex:1}
+ #club{max-height:90dvh}
+}
+@media(max-width:480px){#sekmeler button[data-s] svg{display:none}#sekmeler{padding-inline:4px;gap:1px}#sekmeler button[data-s]{padding:0 2px}#sekmeler .brand{margin:0}}
+@media(max-width:355px){#sekmeler .brand{display:none}#clubTop{gap:5px}}
+</style>
+<dialog id="club" aria-labelledby="clubTitle">
+<div id="clubTop"><h2 id="clubTitle">Topluluk</h2><button id="clubCompose" class="go">+ Oyun paylaş</button><button id="clubClose" aria-label="Topluluğu kapat">✕</button></div>
+<div id="clubBody">
+<div id="clubBrowse">
+<div id="clubFilters"><input type="search" id="clubSearch" placeholder="Oyun veya geliştirici ara" aria-label="Oyun veya geliştirici ara">
+<select id="clubType" aria-label="Oyun türü"><option value="">Tümü</option><option>2D</option><option>3D</option></select>
+<button id="clubRefresh">↻ Yenile</button></div>
+<p id="clubState" role="status"></p>
+<div id="clubGrid"></div>
+</div>
+<form id="clubForm" hidden>
+<h3>Editördeki oyunu paylaş</h3>
+<label>Oyun adı<input id="clubName" maxlength="55" required placeholder="Örneğin Bulut Parkuru"></label>
+<label>Nasıl oynanır?<textarea id="clubDesc" rows="2" maxlength="220" placeholder="Hedefi ve kontrolleri anlat."></textarea></label>
+<details><summary id="clubInfo"></summary><pre id="clubSource"></pre></details>
+<p>Bağlantıya sahip herkes oyun kodunu okuyabilir ve değiştirebilir. Kişisel bilgi veya anahtar paylaşma. Cihazındaki özel modeller bağlantıya dahil edilmez.</p>
+<div class="clubActions"><button class="go" type="submit">Bağlantıyı kopyala</button><button id="clubNative" type="button">Paylaş…</button></div>
+<p>Topluluk listesine eklemek için GitHub hesabınla açılan formu onayla. Oyun ve kullanıcı adın herkese açık olur. Gönderiyi kapatırsan oyun listeden kalkar. Kopyalanan bağlantılar çalışmaya devam eder.</p>
+<button id="clubPublish" type="button">GitHub üzerinden yayımla ↗</button>
+<p id="clubError" role="alert"></p>
+</form>
+<div id="clubFeedback" role="status"></div><input readonly id="clubShareURL" hidden aria-label="Oyun bağlantısı">
+</div></dialog>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),club=$('club'),form=$('clubForm'),editor=$('kod'),repo='bigguyman118-afk/motortr';
+ const launch=document.createElement('button');launch.id='clubOpen';launch.title='Topluluk';launch.setAttribute('aria-label','Topluluk');
+ launch.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m2 2q4 1 4 7"/></svg><span>Topluluk</span>';
+ $('profileButton').before(launch);
+ const restore=document.createElement('button');restore.id='restoreStudio';restore.hidden=true;restore.textContent='← Kendi oyunuma dön';document.querySelector('header').after(restore);
+ const menu=document.createElement('button');menu.textContent='Topluluk · Oyun paylaş';$('dahaMenu').prepend(menu);
+ const prefix='#oyun=',base='https://codapp.com.tr/',enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
+ let previousGame=null,incoming=null,feed=[],original=null,paused=false,request=null,notice='',snapshot='';
+ function check(g){
+  if(!g||typeof g.name!=='string'||!g.name.trim()||g.name.length>55||typeof g.desc!=='string'||g.desc.length>220||typeof g.code!=='string'||!g.code.trim()||enc.encode(g.code).length>12000)throw Error('Bir oyun adı ve en fazla 12 KB oyun kodu gerekli.');
+  let cost=0;
+  for(const line of g.code.split(/\r?\n/)){
+   const [cmd,...args]=norm(line.trim()).split(/\s+/);
+   if(!cmd||cmd.startsWith('#')||cmd.startsWith('//'))continue;
+   if(cmd==='MODEL'&&!Object.hasOwn(HAZIR,slugAd(args[1]||'')))throw Error('Özel model kullanan oyunlar için önce hazır bir model seç.');
+   const n=Number(args[0]);
+   cost+=cmd==='LABIRENT'?n*n*2:cmd==='TUGLALAR'?n*Number(args[1]):cmd==='BORULAR'?n*2:cmd==='DUSEREK_COK'?Number(args[1]):1;
+   if(!Number.isFinite(cost)||cost<0||cost>1500||(['LABIRENT','TUGLALAR','BORULAR','DUSEREK_COK'].includes(cmd)&&args.slice(0,2).some(x=>Math.abs(Number(x))>1500)))throw Error('Bu oyun paylaşım sınırını aşıyor.');
+  }
+  return {name:g.name.trim(),desc:g.desc.trim(),code:g.code}
+ }
+ function encode(g){return btoa(String.fromCharCode(...enc.encode(JSON.stringify(check(g))))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')}
+ function decode(s){
+  if(s.length>20000||!/^[\w-]+$/.test(s))throw Error('Geçersiz bağlantı');
+  return check(JSON.parse(dec.decode(Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0)))))
+ }
+ const url=g=>base+prefix+encode(g);
+ const type=g=>/^\s*(MOD|KOLAY)\s+3\s*D\b/im.test(g.code)?'3D':'2D';
+ const samples=[['Platform Macerası','platform','Yön tuşlarıyla ilerle, boşlukla zıpla ve altını topla.'],['Kolay Uzay','Kolay Uzay','Hareketli platformları aş ve süre dolmadan hedefe ulaş.'],['Üç Boyutlu Parkur','Kolay 3D Oyun','Paraları topla, düşmandan kaç ve hedefe ulaş.']].map(([name,k,desc])=>({name,code:ORNEKLER[k],desc,author:'Codapp örneği'}));
+ function msg(t){$('clubFeedback').textContent=t;$('clubShareURL').hidden=true}
+ async function copy(g){
+  const link=url(g);
+  try{await navigator.clipboard.writeText(link);msg('Oyun bağlantısı kopyalandı.')}
+  catch{msg('Bağlantıyı seçip kopyala.');const a=$('clubShareURL');a.hidden=false;a.value=link;a.focus();a.select()}
+ }
+ function play(g){
+  if(original&&editor.value!==previousGame&&!confirm('Editördeki değişiklikleri bırakıp yeni oyunu açmak istiyor musun?'))return;previousGame=g.code;if(!original)original={code:editor.value,example:$('ornekSecici').value};
+  paused=false;club.close();$('dahaMenu').classList.remove('acik');
+  restore.hidden=false;oyunaGonder(g.code);
+ }
+ restore.onclick=()=>{
+  if(!original)return;if(editor.value!==previousGame&&!confirm("Değişiklikleri bırakıp önceki oyununa dönmek istiyor musun?"))return;
+  const old=original;original=null;restore.hidden=true;editor.value=old.code;$('ornekSecici').value=old.example;kullaniciKoduCalistir(old.code)
+ };
+ function node(parent,tag,text){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+ function render(){
+  const grid=$('clubGrid');grid.replaceChildren();
+  const q=norm($('clubSearch').value.trim()),t=$('clubType').value;
+  $('clubState').textContent=notice;
+  const list=[...(incoming?[incoming]:[]),...feed,...samples];
+  for(const [i,g] of list.entries()){
+   if((t&&type(g)!==t)||!norm([g.name,g.author,g.desc].join(' ')).includes(q))continue;
+   const card=node(grid,'article',''),art=node(card,'div',type(g));art.className='gameArt';
+   art.style.background=['#5843cd','#087b71','#ad445e','#3458ad'][i%4];
+   art.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 120 72"><path fill="#ffffff50" d="M0 62h37v7H0zM44 43h35v7H44zM86 26h34v7H86z"/><rect x="10" y="41" width="17" height="17" rx="3" fill="#92ffe5"/><path stroke="#23334e" stroke-width="3" d="M17 46v4m6-4v4"/><g fill="#ffe272"><circle cx="60" cy="29" r="6"/><circle cx="102" cy="12" r="6"/></g></svg>');
+   node(card,'h3',g.name);node(card,'p',g.author);if(g.desc)node(card,'p',g.desc);
+   const details=node(card,'details','');node(details,'summary','Kodu incele');node(details,'pre',g.code);
+   const actions=node(card,'div','');actions.className='clubActions';
+   const run=node(actions,'button','▶ Oyna');run.className='go';run.onclick=()=>play(g);
+   node(actions,'button','Bağlantıyı kopyala').onclick=()=>copy(g);
+   if(g.issue){const a=node(actions,'a','Gönderi ↗');a.href='https://github.com/'+repo+'/issues/'+g.issue;a.target='_blank';a.rel='noopener noreferrer'}
+  }
+  if(!grid.children.length)node(grid,'p','Aramana uygun oyun bulunamadı.');
+ }
+ async function refresh(){
+  request?.abort();const controller=request=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+  notice='Oyunlar yükleniyor…';render();
+  try{
+   const games=[];
+   for(let page=1;page<=5;page++){
+    const res=await fetch('https://api.github.com/repos/'+repo+'/issues?state=open&per_page=100&page='+page,{credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+    if(!res.ok)throw Error();
+    const rows=await res.json();
+    for(const r of rows){
+     if(r.pull_request||!r.title.startsWith('[Codapp] ')||!Number.isInteger(r.number))continue;
+     const match=r.body?.match(/^https:\/\/codapp\.com\.tr\/#oyun=([\w-]+)\s*$/m);
+     if(match)try{games.push({...decode(match[1]),author:'@'+r.user.login,issue:r.number})}catch{}
+    }
+    if(rows.length<100)break
+   }
+   if(controller!==request)return;
+   feed=games;notice=feed.length?feed.length+' topluluk oyunu · En yeniler önce':'Henüz topluluk oyunu yok. İlk oyunu paylaş veya Codapp örneklerini dene.';
+  }catch{if(controller!==request)return;notice='Topluluk güncellenemedi. Mevcut oyunları açabilir veya bağlantı paylaşabilirsin.'}
+  finally{clearTimeout(timer)}
+  render()
+ }
+ function compose(on){
+  $('clubBrowse').hidden=on;form.hidden=!on;$('clubCompose').textContent=on?'← Listeye dön':'+ Oyun paylaş';msg('');$('clubError').textContent='';$('clubBody').scrollTop=0;
+  if(on){snapshot=editor.value;$('clubSource').textContent=snapshot;$('clubInfo').textContent=type({code:snapshot})+' · '+snapshot.split('\n').length+' satır · Kodu incele'}
+ }
+ function openClub(create){if(MOB()){kutD.hidden=ogrD.hidden=true;mobIsaret()}
+  if(!club.open){
+   paused=document.body.dataset.sekme==='oyun'&&!!(AKTIF3?motor3:cekirdek).calisiyor;if(paused)duraklat();cekirdek.tusDurumu={};club.showModal()
+  }
+  compose(create);if(!create)refresh()
+ }
+ club.addEventListener('keydown',e=>e.stopPropagation());
+ club.onclose=()=>{if(paused&&DUR)duraklat();paused=false};
+ launch.onclick=()=>openClub(false);menu.onclick=()=>openClub(true);
+ $('clubClose').onclick=()=>club.close();$('clubCompose').onclick=()=>{const on=form.hidden;compose(on);if(!on)refresh()};
+ $('clubSearch').oninput=render;$('clubType').onchange=render;$('clubRefresh').onclick=refresh;
+ function draft(){
+  msg('');$('clubError').textContent='';
+  if(!form.reportValidity())return;
+  try{return check({name:$('clubName').value,desc:$('clubDesc').value,code:snapshot})}
+  catch(e){$('clubError').textContent=e.message}
+ }
+ form.onsubmit=e=>{e.preventDefault();const g=draft();if(g)copy(g)};
+ $('clubNative').hidden=!navigator.share;
+ $('clubNative').onclick=async()=>{const g=draft();if(g)try{await navigator.share({title:g.name,url:url(g)})}catch(e){if(e.name!=='AbortError')copy(g)}};
+ $('clubPublish').onclick=()=>{
+  const g=draft();if(!g)return;
+  const target=new URL('https://github.com/'+repo+'/issues/new');
+  target.searchParams.set('title','[Codapp] '+g.name.replace(/@/g,'＠'));
+  target.searchParams.set('body',url(g));
+  if(target.href.length>7800){$('clubError').textContent='GitHub formu için kodu kısalt veya doğrudan bağlantı paylaş.';return}
+  window.open(target.href,'_blank','noopener,noreferrer');msg('GitHub’da gönderiyi oluşturduktan sonra listeyi yenile.')
+ };
+ function readLink(){
+  if(!location.hash.startsWith(prefix))return;$('clubSearch').value=$('clubType').value='';
+  try{incoming={...decode(location.hash.slice(prefix.length)),author:'Bağlantıyla paylaşıldı'};openClub(false)}
+  catch{openClub(false);msg('Oyun bağlantısı eksik veya geçersiz.')}
+ }
+ addEventListener('hashchange',readLink);readLink()
+})();
+</script>
 </body>
 </html>
