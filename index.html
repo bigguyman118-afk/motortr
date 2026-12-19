@@ -542,13 +542,7 @@ const codappProfile=(()=>{
   </div>
   <div class="arac-grubu">
     <div class="arac-ana">
-      <select id="ornekSecici" aria-label="Hazır örnek">
-        <option value="">— Örnek seç —</option>
-        <option value="bos">Boş Sahne</option>
-        <option value="platform">Platform Oyunu</option>
-        <option value="yakala">Yakala Oyunu</option>
-        <option value="kaydirmali">Kaydırmalı Dünya (Kamera)</option>
-      </select>
+<select id="codeMode" aria-label="Kod modu"><option value="">Normal 2D</option><option value="KOLAY">Kolay 2D</option><option value="KOLAY 3D">Kolay 3D</option><option value="MOD 3D">Normal 3D</option></select>
       <select id="komutEkle" title="Komut ekle" aria-label="Komut ekle"><option value="">Komut ekle</option></select>
       <button class="birincil" id="calistirBtn">Çalıştır</button>
       <button class="ikincil" id="grafikBtn" title="Gerçek 3D / klasik görünüm">Gerçek 3D</button>
@@ -556,7 +550,7 @@ const codappProfile=(()=>{
       <button class="tehlike" id="durdurBtn">Durdur</button>
     </div>
     <div class="arac-yan">
-      <button class="ikincil" id="kutBtn">Kütüphane</button>
+
       <button class="ikincil" id="ogrBtn">Dersler</button>
       <select id="yuvaSec" title="Kayıt yuvası veya dosya" aria-label="Kayıt yuvası veya dosya"><option value="1">Yuva 1</option><option value="2">Yuva 2</option><option value="3">Yuva 3</option><option value="dosya">Dosya (.txt)</option></select>
       <button class="ikincil" id="indirBtn">Kaydet</button>
@@ -767,7 +761,7 @@ const codappProfile=(()=>{
     </div>
   </div>
 </section>
-<div id="mobilAlt"><button data-m="kod">Kod</button><button data-m="oyun" class="on">Oyun</button><button data-m="kut">Kütüphane</button><button data-m="ogr">Dersler</button></div>
+<div id="mobilAlt"><button data-m="kod">Kod</button><button data-m="oyun" class="on">Oyun</button><button data-m="ogr">Dersler</button></div>
 <script>
 /* ============================================================
    CODAPP v2 — SATIR KOMUTLU ÇEKİRDEK MOTOR
@@ -1250,113 +1244,7 @@ document.getElementById('dosyaSecici').addEventListener('change', (e) => {
   e.target.value = '';
 });
 
-/* ============================================================
-   ÖRNEKLER
-   ============================================================ */
-const ORNEKLER = {
 
-bos:
-`# Boş sahne — ok tuşlarıyla dört yöne hareket eden bir kare
-ARKAPLAN siyah
-YERCEKIMI 0
-
-KARE oyuncu 300 180 40 40 turkuaz
-
-HAREKET oyuncu SAG SAGA 200
-HAREKET oyuncu SOL SOLA 200
-HAREKET oyuncu YUKARI YUKARI 200
-HAREKET oyuncu ASAGI ASAGI 200`,
-
-platform:
-`# Basit platform oyunu
-ARKAPLAN lacivert
-YERCEKIMI 900
-CAN 3
-
-KARE oyuncu 40 40 30 30 turkuaz
-ZEMIN 370 30 gri
-KARE platform1 200 280 120 18 yesil SABIT
-KARE platform2 420 210 120 18 yesil SABIT
-
-KARE dusman 440 184 26 26 pembe
-GIDIP_GEL dusman 400 520 80
-
-DAIRE para 460 180 9 altin SABIT
-
-HAREKET oyuncu SAG SAGA 220
-HAREKET oyuncu SOL SOLA 220
-ZIPLA oyuncu BOSLUK 420
-
-CARPISINCA oyuncu para SIL
-CARPISINCA oyuncu para SKOR_EKLE 10
-CARPISINCA oyuncu dusman CAN_AZALT 1
-CARPISINCA oyuncu dusman BASA_DON
-CARPISINCA oyuncu dusman SES_CAL vurus
-
-YAZI skorYazisi 20 30 beyaz 20 Skor: {SKOR}  Can: {CAN}`,
-
-yakala:
-`# Yakala oyunu — yukarıdan düşen topları sepetle yakala
-ARKAPLAN siyah
-YERCEKIMI 0
-CAN 3
-
-KARE sepet 280 360 80 20 turkuaz SABIT
-HAREKET sepet SAG SAGA 260
-HAREKET sepet SOL SOLA 260
-
-DUSEREK_COK top 6 9 sari 150
-
-CARPISINCA sepet top* SIL
-CARPISINCA sepet top* SKOR_EKLE 5
-CARPISINCA sepet top* SES_CAL para
-
-YAZI skorYazisi 20 30 beyaz 20 Skor: {SKOR}`,
-
-kaydirmali:
-`# Kaydırmalı dünya — ekrandan geniş bir seviye, kamera oyuncuyu takip eder
-ARKAPLAN lacivert
-YERCEKIMI 900
-CAN 3
-DUNYA_GENISLIK 1600
-
-KARE oyuncu 40 300 30 30 turkuaz
-ZEMIN 370 30 gri
-SINIRLA oyuncu
-KAMERA_TAKIP oyuncu
-
-HAREKET oyuncu SAG SAGA 220
-HAREKET oyuncu SOL SOLA 220
-ZIPLA oyuncu BOSLUK 420
-
-DAIRE para1 300 320 9 altin SABIT
-DAIRE para2 700 320 9 altin SABIT
-DAIRE para3 1100 320 9 altin SABIT
-DAIRE para4 1450 320 9 altin SABIT
-
-CARPISINCA oyuncu para1 SIL
-CARPISINCA oyuncu para1 SKOR_EKLE 10
-CARPISINCA oyuncu para1 SES_CAL para
-CARPISINCA oyuncu para2 SIL
-CARPISINCA oyuncu para2 SKOR_EKLE 10
-CARPISINCA oyuncu para2 SES_CAL para
-CARPISINCA oyuncu para3 SIL
-CARPISINCA oyuncu para3 SKOR_EKLE 10
-CARPISINCA oyuncu para3 SES_CAL para
-CARPISINCA oyuncu para4 SIL
-CARPISINCA oyuncu para4 SKOR_EKLE 10
-CARPISINCA oyuncu para4 SES_CAL para
-
-YAZI skorYazisi 20 30 beyaz 20 Skor: {SKOR}`
-};
-
-document.getElementById('ornekSecici').addEventListener('change', (e) => {
-  const s = e.target.value; if (!s) return;
-  document.getElementById('kod').value = ORNEKLER[s];
-  kullaniciKoduCalistir(ORNEKLER[s]);
-});
-
-/* Başlangıç örneği, tüm katmanlar yüklendikten sonra tek kez çalıştırılır. */
 </script>
 <script>
 /* ===== Codapp v3: kolay dil + 3D + dil okulu ===== */
@@ -1543,43 +1431,7 @@ document.getElementById('durdurBtn').addEventListener('click',()=>motor3.durdur(
  n1.onclick=()=>{try{codappProfile.setItem('motortr_kod',kodAlani.value);log('💾 Tarayıcıya kaydedildi.','bilgi')}catch(e){log('⚠ Kaydedilemedi.','hata')}};
  n2.onclick=()=>{try{const v=codappProfile.getItem('motortr_kod');if(v!==null){kodAlani.value=v;editoreYuklendi();log('📂 Kayıtlı kod yüklendi.','bilgi')}else log('Henüz kayıtlı kod yok.')}catch(e){log('⚠ Yüklenemedi.','hata')}}}
 
-/* ===== Yeni örnekler ===== */
-ORNEKLER.platform=ORNEKLER.platform.replace(/^(DAIRE para.*SABIT)$/m,'$1 GECER');
-ORNEKLER.kaydirmali=ORNEKLER.kaydirmali.replace(/^(DAIRE para\d.*SABIT)$/gm,'$1 GECER');
-ORNEKLER.kolay=`# En kolay yol: hazır komutlar
-ARKAPLAN lacivert
-YERCEKIMI 900
-ZEMIN 370 30 gri
 
-OYUNCU oyuncu 40 300
-PLATFORM p1 200 290 120
-PLATFORM p2 400 220 120
-PARA para1 250 260
-PARA para2 450 190
-DUSMAN dusman1 320 344
-HEDEF bayrak 470 180
-
-YAZI skor 20 30 beyaz 20 Skor: {SKOR}   Can: {CAN}`;
-ORNEKLER.macera3d=`# 3D oyun: ↑↓ yürü, ←→ dön, A/D yana, Boşluk zıpla
-MOD 3D
-ARKAPLAN #87ceeb
-YERCEKIMI 25
-ZEMIN yesil
-
-OYUNCU oyuncu 0 0 -6
-PLATFORM p1 0 1.2 2 4 4
-PLATFORM p2 5 2.4 6 4 4
-PLATFORM p3 10 3.6 10 4 4
-PARA c1 0 1.4 2
-PARA c2 5 2.6 6
-DUSMAN d1 -4 0 4 3
-TEHLIKE diken 3 0 0
-KUTU duvar -6 0 8 3 kirmizi
-KURE top -8 0 2 1 sari
-HEDEF bayrak 10 3.6 10
-
-YAZI skor 20 30 beyaz 20 Skor: {SKOR}   Can: {CAN}`;
-{const s=document.getElementById('ornekSecici');[['kolay','Çok Kolay Oyun (hazır komutlar)'],['macera3d','3D Macera']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)})}
 
 /* ===== Dil Okulu ===== */
 const BAS='ARKAPLAN lacivert\nYERCEKIMI 900\nZEMIN 370 30 gri\nOYUNCU oyuncu 40 300\nPLATFORM p1 200 290 120\n';
@@ -1668,51 +1520,10 @@ const _m3g=motor3.guncelle,_m3e=motor3.eylem;
 motor3.eylem=function(k,a,b){if(k.eylem==='SIL'){(this.sk=this.sk||[]).push(b);return}_m3e.call(this,k,a,b)};
 motor3.guncelle=function(dt){_m3g.call(this,dt);(this.sk||[]).forEach(e=>e.aktif=false);this.sk=[]};
 
-ORNEKLER.uzay=`# Uzay savaşı: ok tuşlarıyla uç, Boşluk ile ateş et
-ARKAPLAN siyah
-YERCEKIMI 0
-CAN 3
-OYUNCU gemi 300 340 turkuaz
-DUSEREK_COK dusman 5 14 kirmizi 110
-ATES gemi BOSLUK 500 dusman
-CARPISINCA gemi dusman* CAN_AZALT 1
-CARPISINCA gemi dusman* SES_CAL vurus
-SURE 60
-YAZI bilgi 20 30 beyaz 18 Skor: {SKOR}   Can: {CAN}   Süre: {SURE}`;
-ORNEKLER.tugla=`# Tuğla kırma: ← → ile raketi oynat
-ARKAPLAN lacivert
-YERCEKIMI 0
-CAN 3
-KARE raket 270 370 100 14 turkuaz SABIT
-HAREKET raket SAG SAGA 320
-HAREKET raket SOL SOLA 320
-SINIRLA raket
-DAIRE top 320 300 8 beyaz
-SEKEN top 190 -230
-TUGLALAR 10 4 20 50 turuncu
-HEDEF_SKOR 400
-YAZI bilgi 20 30 beyaz 18 Skor: {SKOR}   Can: {CAN}`;
-ORNEKLER.kac=`# Kaç Kurtul: canavardan kaç, paraları topla
-ARKAPLAN #1a1030
-YERCEKIMI 0
-CAN 3
-OYUNCU oyuncu 100 200 turkuaz
-KARE canavar 500 300 36 36 kirmizi
-TAKIP canavar oyuncu 70
-CARPISINCA oyuncu canavar CAN_AZALT 1
-CARPISINCA oyuncu canavar BASA_DON
-PARA p1 300 100
-PARA p2 500 80
-PARA p3 100 330
-PARA p4 560 200
-PARA p5 320 300
-SURE 30
-HEDEF_SKOR 50
-YAZI b 20 30 beyaz 18 Skor: {SKOR}   Can: {CAN}   Süre: {SURE}`;
-{const s=document.getElementById('ornekSecici');[['uzay','Uzay Savaşı (ateş)'],['tugla','Tuğla Kırma (sekme)'],['kac','Kaç Kurtul (takip + süre)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)})}
+
 DERSLER.push(
-{b:'11 · Ateş etme ve süre',a:'<code>ATES isim tus hiz hedefOnek</code> mermi atar, <code>SURE saniye</code> geri sayım koyar. Metinde <code>{SURE}</code> yaz.',k:ORNEKLER.uzay,g:'Süreyi 20 saniye yap.',i:'SURE 60 satırını SURE 20 yap.',c:s=>/^SURE 20/m.test(s)},
-{b:'12 · Tuğla kırma',a:'<code>SEKEN top vx vy</code> topu sektirir, <code>TUGLALAR sutun satir x y</code> tuğla duvarı kurar, <code>HEDEF_SKOR n</code> kazanma puanıdır.',k:ORNEKLER.tugla,g:'Tuğla satırını 5 yap (HEDEF_SKOR u da 500 yap).',i:'TUGLALAR 10 5 ... ve HEDEF_SKOR 500',c:s=>/^TUGLALAR 10 5/m.test(s)});
+{b:'11 · Ateş etme ve süre',a:'<code>ATES isim tus hiz hedefOnek</code> mermi atar, <code>SURE saniye</code> geri sayım koyar. Metinde <code>{SURE}</code> yaz.',k:"# Uzay savaşı: ok tuşlarıyla uç, Boşluk ile ateş et\nARKAPLAN siyah\nYERCEKIMI 0\nCAN 3\nOYUNCU gemi 300 340 turkuaz\nDUSEREK_COK dusman 5 14 kirmizi 110\nATES gemi BOSLUK 500 dusman\nCARPISINCA gemi dusman* CAN_AZALT 1\nCARPISINCA gemi dusman* SES_CAL vurus\nSURE 60\nYAZI bilgi 20 30 beyaz 18 Skor: {SKOR}   Can: {CAN}   Süre: {SURE}",g:'Süreyi 20 saniye yap.',i:'SURE 60 satırını SURE 20 yap.',c:s=>/^SURE 20/m.test(s)},
+{b:'12 · Tuğla kırma',a:'<code>SEKEN top vx vy</code> topu sektirir, <code>TUGLALAR sutun satir x y</code> tuğla duvarı kurar, <code>HEDEF_SKOR n</code> kazanma puanıdır.',k:"# Tuğla kırma: ← → ile raketi oynat\nARKAPLAN lacivert\nYERCEKIMI 0\nCAN 3\nKARE raket 270 370 100 14 turkuaz SABIT\nHAREKET raket SAG SAGA 320\nHAREKET raket SOL SOLA 320\nSINIRLA raket\nDAIRE top 320 300 8 beyaz\nSEKEN top 190 -230\nTUGLALAR 10 4 20 50 turuncu\nHEDEF_SKOR 400\nYAZI bilgi 20 30 beyaz 18 Skor: {SKOR}   Can: {CAN}",g:'Tuğla satırını 5 yap (HEDEF_SKOR u da 500 yap).',i:'TUGLALAR 10 5 ... ve HEDEF_SKOR 500',c:s=>/^TUGLALAR 10 5/m.test(s)});
 {const og=document.getElementById('ogretici');og.insertAdjacentHTML('beforeend',DERSLER.slice(10).map((d,j)=>{const i=j+10;return `<div class="ders"><h3>${d.b}</h3><p>${d.a}</p><div class="gorev">🎯 ${d.g}</div><button data-a="ac" data-i="${i}">▶ Kodu aç</button> <button data-a="kontrol" data-i="${i}">✔ Kontrol et</button><div class="sonuc"></div></div>`}).join(''))}
 
 </script>
@@ -1776,100 +1587,10 @@ const _m3c=motor3.ciz;
 motor3.ciz=function(){const ys=this.p.yazi,eski=ys.map(y=>y.metin);ys.forEach(y=>y.metin=y.metin.replace('{SURE}',Math.ceil(this.kalan||0)));_m3c.call(this);ys.forEach((y,i)=>y.metin=eski[i])};
 
 const HUD='YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Can: {CAN}   Süre: {SURE}';
-ORNEKLER.labirent3d=`# 3D Labirent: çıkışı bul! ↑↓ yürü, ←→ dön
-MOD 3D
-ARKAPLAN #0b1020
-KAMERA birinci
-ZEMIN #2a3350
-LABIRENT 6 4 mor
-OYUNCU oyuncu 0 0 0
-HEDEF cikis 20 0 20
-SURE 90
-YAZI bilgi 20 30 beyaz 20 Süre: {SURE}`;
-ORNEKLER.kule3d=`# Parkur Kulesi: platformlardan zıplayarak en tepeye çık!
-MOD 3D
-ARKAPLAN #9ad7ff
-YERCEKIMI 25
-CAN 3
-ZEMIN #3c9d5a
-OYUNCU oyuncu 0 0 -4
-PLATFORM p1 0 1.2 2 4 4
-PLATFORM p2 4 2.4 5 3 3
-PLATFORM p3 8 3.6 8 3 3
-PLATFORM p4 11 4.8 12 3 3
-PLATFORM p5 8 6 15 3 3
-PLATFORM p6 4 7.2 17 3 3
-PLATFORM p7 0 8.4 15 3 3
-PLATFORM p8 -4 9.6 12 3 3
-PLATFORM p9 -8 10.8 9 4 4
-TEHLIKE diken1 8 3.6 8
-TEHLIKE diken2 0 8.4 15
-PARA c1 4 2.6 5
-PARA c2 11 5 12
-PARA c3 4 7.4 17
-PARA c4 -4 9.8 12
-HEDEF bayrak -8 10.8 9
-YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Can: {CAN}`;
-ORNEKLER.avci3d=`# Altın Avı: altınları topla, canavardan kaç!
-MOD 3D
-ARKAPLAN #1b2a41
-ZEMIN #31572c
-OYUNCU oyuncu 0 0 0
-KUTU kaya1 6 0 4 2 gri
-KUTU kaya2 -6 0 -5 3 gri
-KUTU kaya3 3 0 -8 2 gri
-PARA a1 8 0.2 8
-PARA a2 -8 0.2 7
-PARA a3 10 0.2 -4
-PARA a4 -10 0.2 -9
-PARA a5 0 0.2 12
-PARA a6 -3 0.2 -12
-PARA a7 12 0.2 0
-PARA a8 -12 0.2 0
-CANAVAR canavar1 -12 0 12 2.2
-CANAVAR canavar2 14 0 -12 1.8
-SURE 60
-HEDEF_SKOR 80
-${HUD}`;
-ORNEKLER.yagmur3d=`# Altın Yağmuru: sarı altınları yakala, kırmızı meteorlardan kaç!
-MOD 3D
-ARKAPLAN #0f172a
-ZEMIN #1e293b
-CAN 3
-OYUNCU oyuncu 0 0 0
-DUSEREK_COK altin 8 0.5 altin 4
-DUSEREK_COK meteor 4 0.8 kirmizi 7
-CARPISINCA oyuncu altin* SKOR_EKLE 10
-CARPISINCA oyuncu altin* SIL
-CARPISINCA oyuncu meteor* CAN_AZALT 1
-CARPISINCA oyuncu meteor* SIL
-SURE 45
-${HUD}`;
-ORNEKLER.zombi3d=`# Zombi Arenası: F ile ateş et (ateş yönün baktığın yön), hayatta kal!
-MOD 3D
-ARKAPLAN #2b0f1a
-ZEMIN #3a3a3a
-OYUNCU oyuncu 0 0 0
-CANAVAR zombi1 12 0 12 2
-CANAVAR zombi2 -12 0 12 2.2
-CANAVAR zombi3 12 0 -12 2.4
-CANAVAR zombi4 -12 0 -12 2.6
-ATES oyuncu F 22 zombi
-SURE 60
-${HUD}   (F = ateş)`;
 
-/* ===== Oyun Kütüphanesi ===== */
-const KUTUP=[
-['3D Oyunlar',[['macera3d','🧭','3D Macera','Platformlara çık, para topla, bayrağa ulaş.'],['labirent3d','🌀','3D Labirent','Birinci kişi bakışla çıkışı bul. Her LABIRENT sayısı farklı yol çıkarır.'],['kule3d','🗼','Parkur Kulesi','Zıplayarak en tepedeki bayrağa tırman, dikenlere dikkat.'],['avci3d','🪙','Altın Avı','Canavarlardan kaçarak 80 puanlık altın topla.'],['yagmur3d','☄️','Altın Yağmuru','Düşen altınları yakala, meteorlardan kaç.'],['zombi3d','🧟','Zombi Arenası','F ile ateş et, üzerine gelen zombileri vur.']]],
-['2D Oyunlar',[['kolay','🎈','Çok Kolay Platform','Hazır komutlarla 10 satırda tam oyun.'],['platform','🏃','Platform','Klasik zıpla ve topla.'],['kaydirmali','🏞️','Kaydırmalı Dünya','Kamera oyuncuyu takip eder.'],['yakala','🧺','Yakala','Sepetle düşen topları yakala.'],['uzay','🚀','Uzay Savaşı','Boşluk ile ateş et, düşmanları vur.'],['tugla','🧱','Tuğla Kırma','Topu raketle sektir, duvarı kır.'],['kac','👾','Kaç Kurtul','Canavar seni kovalar, süre dolmadan para topla.'],['bos','⬜','Boş Sahne','Sıfırdan başla.']]]];
-{const kp=document.getElementById('kutuphane');
- kp.innerHTML='<h2>🎮 Oyun Kütüphanesi</h2><p class="soluk">Bir oyunu aç, oyna, kodunu değiştirip kendi oyununu yap.</p>'+KUTUP.map(([b,L])=>`<h3 style="margin:6px 0 0;color:var(--vurgu)">${b}</h3>`+L.map(([id,em,ad,ac])=>`<div class="ders"><h3>${em} ${ad}</h3><p>${ac}</p><button data-id="${id}">▶ Oyna</button></div>`).join('')).join('');
- kp.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=ORNEKLER[b.dataset.id];kodAlani.value=k;document.getElementById('ornekSecici').value=b.dataset.id;kullaniciKoduCalistir(k)};
- document.getElementById('kutBtn').onclick=()=>{kp.hidden=!kp.hidden};
- const s=document.getElementById('ornekSecici');[['labirent3d','3D Labirent'],['kule3d','3D Parkur Kulesi'],['avci3d','3D Altın Avı'],['yagmur3d','3D Altın Yağmuru'],['zombi3d','3D Zombi Arenası']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)})}
 DERSLER.push(
-{b:'13 · 3D labirent',a:'<code>LABIRENT n boy renk</code> kendiliğinden bir labirent kurar. Çıkış için <code>HEDEF</code> koy: son hücre (n-1)×boy konumundadır. <code>KAMERA birinci</code> ile içeriden gör.',k:ORNEKLER.labirent3d,g:'Süreyi 120 saniye yap.',i:'SURE 90 yerine SURE 120',c:s=>/^SURE 120/m.test(s)},
-{b:'14 · 3D canavar ve ateş',a:'<code>CANAVAR isim x y z hiz</code> seni kovalar. <code>ATES oyuncu F hiz hedefOnek</code> baktığın yöne mermi atar. <code>SURE</code> ve <code>HEDEF_SKOR</code> 3D’de de çalışır.',k:ORNEKLER.zombi3d,g:'Bir zombi daha ekle (zombi5).',i:'CANAVAR zombi5 0 0 14 2',c:s=>say(s,'CANAVAR')>=5});
+{b:'13 · 3D labirent',a:'<code>LABIRENT n boy renk</code> kendiliğinden bir labirent kurar. Çıkış için <code>HEDEF</code> koy: son hücre (n-1)×boy konumundadır. <code>KAMERA birinci</code> ile içeriden gör.',k:"# 3D Labirent: çıkışı bul! ↑↓ yürü, ←→ dön\nMOD 3D\nARKAPLAN #0b1020\nKAMERA birinci\nZEMIN #2a3350\nLABIRENT 6 4 mor\nOYUNCU oyuncu 0 0 0\nHEDEF cikis 20 0 20\nSURE 90\nYAZI bilgi 20 30 beyaz 20 Süre: {SURE}",g:'Süreyi 120 saniye yap.',i:'SURE 90 yerine SURE 120',c:s=>/^SURE 120/m.test(s)},
+{b:'14 · 3D canavar ve ateş',a:'<code>CANAVAR isim x y z hiz</code> seni kovalar. <code>ATES oyuncu F hiz hedefOnek</code> baktığın yöne mermi atar. <code>SURE</code> ve <code>HEDEF_SKOR</code> 3D’de de çalışır.',k:"# Zombi Arenası: F ile ateş et (ateş yönün baktığın yön), hayatta kal!\nMOD 3D\nARKAPLAN #2b0f1a\nZEMIN #3a3a3a\nOYUNCU oyuncu 0 0 0\nCANAVAR zombi1 12 0 12 2\nCANAVAR zombi2 -12 0 12 2.2\nCANAVAR zombi3 12 0 -12 2.4\nCANAVAR zombi4 -12 0 -12 2.6\nATES oyuncu F 22 zombi\nSURE 60\nYAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Can: {CAN}   Süre: {SURE}   (F = ateş)",g:'Bir zombi daha ekle (zombi5).',i:'CANAVAR zombi5 0 0 14 2',c:s=>say(s,'CANAVAR')>=5});
 {const og=document.getElementById('ogretici');og.insertAdjacentHTML('beforeend',DERSLER.slice(12).map((d,j)=>{const i=j+12;return `<div class="ders"><h3>${d.b}</h3><p>${d.a}</p><div class="gorev">🎯 ${d.g}</div><button data-a="ac" data-i="${i}">▶ Kodu aç</button> <button data-a="kontrol" data-i="${i}">✔ Kontrol et</button><div class="sonuc"></div></div>`}).join(''))}
 
 </script>
@@ -1957,94 +1678,11 @@ const KE=[['Genel',['ARKAPLAN lacivert','YERCEKIMI 900','CAN 3','SURE 60','HEDEF
  n2.onclick=()=>{if(y()==='dosya'){document.getElementById('dosyaSecici').click();return}
    try{const v=codappProfile.getItem('motortr_kod_'+y());if(v!==null){kodAlani.value=v;editoreYuklendi();log('📂 Yuva '+y()+' yüklendi.','bilgi')}else log('Yuva '+y()+' boş.')}catch(e){log('⚠ Yüklenemedi.','hata')}}}
 
-/* --- yeni örnekler --- */
-ORNEKLER.flappy=`# Flappy Kuş: Boşluk ile kanat çırp, borulardan geç
-ARKAPLAN #70c5ff
-YERCEKIMI 900
-CAN 3
-KARE kus 120 180 30 sari
-GORUNUM kus 🐦
-KANAT kus BOSLUK 330
-BORULAR 4 200 140 150 yesil
-MUZIK hareketli
-YAZI skor 20 40 beyaz 32 {SKOR}`;
-ORNEKLER.seviyeli2d=`# 3 seviyeli macera: HEDEF'e ulaşınca sonraki seviye açılır
-ARKAPLAN lacivert
-YERCEKIMI 900
-CAN 3
-ZEMIN 370 30 gri
-GORUNUM oyuncu 🧑
-GORUNUM dusman* 👾
-GORUNUM para* 🪙
-GORUNUM bayrak 🏁
-MUZIK sakin
-YAZI bilgi 20 30 beyaz 18 Skor: {SKOR}   Can: {CAN}
-SEVIYE 1
-OYUNCU oyuncu 40 300
-PLATFORM p1 200 290 120
-PARA para1 250 260
-HEDEF bayrak 280 250
-SEVIYE 2
-OYUNCU oyuncu 40 300
-PLATFORM p1 180 290 100
-PLATFORM p2 360 220 100
-PARA para1 200 260
-PARA para2 380 190
-DUSMAN dusman1 300 344
-HEDEF bayrak 430 180
-SEVIYE 3
-OYUNCU oyuncu 40 300
-PLATFORM p1 150 290 80
-PLATFORM p2 300 230 80
-PLATFORM p3 450 170 80
-PARA para1 170 260
-PARA para2 320 200
-PARA para3 470 140
-DUSMAN dusman1 200 344
-DUSMAN dusman2 400 344
-HEDEF bayrak 500 130`;
-ORNEKLER.ustten3d=`# Tepeden Bakış Arenası: altınları topla, canavardan kaç (←→ dön, ↑↓ yürü)
-MOD 3D
-ARKAPLAN #14213d
-KAMERA ustten
-ZEMIN #264653
-OYUNCU oyuncu 0 0 0
-KUTU d1 -6 0 0 1 2 8 gri
-KUTU d2 6 0 -2 1 2 8 gri
-KUTU d3 0 0 8 8 2 1 gri
-PARA a1 -9 0.2 6
-PARA a2 9 0.2 6
-PARA a3 -9 0.2 -8
-PARA a4 9 0.2 -8
-PARA a5 0 0.2 -10
-PARA a6 0 0.2 12
-CANAVAR canavar1 -12 0 -12 2
-CANAVAR canavar2 12 0 12 2.3
-SURE 50
-HEDEF_SKOR 60
-MUZIK hareketli
-YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Can: {CAN}   Süre: {SURE}`;
-ORNEKLER.seviyeli3d=`# 2 seviyeli 3D labirent: küçükten büyüğe
-MOD 3D
-ARKAPLAN #0b1020
-KAMERA birinci
-ZEMIN #2a3350
-OYUNCU oyuncu 0 0 0
-YAZI bilgi 20 30 beyaz 20 Çıkışı bul!
-SEVIYE 1
-LABIRENT 4 4 mor
-HEDEF cikis 12 0 12
-SEVIYE 2
-LABIRENT 6 4 mavi
-HEDEF cikis 20 0 20`;
-KUTUP[0][1].push(['ustten3d','🛰️','Tepeden Bakış Arenası','Kuş bakışı kamerayla altın topla, canavardan kaç.'],['seviyeli3d','🏰','İki Seviyeli Labirent','İlk labirenti çözünce büyüğü açılır.']);
-KUTUP[1][1].unshift(['flappy','🐦','Flappy Kuş','Boşluk ile kanat çırp, borulardan geç.'],['seviyeli2d','🎖️','3 Seviyeli Macera','Emoji görünüm, müzik ve seviye geçişi.']);
-{const kp=document.getElementById('kutuphane');kp.innerHTML='<h2>🎮 Oyun Kütüphanesi</h2><p class="soluk">Bir oyunu aç, oyna, kodunu değiştirip kendi oyununu yap.</p>'+KUTUP.map(([b,L])=>`<h3 style="margin:6px 0 0;color:var(--vurgu)">${b}</h3>`+L.map(([id,em,ad,ac])=>`<div class="ders"><h3>${em} ${ad}</h3><p>${ac}</p><button data-id="${id}">▶ Oyna</button></div>`).join('')).join('');
- const s=document.getElementById('ornekSecici');[['flappy','Flappy Kuş'],['seviyeli2d','3 Seviyeli Macera'],['ustten3d','3D Tepeden Bakış'],['seviyeli3d','3D İki Seviyeli Labirent']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)})}
+
 DERSLER.push(
-{b:'15 · Seviyeler',a:'Kodu <code>SEVIYE 1</code>, <code>SEVIYE 2</code> satırlarıyla böl. İlk SEVIYE’den önceki satırlar her seviyede geçerlidir. HEDEF’e ulaşınca sıradaki seviye açılır; skor ve can taşınır.',k:ORNEKLER.seviyeli2d,g:'Seviye 1’e ikinci bir PARA ekle.',i:'SEVIYE 1 bölümünün sonuna PARA para2 220 260',c:s=>say(s.split(/^SEVIYE 2/m)[0],'PARA')>=2},
+{b:'15 · Seviyeler',a:'Kodu <code>SEVIYE 1</code>, <code>SEVIYE 2</code> satırlarıyla böl. İlk SEVIYE’den önceki satırlar her seviyede geçerlidir. HEDEF’e ulaşınca sıradaki seviye açılır; skor ve can taşınır.',k:"# 3 seviyeli macera: HEDEF'e ulaşınca sonraki seviye açılır\nARKAPLAN lacivert\nYERCEKIMI 900\nCAN 3\nZEMIN 370 30 gri\nGORUNUM oyuncu 🧑\nGORUNUM dusman* 👾\nGORUNUM para* 🪙\nGORUNUM bayrak 🏁\nMUZIK sakin\nYAZI bilgi 20 30 beyaz 18 Skor: {SKOR}   Can: {CAN}\nSEVIYE 1\nOYUNCU oyuncu 40 300\nPLATFORM p1 200 290 120\nPARA para1 250 260\nHEDEF bayrak 280 250\nSEVIYE 2\nOYUNCU oyuncu 40 300\nPLATFORM p1 180 290 100\nPLATFORM p2 360 220 100\nPARA para1 200 260\nPARA para2 380 190\nDUSMAN dusman1 300 344\nHEDEF bayrak 430 180\nSEVIYE 3\nOYUNCU oyuncu 40 300\nPLATFORM p1 150 290 80\nPLATFORM p2 300 230 80\nPLATFORM p3 450 170 80\nPARA para1 170 260\nPARA para2 320 200\nPARA para3 470 140\nDUSMAN dusman1 200 344\nDUSMAN dusman2 400 344\nHEDEF bayrak 500 130",g:'Seviye 1’e ikinci bir PARA ekle.',i:'SEVIYE 1 bölümünün sonuna PARA para2 220 260',c:s=>say(s.split(/^SEVIYE 2/m)[0],'PARA')>=2},
 {b:'16 · Görünüm ve müzik',a:'<code>GORUNUM isim 🐱</code> nesneyi emoji yapar (sonuna * koyarsan grup: <code>dusman*</code>). <code>MUZIK sakin</code>, <code>hareketli</code> veya <code>kapali</code>. Yeni sesler: patla, guc, tik.',k:BAS+'GORUNUM oyuncu 🐱\nMUZIK sakin',g:'Oyuncuyu 🐶 yap ve müziği hareketli yap.',i:'GORUNUM oyuncu 🐶 ve MUZIK hareketli',c:s=>/GORUNUM OYUNCU 🐶/.test(s)&&/MUZIK HAREKETLI/.test(s)},
-{b:'17 · Flappy tarzı oyun',a:'<code>KANAT isim tus guc</code> havada zıplatır, <code>BORULAR adet aralik bosluk hiz</code> boru dizisi kurar. Boşluk küçüldükçe oyun zorlaşır.',k:ORNEKLER.flappy,g:'Boru boşluğunu 110 yap.',i:'BORULAR 4 200 110 150 yesil',c:s=>/^BORULAR 4 200 110/m.test(s)});
+{b:'17 · Flappy tarzı oyun',a:'<code>KANAT isim tus guc</code> havada zıplatır, <code>BORULAR adet aralik bosluk hiz</code> boru dizisi kurar. Boşluk küçüldükçe oyun zorlaşır.',k:"# Flappy Kuş: Boşluk ile kanat çırp, borulardan geç\nARKAPLAN #70c5ff\nYERCEKIMI 900\nCAN 3\nKARE kus 120 180 30 sari\nGORUNUM kus 🐦\nKANAT kus BOSLUK 330\nBORULAR 4 200 140 150 yesil\nMUZIK hareketli\nYAZI skor 20 40 beyaz 32 {SKOR}",g:'Boru boşluğunu 110 yap.',i:'BORULAR 4 200 110 150 yesil',c:s=>/^BORULAR 4 200 110/m.test(s)});
 {const og=document.getElementById('ogretici');og.insertAdjacentHTML('beforeend',DERSLER.slice(14).map((d,j)=>{const i=j+14;return `<div class="ders"><h3>${d.b}</h3><p>${d.a}</p><div class="gorev">🎯 ${d.g}</div><button data-a="ac" data-i="${i}">▶ Kodu aç</button> <button data-a="kontrol" data-i="${i}">✔ Kontrol et</button><div class="sonuc"></div></div>`}).join(''))}
 
 </script>
@@ -2116,98 +1754,10 @@ function duraklat(){const M=AKTIF3?motor3:cekirdek;if(M.calisiyor){M.durdur();DU
 document.getElementById('duraklatBtn').onclick=duraklat;
 window.addEventListener('keydown',e=>{if(e.code==='KeyP'&&!e.repeat&&oyunTusu(e))duraklat()});
 
-/* --- yeni örnekler --- */
-ORNEKLER.ikikisilik=`# İki kişilik: 1. oyuncu ok tuşları + ↑, 2. oyuncu A D + W. Birlikte topla!
-ARKAPLAN #2d1b4e
-YERCEKIMI 900
-CAN 5
-ZEMIN 370 30 gri
-OYUNCU anne 40 300 turkuaz
-OYUNCU2 baba 80 300 pembe
-PLATFORM p1 160 290 120
-PLATFORM p2 340 220 120
-PLATFORM p3 100 170 100
-PARA para1 200 260
-PARA para2 380 190
-PARA para3 130 140
-DUSMAN dusman1 300 344
-HEDEF bayrak 400 180
-SURE 60
-YAZI bilgi 20 30 beyaz 18 Skor: {SKOR}   Can: {CAN}   Süre: {SURE}`;
-ORNEKLER.meyve2d=`# Meyve Bahçesi: 100 puana ulaş, yaban domuzuna dikkat
-ARKAPLAN #bde0fe
-YERCEKIMI 900
-CAN 3
-ZEMIN 370 30 #6a994e
-OYUNCU oyuncu 40 300
-GORUNUM oyuncu 🧒
-PARALAR 10
-GORUNUM rpara* 🍎
-DUSMAN dusman1 300 344
-GORUNUM dusman* 🐗
-SURE 45
-HEDEF_SKOR 100
-MUZIK sakin
-YAZI bilgi 20 30 #1b4332 20 Skor: {SKOR}   Can: {CAN}   Süre: {SURE}`;
-ORNEKLER.yaris3d=`# Altın Yarışı: hızlı araçla 10 altını süre bitmeden topla
-MOD 3D
-ARKAPLAN #87ceeb
-HIZ 13
-ZIPLAMA 10
-ZEMIN #555555
-OYUNCU araba 0 0 0 kirmizi
-GORUNUM araba 🏎️
-PARALAR 10
-KUTU k1 6 0 6 1.4 turuncu
-KUTU k2 -7 0 3 1.4 turuncu
-KUTU k3 2 0 -8 1.4 turuncu
-KUTU k4 -4 0 10 1.4 turuncu
-SURE 40
-HEDEF_SKOR 100
-MUZIK hareketli
-YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Süre: {SURE}`;
-ORNEKLER.asansor3d=`# Asansör Kulesi: hareketli platformlara bin, bayrağa ulaş
-MOD 3D
-ARKAPLAN #9ad7ff
-YERCEKIMI 25
-CAN 3
-ZEMIN #3c9d5a
-OYUNCU oyuncu 0 0 -4
-PLATFORM p1 0 1.2 2 4 4
-HAREKETLI lift1 4 1.2 2 3 3 y 5 2
-PLATFORM p2 8 6.4 2 4 4
-HAREKETLI kopru 12.5 6.4 2 3 3 x 6 2
-PLATFORM p3 22 6.4 2 4 4
-PARA c1 4 1.5 2
-PARA c2 8 6.6 2
-PARA c3 22 6.6 2
-HEDEF bayrak 22 6.4 3
-YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Can: {CAN}`;
-ORNEKLER.emoji3d=`# Emoji Bahçesi 3D: elmaları topla, kurtlardan kaç
-MOD 3D
-ARKAPLAN #bde0fe
-ZEMIN #a7c957
-OYUNCU oyuncu 0 0 0
-GORUNUM oyuncu 🧑
-KUTU agac1 5 0 5 1 1.8 1 gri
-KUTU agac2 -6 0 4 1 1.8 1 gri
-KUTU agac3 3 0 -7 1 1.8 1 gri
-GORUNUM agac* 🌳
-PARALAR 8
-GORUNUM rpara* 🍎
-CANAVAR kurt1 14 0 14 2
-CANAVAR kurt2 -14 0 -14 2.2
-GORUNUM kurt* 🐺
-SURE 45
-HEDEF_SKOR 80
-YAZI bilgi 20 30 #1b4332 20 Skor: {SKOR}   Can: {CAN}   Süre: {SURE}`;
-KUTUP[0][1].push(['yaris3d','🏎️','Altın Yarışı','Hızlı araçla süre bitmeden altın topla.'],['asansor3d','🛗','Asansör Kulesi','Hareketli platformlara binerek tırman.'],['emoji3d','🌳','Emoji Bahçesi 3D','Emoji karakterlerle 3D bahçe.']);
-KUTUP[1][1].unshift(['ikikisilik','👫','İki Kişilik','Aynı ekranda iki oyuncu: ok tuşları ve WASD.'],['meyve2d','🍎','Meyve Bahçesi','Rastgele meyveler, emoji görünüm, süre.']);
-{const kp=document.getElementById('kutuphane');kp.innerHTML='<h2>🎮 Oyun Kütüphanesi</h2><p class="soluk">Bir oyunu aç, oyna, kodunu değiştirip kendi oyununu yap.</p>'+KUTUP.map(([b,L])=>`<h3 style="margin:6px 0 0;color:var(--vurgu)">${b}</h3>`+L.map(([id,em,ad,ac])=>`<div class="ders"><h3>${em} ${ad}</h3><p>${ac}</p><button data-id="${id}">▶ Oyna</button></div>`).join('')).join('');
- const s=document.getElementById('ornekSecici');[['ikikisilik','İki Kişilik'],['meyve2d','Meyve Bahçesi'],['yaris3d','3D Altın Yarışı'],['asansor3d','3D Asansör Kulesi'],['emoji3d','3D Emoji Bahçesi']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)})}
+
 DERSLER.push(
 {b:'18 · İki oyuncu ve rastgele paralar',a:'<code>OYUNCU2 isim x y</code> ikinci oyuncuyu ekler (A D W). <code>PARALAR 8</code> rastgele 8 para dağıtır.',k:BAS+'OYUNCU2 baba 80 300\nPARALAR 5',g:'Paraları 8 yap.',i:'PARALAR 8',c:s=>/^PARALAR 8/m.test(s)},
-{b:'19 · 3D hız ve hareketli platform',a:'<code>HIZ 13</code> yürüme hızı, <code>ZIPLAMA 10</code> zıplama gücü. <code>HAREKETLI isim x ustYukseklik z genislik derinlik eksen mesafe hiz</code> eksen: x, y veya z.',k:ORNEKLER.asansor3d,g:'Asansörün yüksekliğini 6 yap.',i:'HAREKETLI lift1 4 1.2 2 3 3 y 6 2',c:s=>/^HAREKETLI LIFT1 4 1\.2 2 3 3 Y 6/m.test(s)});
+{b:'19 · 3D hız ve hareketli platform',a:'<code>HIZ 13</code> yürüme hızı, <code>ZIPLAMA 10</code> zıplama gücü. <code>HAREKETLI isim x ustYukseklik z genislik derinlik eksen mesafe hiz</code> eksen: x, y veya z.',k:"# Asansör Kulesi: hareketli platformlara bin, bayrağa ulaş\nMOD 3D\nARKAPLAN #9ad7ff\nYERCEKIMI 25\nCAN 3\nZEMIN #3c9d5a\nOYUNCU oyuncu 0 0 -4\nPLATFORM p1 0 1.2 2 4 4\nHAREKETLI lift1 4 1.2 2 3 3 y 5 2\nPLATFORM p2 8 6.4 2 4 4\nHAREKETLI kopru 12.5 6.4 2 3 3 x 6 2\nPLATFORM p3 22 6.4 2 4 4\nPARA c1 4 1.5 2\nPARA c2 8 6.6 2\nPARA c3 22 6.6 2\nHEDEF bayrak 22 6.4 3\nYAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Can: {CAN}",g:'Asansörün yüksekliğini 6 yap.',i:'HAREKETLI lift1 4 1.2 2 3 3 y 6 2',c:s=>/^HAREKETLI LIFT1 4 1\.2 2 3 3 Y 6/m.test(s)});
 {const og=document.getElementById('ogretici');og.insertAdjacentHTML('beforeend',DERSLER.slice(17).map((d,j)=>{const i=j+17;return `<div class="ders"><h3>${d.b}</h3><p>${d.a}</p><div class="gorev">🎯 ${d.g}</div><button data-a="ac" data-i="${i}">▶ Kodu aç</button> <button data-a="kontrol" data-i="${i}">✔ Kontrol et</button><div class="sonuc"></div></div>`}).join(''))}
 
 </script>
@@ -2336,7 +1886,7 @@ function sekmeAc(s){const at=s==='atolye',ai=s==='ai',tam=at||ai;document.body.d
   if(tam){cekirdek.tusDurumu={};const M=AKTIF3?motor3:cekirdek;if(M.calisiyor){_dur();SD=true}}
   if(at){if(window.Atolye)Atolye.goster()}else if(ai){if(window.CodappAI)CodappAI.goster()}else if(SD){_dur();SD=false}}
 document.querySelectorAll('#sekmeler button').forEach(b=>b.onclick=()=>sekmeAc(b.dataset.s));
-function oyunaGonder(kod){sekmeAc('oyun');kodAlani.value=kod;document.getElementById('ornekSecici').value='';kullaniciKoduCalistir(kod)}
+function oyunaGonder(kod){sekmeAc('oyun');kodAlani.value=kod;kullaniciKoduCalistir(kod)}
 function koduEkle(satir){let k=kodAlani.value;if(!/^\s*MOD\s+3\s*D/m.test(norm(k))){k='MOD 3D\nARKAPLAN #9ad7ff\nZEMIN #7fb069\nOYUNCU oyuncu 0 0 0\n';log('ℹ Editörde 3D oyun yoktu; 3D başlangıç şablonu açıldı.','bilgi')}
   kodAlani.value=k.replace(/\s*$/,'')+'\n'+satir+'\n';satirGuncelle();sekmeAc('oyun')}
 
@@ -2403,106 +1953,9 @@ motor3.ciz=function(){if(this.g3){try{g3Ciz(this);return}catch(e){this.g3=false;
 document.getElementById('grafikBtn').onclick=()=>{GRAFIK_ACIK=!GRAFIK_ACIK;document.getElementById('grafikBtn').textContent=GRAFIK_ACIK?'Gerçek 3D':'Klasik 3D';
   if(motor3.p){if(GRAFIK_ACIK&&g3Hazir()){try{g3Kur(motor3);motor3.g3=true}catch(e){motor3.g3=false}}else motor3.g3=false;if(!motor3.calisiyor&&AKTIF3)motor3.ciz()}};
 
-/* --- yeni 3D örnekler --- */
-ORNEKLER.kasaba3d=`# Kasaba Turu: arabayla evler ve ağaçlar arasında altın topla
-# Modeller 🧊 Model Atölyesi’nde yapılır; ev, agac, araba, kule, kaya, bulut hazırdır.
-MOD 3D
-ARKAPLAN #9ad7ff
-HIZ 11
-ZEMIN #7fb069
-OYUNCU araba 0 0 0 kirmizi
-GORUNUM araba model:araba 0.6
-MODEL ev1 ev 9 0 7 1 kati
-MODEL ev2 ev -10 0 6 1 kati 30
-MODEL ev3 ev 6 0 -10 1 kati 90
-MODEL kule1 kule -8 0 -9 1 kati
-MODEL agac1 agac 4 0 4 1.2
-MODEL agac2 agac -4 0 9 1
-MODEL agac3 agac 12 0 -3 1.4
-MODEL agac4 agac -13 0 -2 1.1
-MODEL kaya1 kaya 2 0 -6 1 kati
-MODEL bulut1 bulut -6 14 6 2
-MODEL bulut2 bulut 10 16 -8 2.5
-ISIK 0 9 0 beyaz 0.5
-PARALAR 10
-SURE 50
-HEDEF_SKOR 100
-YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Süre: {SURE}`;
-ORNEKLER.araba3d=`# 3D Araba Yarışı: ok tuşlarıyla sür, altınları topla, bayrağa ulaş
-MOD 3D
-ARKAPLAN #87ceeb
-ZEMIN #4b5563
-OYUNCU araba 0 0 0
-GORUNUM araba model:araba 0.6
-KAMERA ucuncu
-HIZ 16
-ISIK 0 9 0 beyaz 0.8
-KUTU cit1 8 0 18 1 1.2 40 kirmizi
-KUTU cit2 -8 0 18 1 1.2 40 kirmizi
-PARA c1 0 1 8
-PARA c2 0 1 16
-PARA c3 0 1 24
-HEDEF finis 0 1 36
-SURE 45
-HEDEF_SKOR 30
-YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Süre: {SURE}
-YAZI kontrol 20 55 beyaz 16 Ok tuşlarıyla sür`;
-ORNEKLER.orman3d=`# Orman Hazinesi: ağaçların arasında altın topla, kurttan kaç
-MOD 3D
-ARKAPLAN #2b4a3a
-ZEMIN #386641
-OYUNCU oyuncu 0 0 0
-GORUNUM oyuncu 🧑
-MODEL agac1 agac 5 0 5 1.3 kati
-MODEL agac2 agac -6 0 4 1.5 kati
-MODEL agac3 agac 7 0 -6 1.2 kati
-MODEL agac4 agac -8 0 -7 1.4 kati
-MODEL agac5 agac 0 0 10 1.3 kati
-MODEL kaya1 kaya -3 0 -4 1 kati
-MODEL kaya2 kaya 3 0 -2 1.3 kati
-CANAVAR kurt1 14 0 14 2
-GORUNUM kurt* 🐺
-ISIK 0 6 0 #ffe9a8 0.9
-PARALAR 8
-GORUNUM rpara* 🪙
-SURE 50
-HEDEF_SKOR 80
-MUZIK sakin
-YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Can: {CAN}   Süre: {SURE}`;
-ORNEKLER.koy3d=`# Sihirli Köy: yeni hazır modellerle dolu köyde altın topla
-MOD 3D
-ARKAPLAN #bde0fe
-HIZ 9
-ZEMIN #8ab17d
-OYUNCU oyuncu 0 0 0
-GORUNUM oyuncu model:robot 0.6
-MODEL kale1 kale -4 0 18 1 kati
-MODEL cam1 cam 8 0 6 1.2
-MODEL cam2 cam -8 0 8 1.3
-MODEL cam3 cam 10 0 -6 1
-MODEL cam4 cam -10 0 -5 1.4
-MODEL cadir1 cadir 5 0 -9 1 kati
-MODEL fener1 fener 3 0 3 1
-MODEL fener2 fener -3 0 -3 1
-MODEL kardan1 kardanadam -6 0 3 1
-MODEL cit1 cit 0 0 8 1
-MODEL cit2 cit 3 0 8 1
-MODEL gol1 gol 13 0 12 1
-MODEL dag1 dag -22 0 26 2 kati
-MODEL sandik1 sandik 2 0 -4 1 kati
-MODEL bulut1 bulut 5 15 12 2
-ISIK 0 8 0 beyaz 0.5
-PARALAR 10
-SURE 55
-HEDEF_SKOR 100
-YAZI bilgi 20 30 #1b4332 20 Skor: {SKOR}   Süre: {SURE}`;
-KUTUP[0][1].unshift(['koy3d','🏘️','Sihirli Köy','56 hazır modelden köy: kale, çam, çadır, robot oyuncu.']);
-KUTUP[0][1].unshift(['kasaba3d','🚗','Kasaba Turu','Araba modeliyle evler ve ağaçlar arasında altın topla (gerçek 3D).'],['orman3d','🌲','Orman Hazinesi','Ağaç modelleri, ışık ve gölge, kurttan kaç.']);
-KUTUP[0][1].unshift(['araba3d','🏁','3D Araba Yarışı','Ok tuşlarıyla araba sür, altınları topla, bayrağa ulaş.']);
-{const kp=document.getElementById('kutuphane');kp.innerHTML='<h2>🎮 Oyun Kütüphanesi</h2><p class="soluk">Bir oyunu aç, oyna, kodunu değiştirip kendi oyununu yap.</p>'+KUTUP.map(([b,L])=>`<h3 style="margin:6px 0 0;color:var(--vurgu)">${b}</h3>`+L.map(([id,em,ad,ac])=>`<div class="ders"><h3>${em} ${ad}</h3><p>${ac}</p><button data-id="${id}">▶ Oyna</button></div>`).join('')).join('');
-  const s=document.getElementById('ornekSecici');[['araba3d','3D Araba Yarışı'],['koy3d','3D Sihirli Köy'],['kasaba3d','3D Kasaba Turu'],['orman3d','3D Orman Hazinesi']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;s.appendChild(o)})}
+
 DERSLER.push(
-{b:'20 · Modeller ve gerçek 3D',a:'<code>MODEL isim modelAdi x y z olcek [kati] [donus]</code> hazır modeli yerleştirir; <code>kati</code> yazarsan çarpılabilir olur. <code>GORUNUM oyuncu model:araba 0.6</code> oyuncuya model giydirir. <code>ISIK x y z renk siddet</code> ışık ekler. Modelleri 🧊 Model Atölyesi’nde sen yaparsın.',k:ORNEKLER.kasaba3d,g:'ev1 yerine bir kule koy (model adını kule yap).',i:'MODEL ev1 kule 9 0 7 1 kati',c:s=>/^MODEL EV1 KULE /m.test(s)},
+{b:'20 · Modeller ve gerçek 3D',a:'<code>MODEL isim modelAdi x y z olcek [kati] [donus]</code> hazır modeli yerleştirir; <code>kati</code> yazarsan çarpılabilir olur. <code>GORUNUM oyuncu model:araba 0.6</code> oyuncuya model giydirir. <code>ISIK x y z renk siddet</code> ışık ekler. Modelleri 🧊 Model Atölyesi’nde sen yaparsın.',k:"# Kasaba Turu: arabayla evler ve ağaçlar arasında altın topla\n# Modeller 🧊 Model Atölyesi’nde yapılır; ev, agac, araba, kule, kaya, bulut hazırdır.\nMOD 3D\nARKAPLAN #9ad7ff\nHIZ 11\nZEMIN #7fb069\nOYUNCU araba 0 0 0 kirmizi\nGORUNUM araba model:araba 0.6\nMODEL ev1 ev 9 0 7 1 kati\nMODEL ev2 ev -10 0 6 1 kati 30\nMODEL ev3 ev 6 0 -10 1 kati 90\nMODEL kule1 kule -8 0 -9 1 kati\nMODEL agac1 agac 4 0 4 1.2\nMODEL agac2 agac -4 0 9 1\nMODEL agac3 agac 12 0 -3 1.4\nMODEL agac4 agac -13 0 -2 1.1\nMODEL kaya1 kaya 2 0 -6 1 kati\nMODEL bulut1 bulut -6 14 6 2\nMODEL bulut2 bulut 10 16 -8 2.5\nISIK 0 9 0 beyaz 0.5\nPARALAR 10\nSURE 50\nHEDEF_SKOR 100\nYAZI bilgi 20 30 beyaz 20 Skor: {SKOR}   Süre: {SURE}",g:'ev1 yerine bir kule koy (model adını kule yap).',i:'MODEL ev1 kule 9 0 7 1 kati',c:s=>/^MODEL EV1 KULE /m.test(s)},
 {b:'21 · Atölyeden oyuna',a:'🧊 Model Atölyesi’nde 🎮 Oyuncu, 🪙 Para, 🏁 Hedef işaretçilerini ve Küp (zemin/duvar) şekillerini yerleştir, <b>Oyuna aktar</b>a bas: sahnen oyun koduna dönüşür ve hemen oynanır.',k:'MOD 3D\nZEMIN yesil\nOYUNCU oyuncu 0 0 0\nMODEL agac1 agac 4 0 4 1',g:'Sekmeyi aç, bir şekil ekle ve Oyuna aktar’a bas, sonra buradan Kontrol et’e dön.',i:'Aktarılan kod KUTU, KURE veya MODEL satırları içerir.',c:s=>/ATOLYESI/.test(s)});
 {const og=document.getElementById('ogretici');og.insertAdjacentHTML('beforeend',DERSLER.slice(19).map((d,j)=>{const i=j+19;return `<div class="ders"><h3>${d.b}</h3><p>${d.a}</p><div class="gorev">🎯 ${d.g}</div><button data-a="ac" data-i="${i}">▶ Kodu aç</button> <button data-a="kontrol" data-i="${i}">✔ Kontrol et</button><div class="sonuc"></div></div>`}).join(''))}
 </script>
@@ -2878,18 +2331,14 @@ document.querySelectorAll('#mobilAlt button').forEach(b=>b.onclick=()=>{const m=
   if(m==='kod'||m==='oyun'){kutD.hidden=true;ogrD.hidden=true;mobSekme(m)}
   else{const d=m==='kut'?kutD:ogrD,o=m==='kut'?ogrD:kutD;o.hidden=true;d.hidden=!d.hidden;mobIsaret()}});
 [kutD,ogrD].forEach(d=>{d.insertAdjacentHTML('afterbegin','<button class="kapat">✕ Kapat</button>');const k=d.querySelector('.kapat');if(k)k.onclick=e=>{e.stopPropagation();d.hidden=true;mobIsaret()}});
-document.getElementById('kutBtn').addEventListener('click',()=>setTimeout(mobIsaret,0));document.getElementById('ogrBtn').addEventListener('click',()=>setTimeout(mobIsaret,0));
+document.getElementById('ogrBtn').addEventListener('click',()=>setTimeout(mobIsaret,0));
 // çalıştırınca telefonda oyun görünümüne geç, çekmeceleri kapat
 const _k9=kullaniciKoduCalistir;
 kullaniciKoduCalistir=function(k){if(MOB()){kutD.hidden=true;ogrD.hidden=true;mobSekme('oyun')}_k9(k)};
 // üst çubukların yüksekliği (çekmeceler için)
 function ustHesap(){const h=document.querySelector('header');document.documentElement.style.setProperty('--ust',(document.getElementById('sekmeler').offsetHeight+(h&&!h.hidden?h.offsetHeight:0))+'px')}
 window.addEventListener('resize',ustHesap);window.addEventListener('orientationchange',()=>setTimeout(ustHesap,200));ustHesap();
-document.body.dataset.mt='oyun';mobIsaret();
-// Tek ve öngörülebilir açılış: tüm katmanlar hazır olduktan sonra bir kez çalıştır.
-document.getElementById('kod').value=ORNEKLER.platform;
-document.getElementById('ornekSecici').value='platform';
-kullaniciKoduCalistir(ORNEKLER.platform);
+document.body.dataset.mt='kod';mobIsaret();kodAlani.value='';
 </script>
 <script>
 /* ===== AI Asistan: anahtar yalnızca oturum belleğinde ===== */
@@ -3197,10 +2646,7 @@ ekle('spor_araba','🏎️','Spor Araba','arac',[q('cube',[0,.5,0],[.8,.22,1.6],
 ekle('kale_kulesi','🏰','Kale Kulesi','yapi',[q('cylinder',[0,1.5,0],[.9,1.5,.9],0x9a9a9a),q('cylinder',[0,3.15,0],[1.15,.15,1.15],0x7d7d7d),q('cone',[0,4,0],[1.1,.7,1.1],0x9b2226),q('cube',[0,.5,.88],[.3,.5,.08],0x5a3a1a),q('cube',[0,2.2,.9],[.15,.25,.05],0x222222)]);
 ekle('robot','🤖','Robot','karakter',[q('cube',[0,1.3,0],[.5,.55,.35],0x8d99ae,0,.35,.7),q('cube',[0,2.2,0],[.38,.3,.32],0xbfc6d4,0,.3,.7),q('sphere',[-.15,2.25,.32],[.09,.09,.06],0x00e5ff),q('sphere',[.15,2.25,.32],[.09,.09,.06],0x00e5ff),...[-.25,.25].map(x=>q('cylinder',[x,.4,0],[.14,.4,.14],0x444a58)),...[-.68,.68].map(x=>q('cylinder',[x,1.3,0],[.12,.5,.12],0x8d99ae)),q('cylinder',[0,2.65,0],[.03,.18,.03],0xff5500)]);}
 
-/* Yeni örnek oyunlar */
-{const O={'Rüzgârlı Koşu':'ARKAPLAN #87ceeb\nYERCEKIMI 900\nZEMIN 360 40 yesil\nKARE oyuncu 50 300 30 30 mavi\nHAREKET oyuncu SAG SAGA 250\nHAREKET oyuncu SOL SOLA 250\nZIPLA oyuncu BOSLUK 450\nATILMA oyuncu X 90\nRUZGAR -60\nDAIRE_SIRA elma 5 150 340 90 10 kirmizi GECER\nCARPISINCA oyuncu elma* SKOR_EKLE 10\nCARPISINCA oyuncu elma* SIL\nSINIRLA oyuncu\nYAZI bilgi 20 30 siyah 18 Skor: {SKOR}  (X: atıl)',
-'Basamaklar':'ARKAPLAN #1d2b53\nYERCEKIMI 900\nZEMIN 370 30 gri\nKARE oyuncu 30 320 28 28 sari\nHAREKET oyuncu SAG SAGA 220\nHAREKET oyuncu SOL SOLA 220\nZIPLA oyuncu BOSLUK 480\nKARE_SIRA basamak 5 120 310 95 70 18 turuncu SABIT\nSINIRLA oyuncu'};
-for(const k in O){ORNEKLER[k]=O[k];document.getElementById('ornekSecici').add(new Option(k,k))}}
+
 </script>
 <script>{const l=new Image();l.id='motorLogo';l.alt='Codapp logosu';l.src=document.querySelector('link[rel="icon"]').href;document.getElementById('sekmeler').prepend(l)}</script>
 <script>
@@ -3218,8 +2664,7 @@ const g=CodappCekirdek.prototype._guncelle;CodappCekirdek.prototype._guncelle=fu
   if(m.c==='TRAMPOLIN'){const z=al(b);if(z&&z.aktif&&n.vy>=0&&deger(this._kutu(z))){n.vy=-c;n.yerde=false}}
   if(m.c==='ISINLA'){const G=al(b),C=al(c);m.bekle-=dt;if(G&&C&&m.bekle<=0&&deger(this._kutu(G))){const t=this._kutu(C);n.x+=(t.sol+t.sag)/2-ox;n.y+=t.ust-k.alt;m.bekle=1}}
   if(m.c==='MIKNATIS')for(const h of this.nesneler){if(h===n||!h.aktif||!h.isim.startsWith(b.replace('*','')))continue;const t=this._kutu(h),dx=ox-(t.sol+t.sag)/2,dy=oy-(t.ust+t.alt)/2,u=Math.hypot(dx,dy);if(u>1&&u<+c){const v=Math.min(u,300*dt)/u;h.x+=dx*v;h.y+=dy*v}}}}
-const ad='Mekanik Parkuru',kod='ARKAPLAN #1d2b53\nYERCEKIMI 900\nZEMIN 370 30 gri\nKARE oyuncu 30 320 28 28 sari\nHAREKET oyuncu SAG SAGA 220\nHAREKET oyuncu SOL SOLA 220\nZIPLA oyuncu BOSLUK 420\nCIFT_ZIPLA oyuncu BOSLUK 380\nKARE tramp 200 358 60 12 yesil SABIT\nTRAMPOLIN oyuncu tramp 650\nKARE kapi 400 330 24 40 mor GECER\nKARE cikis 560 180 24 40 turkuaz GECER\nISINLA oyuncu kapi cikis\nDAIRE_SIRA para 6 90 250 80 9 turuncu GECER\nMIKNATIS oyuncu para* 100\nCARPISINCA oyuncu para* SKOR_EKLE 10\nCARPISINCA oyuncu para* SIL\nSINIRLA oyuncu\nYAZI bilgi 20 30 beyaz 18 Skor: {SKOR}';
-ORNEKLER[ad]=kod;document.getElementById('ornekSecici').add(new Option(ad,ad))}
+}
 </script>
 <style>
 header .aciklama{display:none}
@@ -3230,7 +2675,7 @@ header .aciklama{display:none}
 /* Sade ana menü */
 {const ana=document.querySelector('.arac-ana'),kutu=document.querySelector('.arac-grubu'),m=document.createElement('div'),d=document.createElement('button');
 m.id='dahaMenu';d.className='ikincil';d.textContent='☰ Menü';d.onclick=()=>m.classList.toggle('acik');
-const kal=['ornekSecici','calistirBtn','duraklatBtn','durdurBtn'];
+const kal=['codeMode','calistirBtn','duraklatBtn','durdurBtn'];
 [...kutu.querySelectorAll('button,select')].forEach(x=>{if(!kal.includes(x.id))m.appendChild(x)});ana.appendChild(d);kutu.appendChild(m)}
 
 /* Dünya mekanikleri */
@@ -3252,16 +2697,7 @@ const g=CodappCekirdek.prototype._guncelle;CodappCekirdek.prototype._guncelle=fu
   if(m.c==='ITILEBILIR'&&z.aktif&&x&&k.alt>t.ust+6&&k.ust<t.alt){const sag=k.sol+k.sag<t.sol+t.sag,o=sag?k.sag-t.sol:k.sol-t.sag;z.x+=o}
   if(m.c==='TERS_CEKIM'){if(deg&&!m.ic){this.yercekimi=-this.yercekimi}m.ic=deg}}}}
 
-/* Oyunlar */
-{const bas='YERCEKIMI 900\nKARE oyuncu 30 320 28 28 sari\nHAREKET oyuncu SAG SAGA 220\nHAREKET oyuncu SOL SOLA 220\nZIPLA oyuncu BOSLUK 450\nSINIRLA oyuncu\n',zemin='ZEMIN 370 30 gri\n';
-const O={
-'Çöken Köprü':'ARKAPLAN #87ceeb\n'+bas+'KARE ada 0 360 110 40 yesil SABIT\nKARE_SIRA tas 4 140 360 100 70 16 turuncu SABIT\nKARE son 540 360 60 40 yesil SABIT\nDUSEN oyuncu tas1\nKAYBOLAN oyuncu tas2\nDUSEN oyuncu tas3\nKAYBOLAN oyuncu tas4\nKONTROL oyuncu ada',
-'Anahtar ve Kapı':'ARKAPLAN #2b2d42\n'+bas+zemin+'KARE basamak 150 290 90 16 gri SABIT\nKARE anahtar 180 260 18 18 sari GECER\nKARE kapi 420 250 24 120 turuncu SABIT\nKARE hazine 540 345 24 24 mor GECER\nANAHTAR oyuncu anahtar kapi\nCARPISINCA oyuncu hazine MESAJ Kazandın!',
-'Sualtı Hazinesi':'ARKAPLAN #023e8a\n'+bas+zemin+'KARE deniz 0 100 600 270 #0077b6 GECER\nSU oyuncu deniz\nDAIRE_SIRA inci 6 110 160 80 10 beyaz GECER\nCARPISINCA oyuncu inci* SKOR_EKLE 10\nCARPISINCA oyuncu inci* SIL\nYAZI bilgi 20 30 beyaz 18 İnci: {SKOR}',
-'Sandık İtme':'ARKAPLAN #f4a261\n'+bas+zemin+'KARE sandik 200 336 34 34 #8d5524\nKARE hedef 480 362 50 8 yesil GECER\nITILEBILIR oyuncu sandik\nCARPISINCA sandik hedef MESAJ Sandık yerinde!',
-'Hız Bandı':'ARKAPLAN #14213d\n'+bas+zemin+'KARE bant 120 362 260 8 turkuaz GECER\nHIZLANDIR oyuncu bant 260\nKARE engel 420 335 20 35 kirmizi SABIT\nKARE bitis 550 330 20 40 yesil GECER\nCARPISINCA oyuncu bitis MESAJ Bitirdin!',
-'Ters Dünya':'ARKAPLAN #3a0ca3\n'+bas+zemin+'KARE tavan 0 0 600 30 gri SABIT\nKARE cevir 260 340 24 30 mor GECER\nTERS_CEKIM oyuncu cevir\nKARE yildiz 440 40 22 22 sari GECER\nCARPISINCA oyuncu yildiz MESAJ Kazandın!'};
-for(const k in O){ORNEKLER[k]=O[k];document.getElementById('ornekSecici').add(new Option(k,k))}}
+
 </script>
 <script>
 /* Ortak mekanikler: 2D ve 3D. "Yukarı" her ikisinde de artı yön. */
@@ -3314,10 +2750,7 @@ const g2=CodappCekirdek.prototype._guncelle;CodappCekirdek.prototype._guncelle=f
  ustunde:(n,z)=>{const a=K(n),b=K(z);return a.sag>b.sol&&a.sol<b.sag&&Math.abs(a.alt-b.ust)<6},
  kaydir:(n,v)=>n.y-=v,yer:n=>[n.x,n.y],don:(n,q)=>{[n.x,n.y]=q;n.vy=0},hafif:(n,t)=>n.vy-=M.yercekimi*.7*t})};
 
-/* Örnek oyunlar */
-const O={'Asansör ve Lav':'ARKAPLAN #240046\nYERCEKIMI 900\nZEMIN 385 15 gri\nKARE oyuncu 30 340 28 28 sari\nHAREKET oyuncu SAG SAGA 220\nHAREKET oyuncu SOL SOLA 220\nZIPLA oyuncu BOSLUK 450\nSINIRLA oyuncu\nKARE lav 150 375 250 12 kirmizi GECER\nLAV oyuncu lav\nKARE asansor 160 360 80 14 turkuaz SABIT\nASANSOR oyuncu asansor 180\nKARE koprucuk 290 200 90 14 turuncu SABIT\nYANIP_SONEN oyuncu koprucuk 2\nKARE odul 450 180 24 24 yesil GECER\nCARPISINCA oyuncu odul MESAJ Kazandın!',
-'3D Mekanik Parkuru':'MOD 3D\nARKAPLAN #87ceeb\nYERCEKIMI 25\nZEMIN yesil\nOYUNCU oyuncu 0 0 -8\nCIFT_ZIPLA oyuncu BOSLUK 9\nKURE tramp 0 0 -3 0.6 mor\nTRAMPOLIN oyuncu tramp 16\nPLATFORM p1 0 3 3 4 4\nPLATFORM asan 5 0 3 3 3\nASANSOR oyuncu asan 5\nKURE lav -4 0 0 0.8 kirmizi\nLAV oyuncu lav\nPARA c1 0 4 3\nPARA c2 5 6 3\nPARA c3 3 1 -6\nMIKNATIS oyuncu c* 4\nPLATFORM yan 0 3 9 3 3\nYANIP_SONEN oyuncu yan 2\nYAZI bilgi 20 30 siyah 18 Skor: {SKOR}'};
-for(const k in O){ORNEKLER[k]=O[k];document.getElementById('ornekSecici').add(new Option(k,k))}}
+}
 </script>
 <script>
 let isRuleCommand=()=>false;
@@ -3446,7 +2879,23 @@ function mountCombos(){
 }
 window.mountCodappCombos=mountCombos;
 
+const modeBox=document.getElementById('codeMode');
+const modeHeader=/^(?:KOLAY(?:\s+3D)?|MOD\s+3D)$/i;
+function headerInfo(){
+ const lines=kodAlani.value.split('\n'),i=lines.findIndex(l=>l.trim()&&!/^\s*(#|\/\/)/.test(l));
+ return {lines,i,head:i>=0&&modeHeader.test(lines[i].trim())?lines[i].trim().toUpperCase().replace(/\s+/g,' '):''}
+}
+modeBox.onchange=()=>{
+ const {lines,i,head}=headerInfo(),v=modeBox.value;
+ if(head)lines.splice(i,1);
+ if(v)lines.splice(i<0?lines.length: i,0,v);
+ kodAlani.value=lines.join('\n');kodAlani.dispatchEvent(new Event('input',{bubbles:true}));
+ if(MOB())mobSekme('kod');
+ kodAlani.focus();kodAlani.setSelectionRange(kodAlani.value.length,kodAlani.value.length)
+};
+kodAlani.placeholder='Kodunu buraya yaz veya üst menüden Kolay 2D seç.';
 function refreshEasy(){
+ modeBox.value=headerInfo().head;
  const first=kodAlani.value.split('\n').find(l=>l.trim()&&!/^\s*(#|\/\/)/.test(l));
  bar.hidden=!/^kolay(?:\s+3d)?$/i.test((first||'').trim())
 }
@@ -3542,13 +2991,13 @@ function cevir(kod){const L=kod.split('\n'),ilk=L.findIndex(s=>s.trim()&&!s.trim
   return key!=='OYUNCU'||!actor
  });
  const lines=C.map((line,i)=>raw.has(i)||!actor||actor==='oyuncu'||/\bBILDIR\b/.test(line)?line:line.replace(/\boyuncu\b/g,()=>actor));
- if(lines.some((l,i)=>!raw.has(i)&&l==='ARTINCA skor SURE_EKLE 3')&&!lines.some(l=>oku(l).k==='SURE'))defaults.push('SURE 60');
+ if(lines.some((l,i)=>l.startsWith('KALAN_ZAMAN_')||!raw.has(i)&&l==='ARTINCA skor SURE_EKLE 3')&&!lines.some(l=>oku(l).k==='SURE'))defaults.push('SURE 60');
  if(lines.some((l,i)=>!raw.has(i)&&/^(EN_COK enerji 0 KAYBET|TUKETIM enerji )/.test(l))&&!lines.some(l=>/^DEGER ENERJI\s/.test(norm(l))))defaults.push('DEGER enerji 100');
  if(!bare&&!defs.has('YAZI')&&!names.has('bilgi'))lines.push('YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}');
  return{hata,kod:defaults.concat(lines).join('\n')}}
 window.kolayCevir=cevir;
 const calis=kullaniciKoduCalistir;kullaniciKoduCalistir=function(k){oyunuBitir();satirGuncelle();const c=cevir(k);if(c.hata?.length){document.getElementById('konsol').innerHTML='';c.hata.forEach(h=>log('⛔ '+h,'hata'));return}calis(c.kod);if(MOB()&&document.querySelector('#konsol .hata'))mobSekme('kod')};
-for(const[ad,kod]of[['Kolay Uzay','KOLAY\nuzay\noyuncu\n4 platform\n8 para\nasansör\nköprü\nkapı\natılma\nsüre 60\nhedef'],['Kolay Oyun','KOLAY\noyuncu\nplatform 3\npara 6\ndüşman\nlav\ntrambolin\nçift zıplama\nhedef'],['Kolay 3D Oyun','KOLAY 3D\noyuncu\nplatform 3\npara 5\ndüşman\nmıknatıs\nhedef']]){ORNEKLER[ad]=kod;document.getElementById('ornekSecici').add(new Option(ad,ad))}}
+}
 </script>
 <script>
 /* Ayrıntılı hazır modeller */
@@ -3575,7 +3024,7 @@ ekle('bulut',[[0,0,0,1],[1,-.1,.1,.75],[-1,-.1,0,.8],[.45,.45,-.1,.7],[-.4,.4,.1
  header .arac-grubu{display:block;overflow:visible}
  header .arac-ana{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:5px}
  header .arac-ana>*{order:0!important;width:100%!important;max-width:100%;min-width:0;padding:4px;font-size:13px}
- header #ornekSecici{grid-column:1/3;grid-row:2}
+ header #codeMode{grid-column:1/3;grid-row:2}
  header .arac-ana button:last-child{grid-column:3;grid-row:2}
  #dahaMenu.acik{display:grid;grid-template-columns:1fr 1fr;max-height:35dvh;overflow:auto}
  #dahaMenu>*{max-width:100%;min-width:0;width:100%;padding:5px}
@@ -3594,7 +3043,7 @@ function oyunuBitir(){
  document.getElementById('duraklatBtn').textContent='Duraklat (P)'
 }
 function editoreYuklendi(){
- satirGuncelle();document.getElementById('ornekSecici').value='';
+ satirGuncelle();
  kodAlani.setSelectionRange(0,0);kodAlani.scrollTop=0;
  if(MOB()){kutD.hidden=ogrD.hidden=true;mobSekme('kod')}
 }
@@ -3624,10 +3073,10 @@ function editoreYuklendi(){
  try{restore.disabled=!codappProfile.getItem(key)}catch{restore.disabled=true}
  if(!restore.disabled){status.textContent='Kayıtlı taslak var';log('Son düzenlemelerini Menü → Taslağı aç ile geri alabilirsin.','bilgi')}
  restore.onclick=()=>{try{const v=codappProfile.getItem(key);if(!v||v===a.value)return;
- if(a.value.trim()&&a.value!==ORNEKLER.platform&&!confirm('Editördeki kod kayıtlı taslakla değiştirilsin mi?'))return;
+ if(a.value.trim()&&!confirm('Editördeki kod kayıtlı taslakla değiştirilsin mi?'))return;
  dirty=false;a.value=v;editoreYuklendi();menu.classList.remove('acik');a.focus()
  }catch{status.textContent='Taslak okunamadı'}}
- a.addEventListener('input',()=>{dirty=true;clearTimeout(timer);timer=setTimeout(kaydet,350);el('ornekSecici').value=''});
+ a.addEventListener('input',()=>{dirty=true;clearTimeout(timer);timer=setTimeout(kaydet,350);});
  addEventListener('pagehide',kaydet);
  document.addEventListener('click',kaydet,true);
  document.addEventListener('change',kaydet,true);
@@ -3846,7 +3295,7 @@ document.querySelectorAll('#dokun button').forEach(b=>{
  body.typing{height:var(--visibleH)!important}
  body.typing #sekmeler,body.typing #mobilAlt,body.typing .ai-ust,body.typing .modelTop{display:none}
  body.typing header{padding-block:3px}
- body.typing header #ornekSecici,body.typing header .arac-ana button:last-child{display:none}
+ body.typing header #codeMode,body.typing header .arac-ana button:last-child{display:none}
  body.typing #konsol{height:42px}
  body.typing #konsol:before{display:none}
  body.typing #atolye #side{height:65%}
@@ -3866,7 +3315,7 @@ document.querySelectorAll('#dokun button').forEach(b=>{
 @media(orientation:landscape) and (max-height:540px){
  header .arac-ana{display:flex;gap:4px}
  header .arac-ana>*{flex:1;min-width:0}
- header #ornekSecici{flex:1.6}
+ header #codeMode{flex:1.6}
  #atolye #main{flex-direction:row}
  #atolye #side{width:36%;height:100%}
  #atolye #tut{padding:5px 9px;font-size:12px}
@@ -4169,7 +3618,7 @@ body:not([data-sekme="oyun"]) #restoreStudio{display:none}
  }
  const url=g=>base+prefix+encode(g);
  const type=g=>/^\s*(MOD|KOLAY)\s+3\s*D\b/im.test(g.code)?'3D':'2D';
- const samples=[['Platform Macerası','platform','Yön tuşlarıyla ilerle, boşlukla zıpla ve altını topla.'],['Kolay Uzay','Kolay Uzay','Hareketli platformları aş ve süre dolmadan hedefe ulaş.'],['Üç Boyutlu Parkur','Kolay 3D Oyun','Paraları topla, düşmandan kaç ve hedefe ulaş.']].map(([name,k,desc])=>({name,code:ORNEKLER[k],desc,author:'Codapp örneği'}));
+
  function msg(t){$('clubFeedback').textContent=t;$('clubShareURL').hidden=true}
  async function copy(g){
   const link=url(g);
@@ -4177,20 +3626,20 @@ body:not([data-sekme="oyun"]) #restoreStudio{display:none}
   catch{msg('Bağlantıyı seçip kopyala.');const a=$('clubShareURL');a.hidden=false;a.value=link;a.focus();a.select()}
  }
  function play(g){
-  if(original&&editor.value!==previousGame&&!confirm('Editördeki değişiklikleri bırakıp yeni oyunu açmak istiyor musun?'))return;previousGame=g.code;if(!original)original={code:editor.value,example:$('ornekSecici').value};
+  if(original&&editor.value!==previousGame&&!confirm('Editördeki değişiklikleri bırakıp yeni oyunu açmak istiyor musun?'))return;previousGame=g.code;if(!original)original={code:editor.value};
   paused=false;club.close();$('dahaMenu').classList.remove('acik');
   restore.hidden=false;oyunaGonder(g.code);
  }
  restore.onclick=()=>{
   if(!original)return;if(editor.value!==previousGame&&!confirm("Değişiklikleri bırakıp önceki oyununa dönmek istiyor musun?"))return;
-  const old=original;original=null;restore.hidden=true;editor.value=old.code;$('ornekSecici').value=old.example;kullaniciKoduCalistir(old.code)
+  const old=original;original=null;restore.hidden=true;editor.value=old.code;kullaniciKoduCalistir(old.code)
  };
  function node(parent,tag,text){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
  function render(){
   const grid=$('clubGrid');grid.replaceChildren();
   const q=norm($('clubSearch').value.trim()),t=$('clubType').value;
   $('clubState').textContent=notice;
-  const list=[...(incoming?[incoming]:[]),...feed,...samples];
+  const list=[...(incoming?[incoming]:[]),...feed];
   for(const [i,g] of list.entries()){
    if((t&&type(g)!==t)||!norm([g.name,g.author,g.desc].join(' ')).includes(q))continue;
    const card=node(grid,'article',''),art=node(card,'div',type(g));art.className='gameArt';
@@ -4225,7 +3674,7 @@ body:not([data-sekme="oyun"]) #restoreStudio{display:none}
     if(rows.length<100)break
    }
    if(controller!==request)return;
-   feed=games;notice=feed.length?feed.length+' topluluk oyunu · En yeniler önce':'Henüz topluluk oyunu yok. İlk oyunu paylaş veya Codapp örneklerini dene.';
+   feed=games;notice=feed.length?feed.length+' topluluk oyunu · En yeniler önce':'Henüz topluluk oyunu yok. İlk oyunu paylaş.';
   }catch{if(controller!==request)return;notice='Topluluk güncellenemedi. Mevcut oyunları açabilir veya bağlantı paylaşabilirsin.'}
   finally{clearTimeout(timer)}
   render()
@@ -4456,6 +3905,32 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
  group('Yeni koşullar','event',[["KATINDA ad tam", "KATINDA skor 20 CAN_EKLE 1", "Pozitif değer yeni bir tam kata ulaştığında tetiklenir."], ["DEGERLER_ESIT ad ad", "DEGERLER_ESIT skor hedef SES kazan", "İki değer eşit olduğunda çalışır."], ["DAHA_KUCUK ad ad", "DAHA_KUCUK can skor BILDIR Öndesin", "İlk değer ikinciden küçük olduğunda çalışır."], ["ARALIK_DISI ad sayi sayi", "ARALIK_DISI can 1 5 BILDIR Sınır dışı", "Değer kapalı aralığın dışında olduğunda çalışır."], ["HAVALANINCA nesne", "HAVALANINCA oyuncu SES zipla", "Nesne yerden ayrıldığı anda çalışır."], ["HIZ_ASINCA nesne guc", "HIZ_ASINCA oyuncu 10 BILDIR Hızlısın", "Nesnenin hızı eşiği aşınca çalışır."]]);
  group('Sürekli kurallar','continuous',[["DEGERE_YAKLAS ad sayi guc", "DEGERE_YAKLAS enerji 50 2", "Saniyede verilen hızla hedef değere doğru artar veya azalır."], ["BASA_YAKLAS nesne guc", "BASA_YAKLAS oyuncu 2", "Nesneyi saniyede verilen hızla başlangıç konumuna çeker."]]);
  const triggers=[
+ ['HIZLANINCA','hız @ üstüne çıkınca','guc','5',(r,b,s,p)=>s.speed>b&&p.speed<=b],
+ ['YAVASLAYINCA','hız @ altına inince','guc','5',(r,b,s,p)=>s.speed<b&&p.speed>=b],
+ ['TERS_YON','yatay yön değişince','','',(r,b,s,p)=>{const d=Math.sign(s.x),old=r.dir||Math.sign(p.x);if(d)r.dir=d;return d*old<0}],
+ ['CAPRAZ','çapraz hareket başlayınca','','',(r,b,s,p)=>s.diagonal&&!p.diagonal],
+ ['DUZ_GIDIS','çaprazdan düze geçince','','',(r,b,s,p)=>p.diagonal&&!s.diagonal&&s.move],
+ ['SAG_CIZGI','x değeri @ üstüne çıkınca','sayi','8',(r,b,s,p)=>s.pos[0]>b&&p.pos[0]<=b],
+ ['SOL_CIZGI','x değeri @ altına inince','sayi','2',(r,b,s,p)=>s.pos[0]<b&&p.pos[0]>=b],
+ ['YUKSELIS','başlangıçtan @ birim yükselince','guc','2',(r,b,s,p)=>s.height>=b&&p.height<b],
+ ['ALCALIS','başlangıçtan @ birim alçalınca','guc','2',(r,b,s,p)=>s.height<=-b&&p.height>-b],
+ ['GERI_YOL','başlangıca @ birim yaklaşınca','guc','4',(r,b,s,p)=>p.dist>b&&s.dist<=b],
+ ['YERDE_BEKLE','yerde @ saniye kalınca','saniye','2',(r,b,s)=>held(r,s.g,b)],
+ ['KESINTISIZ','@ saniye hareket edince','saniye','2',(r,b,s)=>held(r,s.move,b)],
+ ['UZUN_SAG','@ saniye sağa gidince','saniye','1',(r,b,s)=>held(r,s.x>0,b)],
+ ['UZUN_SOL','@ saniye sola gidince','saniye','1',(r,b,s)=>held(r,s.x<0,b)],
+ ['KISA_BAS','@ tuşuna kısa dokununca','tus','X',r=>{if(r.press)r.pressedAt=r.time;return r.release&&r.time-r.pressedAt<=.25}],
+ ['UZUN_BIRAK','@ tuşunu uzun basıp bırakınca','tus','X',r=>{if(r.press)r.pressedAt=r.time;return r.release&&r.time-r.pressedAt>=1}],
+ ['UC_BAS','@ tuşuna üç kez basınca','tus','X',r=>{if(!r.press)return false;r.clicks=(r.clicks||[]).filter(t=>r.time-t<=.8);r.clicks.push(r.time);if(r.clicks.length===3){r.clicks=[];return true}}],
+ ['CAN_ARTISI','can kazanınca','','',(r,b,s,p)=>s.life>p.life],
+ ['CAN_ESIGI','can @ altına düşünce','adet','3',(r,b,s,p)=>s.life<b&&p.life>=b],
+ ['PUAN_DUSUSU','puan @ altına düşünce','sayi','10',(r,b,s,p)=>s.score<b&&p.score>=b],
+ ['KALAN_ZAMAN','son @ saniyeye girince','saniye','10',(r,b,s,p)=>p.remaining>b&&s.remaining<=b],
+ ['TUKENINCE','@ tükenince','ad','enerji',(r,b,s,p)=>p.amount>0&&s.amount<=0],
+ ['ILK_KAZANC','@ sıfırdan artınca','ad','cevher',(r,b,s,p)=>p.amount<=0&&s.amount>0],
+ ['DEGER_ARTISI','@ değeri artınca','ad','seri',(r,b,s,p)=>s.amount>p.amount],
+ ['DEGER_DUSUSU','@ değeri azalınca','ad','enerji',(r,b,s,p)=>s.amount<p.amount],
+
  ['BASLANGICTA','başlarken','','',r=>once(r,0)],
  ['GECIKINCE','@ saniye sonra','saniye','5',(r,b)=>once(r,b)],
  ['ARALIKLA','her @ saniyede','saniye','3',(r,b)=>once(r,b,true)],
@@ -4718,11 +4193,14 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
    }
   }
   const combos=[],flashes=[];
-  function observe(a){
+  function observe(a,b){
    const o=map.get(a);
    return {pos:axes.map(k=>o[k]),dist:Math.hypot(...axes.map(k=>o[k]-start.get(a)[k])),
     x:o.vx||0,up:(o.vy||0)*(three?1:-1),move:axes.some(k=>Math.abs(o['v'+k]||0)>.01),
-    g:!!o.yerde,score:m.skor,life:m.can}
+    g:!!o.yerde,score:m.skor,life:m.can,
+    speed:Math.hypot(...axes.map(k=>o['v'+k]||0)),
+    diagonal:Math.abs(o.vx||0)>.01&&Math.abs(o['v'+plane]||0)>.01,
+    height:(o.y-start.get(a).y)*(three?1:-1),remaining:m[clock]||0,amount:value(b)}
   }
   const tracks=new Map(),directions=new Map();
   let lastLap=0,lastLife=m.can;
@@ -4781,7 +4259,7 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
    sampleTrack();
    // Sample before applying effects to avoid a score reward triggering itself.
    const fired=combos.filter(r=>{
-    const [a,b]=r.args,p=r.sample,s=r.sample=observe(a);
+    const [a,b]=r.args,p=r.sample,s=r.sample=observe(a,b);
     r.time=elapsed;r.dt=dt;
     if(r.combo.type==='tus'){
      const down=taps.get(b)[0]??!!cekirdek.tusDurumu[b];
@@ -4800,7 +4278,7 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
     }
    }
    lastLife=m.can;
-   if(fired.length)for(const r of combos)r.sample=observe(r.args[0]);
+   if(fired.length)for(const r of combos)r.sample=observe(r.args[0],r.args[1]);
    while(flashes.length&&elapsed-flashes[0].time>1)flashes.shift()
   }
   function paintEffects(ctx){
@@ -4837,7 +4315,7 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
    else if(['CUBUK','GOSTERGE','ETIKET','HEDEF_OKU'].includes(r.key))hud.push(r);
    else {motion.push(r);if(r.key==='GERI_SAY')write(r.args[0],r.args[1])}
   }
-  for(const r of combos)r.sample=observe(r.args[0]);
+  for(const r of combos)r.sample=observe(r.args[0],r.args[1]);
   for(const r of events)if(['TUSA_BAS','TUSU_BIRAK'].includes(r.key))taps.set(r.args[0],[]);
   for(const r of events)if(['DEGISINCE','YERE_ININCE','ARTINCA','AZALINCA','ETKINLESINCE'].includes(r.key))r.prev=condition(r);
   function update(dt){
@@ -4915,311 +4393,12 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
  }
  window.addEventListener('keydown',e=>{if(!e.repeat&&oyunTusu(e))edge(TUS_HARITASI[e.code],true)});
  window.addEventListener('keyup',e=>edge(TUS_HARITASI[e.code],false));
- const worlds=[
-  ['Mercan rotası','#123451','Üç altın topla'],
-  ['Mor geçit','#30205a','Mor kapıya ulaş'],
-  ['Yörünge','#151d3c','Hareketli küreye üç kez dokun'],
-  ['Maden ocağı','#422639','Altınlardan altı cevher çıkar'],
-  ['Kutup koşusu','#163550','Altını al ve başlangıca dön'],
-  ['Güneş kulesi','#422048','Üç platform altınını topla'],
-  ['Fırtına','#122f43','Kırmızı engellerden kaç ve süreyi doldur'],
-  ['Kayıp anahtar','#233552','Anahtarı bul ve kapıya git'],
-  ['Deniz feneri','#102d40','İki altın toplayıp feneri yak'],
-  ['Bulut parkuru','#28274d','Yukarıdaki mor kapıya ulaş']
- ];
- const classic=[...registry.values()].filter(d=>d.type!=='combo');
- const adventures=new Map();
- const gameIndex=new Map();
- const comboKeys=[...comboIndex.keys()];
- // Keep ground and jump events on courses with gravity.
- const deck=Array.from({length:comboKeys.length},(_,j)=>comboKeys[(137*j+41)%comboKeys.length]);
- const jump=k=>['INISTE','KALKISTA','ZIRVEDE','DUSUSTE'].includes(comboIndex.get(k).id);
- const aerial=deck.filter(jump),other=deck.filter(k=>!jump(k));
- function adventure(i){
-  const w=Math.floor(i/10),n=i%10,j=n*5,[title,bg,goal]=worlds[w],platform=w===5||w===9;
-  const name=title+' • '+(n+1),focus=classic[i];
-  const lines=['KOLAY','# '+name+' — '+goal,'ARKAPLAN '+bg,'YERCEKIMI '+(platform?850:0),
-   'OYUNCU oyuncu 36 322 turkuaz','CAN 4','SURE '+(60-n*2),'DEGER enerji 50','DEGER seri 1','DEGER cevher 0','DEGER kasa 10','DEGER bedel 5','DEGER zar 3','DEGER hedef 30','DEGER yakit 100',
-   'KARE merkez 285 195 12 12 sari SABIT GECER','DAIRE top 300 126 11 turkuaz SABIT GECER',
-   'KARE kutu '+(380+j)+' 208 25 25 mavi SABIT GECER','KARE kapi 533 '+(w===9?120:95)+' 36 52 mor SABIT GECER',
-   'YAZI bilgi 16 25 beyaz 16 '+goal,'ETIKET 16 48 beyaz Can {can} • Süre {sure} • Puan {skor} • Cevher {cevher}',
-   'EN_COK can 0 KAYBET Canın bitti'];
-  function put(...a){lines.push(...a)}
-  if(platform)put('ZEMIN 370 30 lacivert','PLATFORM alt 107 302 102','PLATFORM orta '+(232+j)+' 240 108','PLATFORM ust 398 179 182','çift zıplama');
-  const coords=platform?[[154,276],[271+j,214],[450,153],[512,340]]:[[115+j,90+n*6],[288-j,308-j],[464,115+j],[490-j,325]];
-  coords.forEach(([x,y],k)=>put('PARA para'+(k+1)+' '+x+' '+y,'KALDIRILINCA para'+(k+1)+' ARTTIR toplanan 1'));
-  put('KARE tehlike 304 322 18 32 kirmizi SABIT GECER','SALIN tehlike X '+(100+j)+' '+(4-n*.18),'TEMASTA oyuncu tehlike CAN_EKLE -1');
-  switch(w){
-   case 0:case 5:put('EN_AZ toplanan 3 KAZAN Hazine senin!','ETIKET 16 70 sari Altın {toplanan}/3');break;
-   case 1:put('KARE duvar 180 72 18 '+(170+j)+' mavi SABIT','KARE set 368 '+(166-j)+' 18 210 mavi SABIT','SALIN kapi Y 32 4','TEMASTA oyuncu kapi KAZAN Geçidi buldun!');break;
-   case 2:put('YORUNGE top merkez '+(84+j)+' '+(6-n*.22),'TEMASTA oyuncu top ARTTIR dokun 1','ETIKET 16 70 turkuaz Temas {dokun}/3','EN_AZ dokun 3 KAZAN Yörünge tamam!');break;
-   case 3:put('ARTINCA toplanan ARTTIR cevher 2','ARTINCA toplanan ARTTIR cikarilan 2','ETIKET 16 70 sari Çıkarılan {cikarilan}/6','EN_AZ cikarilan 6 KAZAN Maden doldu!','SALIN para3 Y 44 3');break;
-   case 4:put('KARE ev 12 305 65 62 mor SABIT GECER','TEMASTA oyuncu ev KOPYALA teslim toplanan','EN_AZ teslim 1 KAZAN Eve döndün!','KARE buz 115 199 300 18 mavi SABIT');break;
-   case 6:put('GERI_SAY kalan '+(12+n),'ETIKET 16 70 sari Kalan {kalan}','EN_COK kalan 0 KAZAN Fırtına dindi!');
-    for(let k=0;k<4;k++)put('DAIRE ates'+k+' '+(60+130*k)+' '+(86+k*58)+' 16 kirmizi SABIT GECER','YAKLAS ates'+k+' oyuncu '+(38+n*3+k*4),'TEMASTA oyuncu ates'+k+' CAN_EKLE -1','TEMASTA oyuncu ates'+k+' GERI_DON ates'+k);
-    break;
-   case 7:put('KARE anahtar 90 '+(91+j)+' 34 15 sari SABIT GECER','KALDIR kapi','TEMASTA oyuncu anahtar ETKINLESTIR kapi','TEMASTA oyuncu anahtar KALDIR anahtar','TEMASTA oyuncu kapi KAZAN Kapı açıldı!');break;
-   case 8:put('KALDIR kapi','EN_AZ toplanan 2 ETKINLESTIR kapi','EN_AZ toplanan 2 BOYA kapi sari','TEMASTA oyuncu kapi KAZAN Fener yanıyor!','ETIKET 16 70 sari Altın {toplanan}/2');break;
-   case 9:put('TEMASTA oyuncu kapi KAZAN Zirvedesin!','SALIN orta X 22 4');break;
-  }
-  const custom={SINIRDA_TUT:'SINIRDA_TUT oyuncu X 20 565',CEKIM:'CEKIM 0',KAZAN:'EN_AZ toplanan 4 KAZAN Tüm altınları buldun!',DAHA_BUYUK:'DAHA_BUYUK toplanan hedef KAZAN Rekor!',ETKINLESINCE:'ETKINLESINCE kutu SES para',KONUM_VER:'KONUM_VER kutu X hedef',SICRAT:'TUSA_BAS X SICRAT oyuncu 130'};
-  if(focus.key==='DAHA_BUYUK')put('DEGER hedef 2');
-  if(focus.key==='ETKINLESINCE')put('KALDIR kutu','SONRA 2 ETKINLESTIR kutu');
-  if(focus.key==='CEKIM')put('TUSA_BAS X CEKIM 100','TUSU_BIRAK X CEKIM 0');
-  if(focus.key==='KONUMA_GIT')put('KAYDIR kutu X -150');
-  put('# Kural • '+focus.key,custom[focus.key]||focus.example);
-  gameIndex.set(focus.key,name);
-  // Coprime strides distribute all 25 × 40 pairs exactly once.
-  for(let k=0;k<10;k++){
-   const key=platform&&k<8?aerial.shift():other.shift(),c=comboIndex.get(key);
-   let code=c.easy;
-   if(c.effect==='SICRA')code=code.replace(/10$/,'320');
-   if(c.effect==='CEK'||c.effect==='SICRAMA_ADIMI')code=code.replace(/2$/,'22');
-   if(c.id==='HAVADA'&&platform)code=code.replace('1 saniye','0.4 saniye');
-   if(c.id==='MESAFEDE')code=code.replace('10 birim','120 birim');
-   if(c.id==='UZAKTA')code=code.replace('8 birim','150 birim');
-   if(['DONUS','YANKI','DURDUR','SICRA','SICRAMA_ADIMI','ADIM'].includes(c.effect)&&!['TUSLA','CIFTBAS','BIRAKINCA','BASILITUT'].includes(c.id)){
-    if(jump(key)||c.id==='HAREKETTE'||c.id==='SAGA_GIDERKEN'||c.id==='SOLA_GIDERKEN'){
-     if(c.effect==='YANKI')code=code.replace('1 saniye','0.1 saniye');
-     if(c.effect==='DONUS')put('HER 0.1 NOKTA_KAYDET oyuncu');
-     if(c.effect==='SICRA')code=code.replace('320','35')
-    }else code=c.normal.replace(' oyuncu',' kutu')
-   }
-   put(code);gameIndex.set(key,name)
-  }
-  adventures.set(name,lines.join('\n'))
- }
- for(let i=0;i<100;i++)adventure(i);
- window.codappGameIndex=gameIndex;
- const pack=document.createElement('optgroup');pack.label='Komut oyunları • 100 bölüm';
- for(const [name,code] of adventures){ORNEKLER[name]=code;pack.append(new Option(name,name))}
- document.getElementById('ornekSecici').append(pack);
- const demos={
- '3D • Cevher vadisi':`KOLAY 3D
-orman
-6 para
-mıknatıs
-çift zıplama
-başlarken mesaj yaz Üç para topla
-puan artınca cevher topla 2
-puan artınca dalga gönder turkuaz
-yere konunca iz bırak sari
-her 5 saniyede en yakın parayı göster
-ETIKET 20 60 beyaz Cevher {cevher}/6
-EN_AZ cevher 6 KAZAN Vadi tamamlandı!`,
- 'Kolay • Konfeti avı':`KOLAY
-gece
-6 para
-çift zıplama
-mıknatıs
-başlarken mesaj yaz Beş para topla!
-puan artınca konfeti saç turkuaz
-puan artınca seri artır 1
-30 puana ulaşınca rengini değiştir mor
-ETIKET 20 65 beyaz Seri {seri}
-puan hedefi 50`,
- 'Kolay • 3D Işık yolu':`KOLAY 3D
-orman
-5 para
-hedef
-pusula
-çift zıplama
-başlarken mesaj yaz Oku takip et!
-yerden ayrılınca halka çiz beyaz
-puan artınca ışık yak sari
-her 5 saniyede rengini değiştir turkuaz`,
- 'Kolay • Kayıt yarışı':`KOLAY
-gece
-6 para
-mıknatıs
-can 3
-puanla konumu kaydet
-hasarda kayda dön
-her 20 puanda can
-ilerleme hedefi 60
-puan hedefi 60
-düşman
-çift zıplama
-mesaj Altı parayı topla!`,
- 'Kolay • 3D Hazine':`KOLAY 3D
-orman
-6 para
-mıknatıs
-puanla konumu kaydet
-TUSA_BAS R NOKTAYA_DON oyuncu
-puanla renk değiştir
-ilerleme hedefi 40
-puan hedefi 40
-mesaj Dört para topla. R ile son kayda dön.`,
- 'Kolay • Enerji koşusu':`KOLAY
-gece
-OYUNCU kahraman 40 300
-PLATFORM kaya 240 285 100
-6 para
-çift zıplama
-enerji deposu 60
-enerji harca 4
-puanla enerji kazan
-enerjin biterse kaybet
-puan hedefi 40
-mesaj 4 para topla!`,
- 'Kolay • 3D keşif':`KOLAY 3D
-orman
-KUTU kule 4 0 6 3 mor
-HEDEF hedef1 0 0 12
-pusula
-çift zıplama
-5 para
-puanla renk değiştir
-mesaj Oku izle!`,
- 'Kolay • Altın koşusu':`KOLAY
-gece
-oyuncu rengi turkuaz
-5 para
-mıknatıs
-kayan para
-puan hedefi 30
-puan mesajı Harika!
-mesaj 30 puan topla`,
- 'Kolay • Uçan hedef':`KOLAY 3D
-orman
-hafif çekim
-çift zıplama
-hareketli hedef
-pusula
-kronometre aç
-mesaj Oku takip et!`,
- 'Kolay • Dayan':`KOLAY
-gece
-can 5
-can göstergesi
-hasar uyarısı
-düşman
-trambolin
-çift zıplama
-hayatta kal 20
-her saniye 2 puan`,
- 'Kristal rotası':`# Okları kullan. Sarı kristale beş kez dokun.
-ARKAPLAN #192747
-OYUNCU oyuncu 60 190
-DAIRE kutu 460 200 14 sari SABIT GECER
-DAIRE top 120 200 6 turkuaz SABIT GECER
-BAGLA top oyuncu 15 -12
-HEDEF_OKU oyuncu kutu altin
-GERI_SAY zaman 25
-ETIKET 22 32 beyaz Kalan {ZAMAN} • Kristal {adet}/5
-TEMASTA oyuncu kutu ARTTIR adet 1
-ARTINCA adet SES para
-ARTINCA adet RASTGELE_KONUM kutu X 50 555
-ARTINCA adet RASTGELE_KONUM kutu Y 80 340
-ARTINCA adet PUAN_EKLE 10
-EN_AZ adet 5 KAZAN Görev tamam!
-EN_COK zaman 0 KAYBET Süre bitti`,
- '3D • Deniz feneri':`# Oku takip et ve süre bitmeden kuleye gel.
-MOD 3D
-ZEMIN #177375
-ARKAPLAN #92c7ea
-OYUNCU oyuncu 0 0 -8
-KUTU kule 8 0 12 2 8 2 beyaz
-KURE isik 8 8 12 1 sari
-HEDEF_OKU oyuncu kule sari
-GERI_SAY zaman 20
-ETIKET 20 30 beyaz Kuleye ulaş • {zaman}
-HER 1 RENK_SEC isik sari turuncu
-YAKLASINCA oyuncu kule 5 KAZAN Feneri buldun!
-EN_COK zaman 0 KAYBET Süre bitti`,
- 'Enerji avı':`# Oklarla kristale dokun, 20 saniyede 100 enerji topla.
-ARKAPLAN #1b2450
-OYUNCU oyuncu 40 180 turkuaz
-DAIRE kristal 350 230 16 altin SABIT GECER
-SALIN kristal Y 120 4
-DEGER enerji 0
-SURE 20
-GOSTERGE enerji 20 26 beyaz
-CUBUK enerji 20 36 160 100 turkuaz
-GOSTERGE sure 500 26 beyaz
-TEMASTA oyuncu kristal ARTTIR enerji 25
-TEMASTA oyuncu kristal SES para
-TEMASTA oyuncu kristal PUAN_EKLE 10
-TEMASTA oyuncu kristal KONUM oyuncu X 40
-EN_AZ enerji 100 KAZAN Tüm kristalleri topladın!`,
- 'Zamanlı kapı':`# Kapı açıkken sağdaki bayrağa ulaş.
-ARKAPLAN #202541
-OYUNCU oyuncu 35 200
-KARE kapi 310 0 25 400 mor SABIT
-HEDEF bayrak 555 180
-KRONOMETRE zaman
-GOSTERGE zaman 20 28 beyaz
-HER 3 DEGISTIR kapi
-KALDIRILINCA kapi BILDIR Kapı açıldı!
-SONRA 2 BOYA kapi turuncu
-SONRA 12 KAYBET Süre doldu!`,
- '3D • Yörünge':`# Oklarla ilerle, dönen küreden uzak dur ve üç altını al.
-MOD 3D
-ARKAPLAN #94c6f8
-ZEMIN #265960
-OYUNCU oyuncu 0 0 -8
-KUTU merkez 0 0 0 1 mor
-KURE top 4 0 0 0.65 kirmizi
-YORUNGE top merkez 4 5
-PARA p1 -3 0.3 -1
-PARA p2 3 0.3 2
-PARA p3 0 0.3 7
-CAN 3
-YAKLASINCA oyuncu top 2 BOYA oyuncu turuncu
-UZAKLASINCA oyuncu top 2 BOYA oyuncu turkuaz
-TEMASTA oyuncu top CAN_EKLE -1
-TEMASTA oyuncu top GERI_DON oyuncu
-EN_COK can 0 KAYBET Can kalmadı!
-EN_AZ skor 30 KAZAN Yörünge ustası!
-CUBUK can 15 18 140 3 yesil`,
- '3D • Ay üssü':`# X ile havada sıçra ve mor kuleye yaklaş.
-MOD 3D
-ARKAPLAN #252657
-ZEMIN gri
-OYUNCU oyuncu 0 0 -8
-KUTU kule 0 0 8 2 5 2 mor
-KURE ay 4 4 1 1 beyaz
-SALIN ay X 3 6
-CEKIM 9
-DEGER yakit 100
-TUSA_BAS X SICRAT oyuncu 8
-TUSA_BAS X ARTTIR yakit -20
-CUBUK yakit 20 36 160 100 altin
-GOSTERGE yakit 20 26 beyaz
-SONRA 5 FON #403886
-YAKLASINCA oyuncu kule 4 KAZAN Üsse ulaştın!
-EN_COK yakit 0 KAYBET Yakıt tükendi`,
- 'Zar yarışı':`# X ile zar at. 6 turda 20 puana ulaş.
-ARKAPLAN #223455
-DEGER tur 0
-DEGER zar 0
-GOSTERGE zar 235 150 altin
-GOSTERGE tur 235 185 beyaz
-GOSTERGE skor 235 220 turkuaz
-TUSA_BAS X RASTGELE zar 1 6
-TUSA_BAS X ARTTIR tur 1
-TUSA_BAS X SES para
-TUSA_BAS X PUAN_AKTAR zar
-TUSA_BAS X BILDIR Zar {zar}
-EN_AZ skor 20 KAZAN Hedefi geçtin!
-EN_AZ tur 6 KAYBET Altı tur bitti`
- };
+
  const panel=document.querySelector('.api-panel'),select=document.getElementById('komutEkle');
  const info=document.createElement('details');info.className='ruleGuide';
  info.innerHTML='<summary>Yeni kurallar · '+registry.size+' komut</summary><p>2D, MOD 3D ve KOLAY oyunlarında kullan. KOLAY modunda otomatik adlar oyuncu, para1, platform1 şeklindedir. Her satıra bir kural yaz. Olayın sonuna tek bir eylem ekle. Aynı olayla birden çok işlem için satırı tekrarla.</p><code>HER 2 ARTTIR enerji 5</code><p>Tek başına yazılan eylem başlangıçta çalışır. Koşullar yanlış durumdan doğruya geçerken bir kez tetiklenir. Kurallar yukarıdan aşağıya işlenir. Tanımsız sayılar 0 kabul edilir. SKOR, CAN ve SURE hazır değerlerdir. Tuşlar için X, F, BOSLUK veya yönleri kullan. 2D’de Y aşağıya, 3D’de yukarıya artar.</p>';
  panel.insertBefore(info,panel.querySelector('details'));
- const exampleGroup=document.createElement('optgroup');exampleGroup.label='Yeni • Olaylar ve değişkenler';
- for(const [name,code] of Object.entries(demos)){ORNEKLER[name]=code;exampleGroup.append(new Option(name,name))}
- const library=document.getElementById('kutuphane');
- const list=document.createElement('details'),cap=document.createElement('summary');cap.textContent='Komut oyunları · 100 bölüm';list.append(cap);
- for(const [name] of adventures){const b=document.createElement('button');b.textContent=name;b.dataset.id=name;list.append(b)}
- library.append(list);
- const h=document.createElement('h3');h.textContent='Olaylar ve değişkenler';library.append(h);
- for(const name of Object.keys(demos)){
-  const b=document.createElement('button');b.textContent=name;b.dataset.id=name;library.append(b)
- }
- const examples=document.getElementById('ornekSecici');examples.insertBefore(exampleGroup,examples.options[1]);
+
  let anchor=info;
  for(const label of new Set([...registry.values()].map(d=>d.title))){
   const section=document.createElement('details');section.className='ruleGuide';
@@ -5233,23 +4412,12 @@ EN_AZ tur 6 KAYBET Altı tur bitti`
     a.setRangeText((a.value.endsWith('\n')?'':'\n')+comboIndex.get(r.key).easy+'\n',n,n,'end');
     a.dispatchEvent(new Event('input',{bubbles:true}));a.scrollTop=a.scrollHeight
    }else{select.value=r.example;select.dispatchEvent(new Event('change'))}kodAlani.focus()};
-   const play=document.createElement('button');play.textContent='Oyunda gör';play.title=gameIndex.get(r.key);
-   play.onclick=()=>{
-    const name=gameIndex.get(r.key),code=adventures.get(name);
-    if(kodAlani.value.trim()&&kodAlani.value!==code&&!confirm(name+' bölümünü açmak için editördeki kod değiştirilecek. Devam edilsin mi?'))return;
-    oyunaGonder(code);document.getElementById('ornekSecici').value=name;
-    if(MOB())mobSekme('oyun')
-   };
-   box.append(add,play,example,help);section.append(box);group.append(new Option(r.example,r.example))
+
+   box.append(add,example,help);section.append(box);group.append(new Option(r.example,r.example))
   }
   select.append(group);anchor.after(section);anchor=section
  }
- const demoButtons=document.createElement('div');demoButtons.className='ruleDemos';
- for(const name of Object.keys(demos)){
-  const btn=document.createElement('button');btn.textContent=name;
-  btn.onclick=()=>{examples.value=name;examples.dispatchEvent(new Event('change'))};demoButtons.append(btn)
- }
- info.append(demoButtons);
+
 })();
 </script>
 <style>
@@ -5312,7 +4480,7 @@ EN_AZ tur 6 KAYBET Altı tur bitti`
  const state=$('studioState').querySelector('span');
  function signal(){
   const run=(AKTIF3?motor3:cekirdek).calisiyor;
-  const label=run?'Çalışıyor':DUR?'Duraklatıldı':'Durdu';
+  const label=run?'Çalışıyor':DUR?'Duraklatıldı':kodAlani.value.trim()?'Durdu':'Hazır';
   if(state.textContent!==label){state.className=run?'running':DUR?'paused':'';state.textContent=label}
  }
  signal();setInterval(signal,350)
@@ -5475,7 +4643,7 @@ header h1,#atolye .modelTop strong{color:var(--ink);letter-spacing:-.055em}
  let night=false;try{night=codappProfile.getItem('codapp-look')==='night'}catch{}applyTheme(night,false);
  const foot=document.createElement('div');foot.id='editorFoot';foot.innerHTML='<span></span>';
  $('konsol').before(foot);
- for(const [name,path,id] of [['Kütüphane',library,'kutBtn'],['Dersler',lesson,'ogrBtn'],['Kaydet',save,'indirBtn']]){
+ for(const [name,path,id] of [['Dersler',lesson,'ogrBtn'],['Kaydet',save,'indirBtn']]){
   const b=button(name,path,()=>{$(id).click()});b.className='';b.append(name);foot.append(b)
  }
  function cursor(){
@@ -5495,7 +4663,7 @@ header h1,#atolye .modelTop strong{color:var(--ink);letter-spacing:-.055em}
  title.querySelector('button').insertAdjacentHTML('afterbegin',icon('M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6'));
  title.append(button('Oyunu büyüt','M9 4H4v5M15 4h5v5M4 15v5h5M15 20h5v-5',()=>$('wideGame').click()));
  $('refTop').querySelector('h2').insertAdjacentHTML('afterbegin',icon(lesson));
- document.querySelectorAll('#mobilAlt button').forEach((b,i)=>b.insertAdjacentHTML('afterbegin',icon(['M7 6l-5 6 5 6m10-12 5 6-5 6M14 4l-4 16',play,library,lesson][i])));
+ document.querySelectorAll('#mobilAlt button').forEach((b,i)=>b.insertAdjacentHTML('afterbegin',icon(['M7 6l-5 6 5 6m10-12 5 6-5 6M14 4l-4 16',play,lesson][i])));
 })();
 </script>
 <style>
@@ -5647,7 +4815,7 @@ body.typing #taskStrip{display:none}
  function openPane(){pane.hidden=false;$('kutuphane').hidden=true;mobIsaret()}
  function load(src){
   if(!backup){
-   const copy={code:editor.value,example:$('ornekSecici').value};
+   const copy={code:editor.value};
    if(!put(back,copy)&&!confirm('Yedek bu tarayıcıya yazılamadı. Kodun yalnızca bu sayfa açıkken korunacak. Devam edilsin mi?'))return;
    backup=copy
   }else if((active===-1?editor.value!==backup.code:editor.value!==DERSLER[active].k&&editor.value!==DERSLER[active].solution)&&!confirm('Editördeki değişikliklerin yerine seçilen ders kodu açılsın mı?'))return;
@@ -5659,7 +4827,7 @@ body.typing #taskStrip{display:none}
  function restore(){
   if(!backup)return;
   if(editor.value!==backup.code&&!confirm('Ders kodunun yerine önceki oyununu açmak istiyor musun?'))return;
-  oyunuBitir();editor.value=backup.code;editoreYuklendi();editor.dispatchEvent(new Event('input'));if(editor.value.trim())kullaniciKoduCalistir(editor.value);$('ornekSecici').value=backup.example;
+  oyunuBitir();editor.value=backup.code;editoreYuklendi();editor.dispatchEvent(new Event('input'));if(editor.value.trim())kullaniciKoduCalistir(editor.value);
   active=-1;strip.hidden=true;backup=null;put(back,null);pane.hidden=true;mobSekme('kod');
   progress()
  }
@@ -5719,19 +4887,34 @@ body.typing #taskStrip{display:none}
   if(g.label==='3D')for(const l of lines)seen.delete(l.split(' ')[0]);
   append('Normal · '+g.label,lines)
  }
- for(const mode of [false,true]){
-  const lines=Object.values(ORNEKLER).filter(s=>!/^\s*KOLAY/im.test(s)&&/^\s*MOD\s+3D/im.test(s)===mode).flatMap(s=>s.split('\n').map(l=>l.trim()));
-  append((mode?'3D':'2D')+' · Diğer örnekler',lines)
- }
+ append("2D · Diğer örnekler",["GIDIP_GEL dusman 400 520 80", "DUNYA_GENISLIK 1600", "SINIRLA oyuncu", "KAMERA_TAKIP oyuncu", "OYUNCU2 baba 80 300 pembe", "PARALAR 10", "ATILMA oyuncu X 90", "RUZGAR -60", "CIFT_ZIPLA oyuncu BOSLUK 380", "TRAMPOLIN oyuncu tramp 650", "ISINLA oyuncu kapi cikis", "MIKNATIS oyuncu para* 100", "DUSEN oyuncu tas1", "KAYBOLAN oyuncu tas2", "KONTROL oyuncu ada", "ANAHTAR oyuncu anahtar kapi", "SU oyuncu deniz", "ITILEBILIR oyuncu sandik", "HIZLANDIR oyuncu bant 260", "TERS_CEKIM oyuncu cevir", "LAV oyuncu lav", "ASANSOR oyuncu asansor 180", "YANIP_SONEN oyuncu koprucuk 2"]);
+ append("3D · Diğer örnekler",["HIZ 13", "ZIPLAMA 10", "HAREKETLI lift1 4 1.2 2 3 3 y 5 2", "MODEL ev1 ev 9 0 7 1 kati", "ISIK 0 9 0 beyaz 0.5"]);
  append('Mekanikler',['AY_CEKIMI oyuncu platform1','ISINLA oyuncu platform1 platform2','HIZLANDIR oyuncu platform1 120','YANIP_SONEN oyuncu platform1 2','ITILEBILIR oyuncu kutu','TERS_CEKIM oyuncu platform1','DUSEN oyuncu platform1','KAYBOLAN oyuncu platform1','KONTROL oyuncu platform1','ANAHTAR oyuncu anahtar1 kapi1','KAMERA_TAKIP oyuncu','DUSEREK_TEKRARLA para1 100','DUSEREK_COK oyuncu','SINIRLA oyuncu','KAMERA takip','ISIK 1','GRAFIK klasik','KAZAN Tebrikler!','KAYBET Tekrar dene']);
  window.mountCodappCombos();
  const hint=document.querySelector('#easyBar small');
  hint.textContent='Normal komutlarda nesne adlarını oyununa göre değiştir.';
  const guide=document.createElement('details');
  guide.innerHTML='<summary>Kolay Mod · Normal kodları kullan</summary><p>İlk satıra KOLAY veya KOLAY 3D yaz. Aynı boyuttaki normal komutları kısa komutlarla karıştırabilirsin. Listeden eklediğin satırlardaki adları sahnendeki nesnelerle eşleştir. Otomatik adlar oyuncu, para1 ve platform1 şeklindedir.</p><pre>KOLAY\n3 para\nPLATFORM kaya 220 280 100\nçift zıplama\npuan hedefi 30</pre><p>Komut adlarında alt çizgi yerine boşluk da kullanabilirsin. Örneğin puan ekle 5. Normal yazımı zorlamak için satırın başına normal ekle. 3D oyunlarda KOLAY 3D kullan. Her seviyeyi SEVIYE ile başlat. Puanla süre kazan komutu için süre belirtilmezse 60 saniye verilir. Enerji harcarken veya enerji bitişini denetlerken başlangıç değeri yoksa 100 kullanılır.</p>';
- guide.insertAdjacentHTML('beforeend','<h3>1.000 olay komutu</h3><p>25 olaydan birini 40 eylemle birleştir. Her kuralın yanında Oyunda gör seçeneği bulunur. Örnekler menüsündeki Komut oyunları bölümünde 10 oyunun 100 bölümünü bulabilirsin. Kolay Mod aramasında “konfeti” veya “puan artınca” yaz. Listeden seçtiğin komut kodun sonuna eklenir. Sayıları, renkleri ve tuşları değiştirebilirsin.</p><pre>KOLAY\\n5 para\\npuan artınca konfeti saç turkuaz\\n30 puana ulaşınca can ver 2</pre><p>Normal modda komuttan sonra nesnenin adını yaz. Örneğin ESIKTE_IYILESTIR oyuncu 30 2. Zaman saniye cinsindendir. Çift basış aralığı 0,35 saniyedir. Aynı karedeki olaylar birlikte değerlendirilir. Bu komutlardan gelen puanlar yeni bir puan olayını tetiklemez.</p>');
+ guide.insertAdjacentHTML('beforeend','<h3>2.000 olay komutu</h3><p>50 olaydan birini 40 eylemle birleştir. Kolay Mod aramasında “tükenince” veya “kısa dokununca” yaz. Sayıları, değişkenleri, renkleri ve tuşları değiştirebilirsin.</p><pre>enerji tükenince ışık yak kirmizi</pre><p>Normal yazım</p><pre>TUKENINCE_PARLA oyuncu enerji kirmizi</pre><p>Kısa dokunuş en fazla 0,25 saniye, uzun basış en az 1 saniyedir. Üç basış için 0,8 saniyen var. Son saniye olaylarında SURE ile süre tanımla. Kolay Mod’da varsayılan süre 60 saniyedir. Aynı karedeki olaylar birlikte değerlendirilir.</p>');
  document.querySelector('.api-panel').prepend(guide);
  
+})();
+</script>
+<style>#mobilAlt{grid-template-columns:repeat(3,minmax(0,1fr))!important}#codeMode{min-width:0}#kod::placeholder{color:var(--soluk);opacity:.8}</style><script>
+(()=>{
+ if(kodAlani.value.trim()||cekirdek.calisiyor||motor3.calisiyor)return;
+ const canvas=document.getElementById('oyunAlani'),c=canvas.getContext('2d');
+ c.save();
+ const bg=c.createLinearGradient(0,0,640,400);
+ bg.addColorStop(0,'#172342');bg.addColorStop(1,'#292058');
+ c.fillStyle=bg;c.fillRect(0,0,640,400);
+ c.fillStyle='#ffffff18';
+ for(let x=20;x<640;x+=20)for(let y=20;y<400;y+=20)c.fillRect(x,y,2,2);
+ c.beginPath();c.arc(320,146,32,0,2*Math.PI);c.fillStyle='#7356ff';c.fill();
+ c.beginPath();c.moveTo(312,133);c.lineTo(312,159);c.lineTo(334,146);c.fillStyle='white';c.fill();
+ c.textAlign='center';c.font='bold 24px system-ui';c.fillText('Oyun önizlemesi',320,220);
+ c.font='17px system-ui';c.fillStyle='#dedbff';c.fillText('Editöre kodunu yaz ve Çalıştır’a bas.',320,253);
+ c.restore()
 })();
 </script>
 </body>
