@@ -3967,6 +3967,27 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
   if(!r.active&&r.duration+1e-8>=time){r.active=true;return true}
  }
  const effects=[
+["DENEYIM", "deneyim kazan @", "adet", "25", null, "Her 100 deneyim bir rütbe verir. Kalanı {deneyim}, rütbeyi {rutbe} ile göster."],
+["RUTBE_PRIMI", "rütbe başına puan al @", "adet", "15", null, "Kazanılan her rütbe için belirtilen kadar puan verir."],
+["ANAHTAR_AL", "anahtar kazan @", "adet", "1", null, "Envantere anahtar ekler. Sayıyı {anahtar} ile göster."],
+["SANDIK_AC", "sandık aç @", "adet", "30", null, "Bir anahtar harcayıp 1 ile verilen sınır arasında puan verir. Açılan sandık sayısı {sandik}."],
+["SISENI_DOLDUR", "iksir biriktir @", "adet", "2", null, "Çantaya can iksiri ekler. Sayıyı {iksir} ile göster."],
+["IKSIR_IC", "iksir iç @", "adet", "1", null, "Bir iksir harcar ve belirtilen kadar can verir."],
+["GOREV_ADIMI", "görev ilerlet @", "adet", "1", null, "Görev sayacını artırır. İlerlemeyi {adim} ile göster."],
+["GOREV_TAMAMLA", "görev teslim et @", "adet", "3", null, "Gerekli adımı harcar. Başarılı teslim 50 puan ve bir {gorev} kazandırır."],
+["CIFT_PUAN", "çift puan aç @", "saniye", "5", null, "Belirtilen saniye boyunca oyun motorundan gelen pozitif skor değişimini ikiye katlar. Olay ödülleri hariç."],
+["CEKIM_ALANI", "para mıknatısı aç @", "saniye", "4", null, "Yakındaki paraları belirtilen süre boyunca kendine çeker."],
+["PARA_YENILE", "para yenile @", "adet", "2", null, "En fazla belirtilen sayıda toplanmış parayı ilk konumunda tekrar etkinleştirir."],
+["PARA_KARISTIR", "paraları karıştır", "", "", null, "Etkin paraların yerlerini karıştırır. En az iki para gerekir."],
+["PARA_IT", "paraları uzaklaştır @", "guc", "2", null, "Etkin paraları verilen mesafe kadar dışarı iter. 2D sahne sınırlarını korur."],
+["PARA_SAY", "kalan paraları say", "", "", null, "Etkin para sayısını {kalanpara} değişkenine yazar ve gösterir."],
+["HALKA_DIZ", "paraları çembere diz @", "guc", "4", null, "Etkin paraları etrafına dizer. Yarıçap için 2D’de 80, 3D’de 4 deneyin."],
+["SIFIRLA_KONUM", "paraları yerine koy", "", "", null, "Etkin paraları başlangıç konumlarına döndürür."],
+["DINLENME", "enerji yenilemesi başlat @", "saniye", "5", null, "Verilen süre boyunca saniyede 10 enerji ekler. 100’e ulaşınca durur."],
+["CANTA", "çantayı göster @", "saniye", "4", null, "Envanteri ve görev ilerlemesini belirtilen süre boyunca ekranda gösterir."],
+["YAGMUR", "yağmur yağdır @", "saniye", "4", null, "Verilen süre boyunca sahneye eğik yağmur damlaları ekler."],
+["KAR", "kar yağdır @", "saniye", "6", null, "Sahneye verilen süre boyunca rüzgârda süzülen kar taneleri ekler."],
+
  ['ODUL','puan ver @','guc','10',(_,v)=>['PUAN_EKLE',v]],
  ['CEZA','puan düş @','guc','5',(_,v)=>['PUAN_EKLE',-v]],
  ['IYILESTIR','can ver @','adet','1',(_,v)=>['CAN_EKLE',v]],
@@ -4220,11 +4241,108 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
     if(len>.01)directions.set(a,v.map(n=>n/len))
    }
   }
+  // Temporary effects use the simulation clock, so pausing also pauses their duration.
+  const boosts={double:0,regen:0,bag:0,rain:0,snow:0},magnets=new Map();
+  let scoreBeforeStep=m.skor;
+  const coins=()=>[...map].filter(([name,item])=>item.rol==='para'||/^para\d*$/i.test(name));
+  function moveCoin(item,k,n){
+   if(!three)n=Math.max(9,Math.min(n,(k==='x'?m.dunyaGenislik||canvas.width:canvas.height)-9));
+   position(item,k,n)
+  }
+  function tickBoosts(dt){
+   const gained=m.skor-scoreBeforeStep;
+   if(boosts.double>elapsed-dt&&gained>0)act({key:'PUAN_EKLE',args:[gained]});
+   const duration=Math.min(dt,boosts.regen-(elapsed-dt));
+   if(duration>0&&value('ENERJI')<100)write('ENERJI',Math.min(100,value('ENERJI')+10*duration));
+   for(const [name,until] of magnets){
+    if(elapsed-dt>=until){magnets.delete(name);continue}
+    const o=map.get(name);
+    if(!o.aktif)continue;
+    for(const [,item] of coins()){
+     if(!item.aktif||item===o)continue;
+     const dist=Math.hypot(...axes.map(k=>item[k]-o[k]));
+     if(dist>0&&dist<=(three?6:175)){
+      const f=Math.min(1,(three?9:300)*dt/dist);
+      for(const k of axes)position(item,k,item[k]+(o[k]-item[k])*f)
+     }
+    }
+   }
+  }
+  function drawBoosts(ctx){
+   const w=canvas.width,h=canvas.height;
+   ctx.save();
+   for(const snow of [false,true]){
+    if(boosts[snow?'snow':'rain']<=elapsed)continue;
+    ctx.fillStyle=snow?'#ffffffdf':'#9edaffaa';
+    for(let i=0;i<85;i++){
+     const y=(i*73+elapsed*(snow?35+i%48:360+i%140))%(h+16);
+     const x=(w+i*137+(snow?18*Math.sin(i+elapsed*1.7):-y*.22))%w;
+     if(snow){ctx.beginPath();ctx.arc(x,y,1+i%3*.6,0,Math.PI*2);ctx.fill()}
+     else{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+2,y);ctx.lineTo(x+5,y-14);ctx.fill()}
+    }
+   }
+   ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='bold 15px system-ui';
+   if(boosts.bag>elapsed){
+    ctx.fillStyle='#0a1227e8';ctx.fillRect(14,h-72,Math.min(406,w-28),58);
+    ctx.fillStyle='#f9da80';ctx.fillText(text('Anahtar {anahtar}    İksir {iksir}    Cevher {cevher}    Sandık {sandik}'),26,h-54,w-56);
+    ctx.fillStyle='white';ctx.fillText(text('Rütbe {rutbe}    Deneyim {deneyim}    Adım {adim}    Görev {gorev}'),26,h-30,w-56)
+   }
+   if(boosts.double>elapsed){
+    ctx.fillStyle='#ffe898';ctx.textAlign='right';ctx.fillText('2× PUAN · '+Math.ceil(boosts.double-elapsed)+' sn',w-18,h-24)
+   }
+   ctx.restore()
+  }
   function special(effect,a,v){
    const o=map.get(a),inc=(key,n)=>write(key,value(key)+n);
    const add=n=>act({key:'PUAN_EKLE',args:[n]});
    function buy(k){if(value(k)>=v){inc(k,-v);act({key:'CAN_EKLE',args:[1]})}else message('Yetersiz '+k.toLowerCase(),1)}
    switch(effect){
+    case 'DENEYIM':{
+     const total=Math.max(0,value('DENEYIM'))+v,rank=Math.floor(total/100);
+     write('DENEYIM',total%100);if(rank){inc('RUTBE',rank);message('Rütbe {rutbe}',2)}break
+    }
+    case 'RUTBE_PRIMI':add(Math.max(0,value('RUTBE'))*v);break;
+    case 'ANAHTAR_AL':inc('ANAHTAR',v);break;
+    case 'SANDIK_AC':{
+     if(value('ANAHTAR')<1){message('Anahtar gerekli',1);break}
+     inc('ANAHTAR',-1);inc('SANDIK',1);const reward=1+Math.floor(Math.random()*v);
+     add(reward);message('Sandık açıldı • +'+reward,1.5);break
+    }
+    case 'SISENI_DOLDUR':inc('IKSIR',v);break;
+    case 'IKSIR_IC':
+     if(value('IKSIR')<1){message('İksir kalmadı',1);break}
+     inc('IKSIR',-1);act({key:'CAN_EKLE',args:[v]});break;
+    case 'GOREV_ADIMI':inc('ADIM',v);break;
+    case 'GOREV_TAMAMLA':
+     if(value('ADIM')<v){message('Görev için '+v+' adım gerekli',1.5);break}
+     inc('ADIM',-v);inc('GOREV',1);add(50);message('Görev tamamlandı • +50',1.5);break;
+    case 'CIFT_PUAN':boosts.double=elapsed+v;break;
+    case 'CEKIM_ALANI':magnets.set(a,elapsed+v);break;
+    case 'DINLENME':boosts.regen=elapsed+v;break;
+    case 'CANTA':boosts.bag=elapsed+v;break;
+    case 'KAR':boosts.snow=elapsed+v;break;
+    case 'YAGMUR':boosts.rain=elapsed+v;break;
+    case 'PARA_YENILE':case 'PARA_KARISTIR':case 'PARA_IT':case 'PARA_SAY':case 'HALKA_DIZ':case 'SIFIRLA_KONUM':{
+     const items=coins().filter(([,item])=>item!==o&&!!item.aktif!==(effect==='PARA_YENILE'));
+     if(effect==='PARA_SAY'){write('KALANPARA',items.length);message('Kalan para {kalanpara}',1.5);break}
+     if(effect==='PARA_KARISTIR'){
+      for(let i=items.length-1;i>0;i--){
+       const j=Math.floor(Math.random()*i),x=items[i][1],y=items[j][1];
+       for(const k of axes){const t=x[k];position(x,k,y[k]);position(y,k,t)}
+      }
+      break
+     }
+     items.forEach(([name,item],i)=>{
+      if(effect==='PARA_YENILE'&&i>=v)return;
+      if(effect==='PARA_YENILE'||effect==='SIFIRLA_KONUM'){
+       for(const k of axes)position(item,k,start.get(name)[k]);item.aktif=true;return
+      }
+      const ring=effect==='HALKA_DIZ',alpha=ring?i*2*Math.PI/items.length:Math.atan2(item[plane]-o[plane],item.x-o.x);
+      moveCoin(item,'x',(ring?o.x:item.x)+v*Math.cos(alpha));
+      moveCoin(item,plane,(ring?o[plane]:item[plane])+v*Math.sin(alpha));
+      if(three&&ring)position(item,'y',o.y+.5)
+     });break
+    }
     case 'CEVHER':inc('CEVHER',v);break;
     case 'SATIS':add(Math.max(0,value('CEVHER'))*v);write('CEVHER',0);break;
     case 'TAKAS_CAN':buy('CEVHER');break;
@@ -4320,7 +4438,7 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
   for(const r of events)if(['DEGISINCE','YERE_ININCE','ARTINCA','AZALINCA','ETKINLESINCE'].includes(r.key))r.prev=condition(r);
   function update(dt){
    if(ended){m.durdur();return}
-   elapsed+=dt;
+   elapsed+=dt;tickBoosts(dt);
    for(const r of motion){
     const [a,b,c,d]=r.args,o=map.get(a),h=map.get(b);
     if(r.key==='DEGERE_YAKLAS'){write(a,value(a)+Math.sign(b-value(a))*Math.min(Math.abs(b-value(a)),dt*c));continue}
@@ -4354,12 +4472,13 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
     if(fire){act(r.action);if(ended)break}
    }
    if(!ended)runCombos(dt);
+   scoreBeforeStep=m.skor;
    for(const queue of taps.values())if(queue.length)queue.shift()
   }
   function draw(){
-   if(!hud.length&&!flashes.length)return;
+   if(!hud.length&&!flashes.length&&Math.max(boosts.rain,boosts.snow,boosts.bag,boosts.double)<=elapsed)return;
    const ctx=canvas.getContext('2d');ctx.save();
-   paintEffects(ctx);
+   drawBoosts(ctx);paintEffects(ctx);
    for(const r of hud){
     const [a,x,y,w,max,col]=r.args;
     if(r.key==='ETIKET'){ctx.font='bold 17px sans-serif';ctx.fillStyle=y;ctx.fillText(text(w),a,x);continue}
@@ -4895,7 +5014,7 @@ body.typing #taskStrip{display:none}
  hint.textContent='Normal komutlarda nesne adlarını oyununa göre değiştir.';
  const guide=document.createElement('details');
  guide.innerHTML='<summary>Kolay Mod · Normal kodları kullan</summary><p>İlk satıra KOLAY veya KOLAY 3D yaz. Aynı boyuttaki normal komutları kısa komutlarla karıştırabilirsin. Listeden eklediğin satırlardaki adları sahnendeki nesnelerle eşleştir. Otomatik adlar oyuncu, para1 ve platform1 şeklindedir.</p><pre>KOLAY\n3 para\nPLATFORM kaya 220 280 100\nçift zıplama\npuan hedefi 30</pre><p>Komut adlarında alt çizgi yerine boşluk da kullanabilirsin. Örneğin puan ekle 5. Normal yazımı zorlamak için satırın başına normal ekle. 3D oyunlarda KOLAY 3D kullan. Her seviyeyi SEVIYE ile başlat. Puanla süre kazan komutu için süre belirtilmezse 60 saniye verilir. Enerji harcarken veya enerji bitişini denetlerken başlangıç değeri yoksa 100 kullanılır.</p>';
- guide.insertAdjacentHTML('beforeend','<h3>2.000 olay komutu</h3><p>50 olaydan birini 40 eylemle birleştir. Kolay Mod aramasında “tükenince” veya “kısa dokununca” yaz. Sayıları, değişkenleri, renkleri ve tuşları değiştirebilirsin.</p><pre>enerji tükenince ışık yak kirmizi</pre><p>Normal yazım</p><pre>TUKENINCE_PARLA oyuncu enerji kirmizi</pre><p>Kısa dokunuş en fazla 0,25 saniye, uzun basış en az 1 saniyedir. Üç basış için 0,8 saniyen var. Son saniye olaylarında SURE ile süre tanımla. Kolay Mod’da varsayılan süre 60 saniyedir. Aynı karedeki olaylar birlikte değerlendirilir.</p>');
+ guide.insertAdjacentHTML('beforeend','<h3>3.000 olay komutu</h3><p>50 olaydan birini 60 eylemle birleştir. Çantayı görmek için “başlarken çantayı göster 5” yaz. Para eylemleri 2D’de para, para1, para2 gibi adları, 3D’de PARA nesnelerini de tanır. Kolay Mod aramasında “tükenince” veya “kısa dokununca” yaz. Sayıları, değişkenleri, renkleri ve tuşları değiştirebilirsin.</p><pre>enerji tükenince ışık yak kirmizi</pre><p>Normal yazım</p><pre>TUKENINCE_PARLA oyuncu enerji kirmizi</pre><p>Kısa dokunuş en fazla 0,25 saniye, uzun basış en az 1 saniyedir. Üç basış için 0,8 saniyen var. Son saniye olaylarında SURE ile süre tanımla. Kolay Mod’da varsayılan süre 60 saniyedir. Aynı karedeki olaylar birlikte değerlendirilir.</p>');
  document.querySelector('.api-panel').prepend(guide);
  
 })();
