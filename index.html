@@ -2561,6 +2561,7 @@ new MutationObserver(railUpdate).observe(toolbar,{subtree:true,attributes:true,a
 toolbar.addEventListener('scroll',railUpdate);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xeff2fb);
 const cam=new THREE.PerspectiveCamera(50,1,0.1,500);
+new MutationObserver(()=>{if($('bgc').value==='#eff2fb')scene.background.setHex(document.documentElement.dataset.look==='night'?0x242940:0xeff2fb)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-look']});
 const ren=new THREE.WebGLRenderer({antialias:true});vp.appendChild(ren.domElement);
 scene.add(new THREE.AmbientLight(0xffffff,0.55));
 const sun=new THREE.DirectionalLight(0xffffff,0.9);sun.position.set(5,10,7);scene.add(sun);ren.shadowMap.enabled=true;sun.castShadow=true;sun.shadow.bias=-.0005;sun.shadow.normalBias=.04;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:50});
@@ -3695,7 +3696,7 @@ document.querySelectorAll('#dokun button').forEach(b=>{
  }
  wide.onclick=()=>expand(true);close.onclick=()=>expand(false);
  addEventListener('keydown',e=>{if(e.key==='Escape'&&game.classList.contains('expanded'))expand(false)});
- addEventListener('resize',()=>{if(game.classList.contains('expanded')&&!wide.offsetWidth)expand(false)});
+ addEventListener('resize',()=>{if(game.classList.contains('expanded')&&!wide.offsetWidth&&!matchMedia('(min-width:901px)').matches)expand(false)});
  addEventListener('blur',release);
  document.addEventListener('visibilitychange',release);
  document.querySelectorAll('#dokun button').forEach(b=>{
@@ -4190,5 +4191,205 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
  signal();setInterval(signal,350)
 })();
 </script>
+<style>
+:root{--ink:#1d2440;--soluk:#56627e;--kenar:#dfe4f3;--paper:#f4f6fd;--clay:#6044da;--shadow:0 4px 18px #283c7f08,0 1px 2px #1e245b06;--tint:#f7f8fe;--accent:#593bcc;--mint:#087965;--surface:#fff;--toolbar:#ffffffec}
+body{background:radial-gradient(ellipse at 5% 0%,#eae8ff,transparent 52%),radial-gradient(ellipse at 100% 100%,#def6f2,transparent 60%),var(--paper)}
+#sekmeler{background:var(--toolbar);border-color:var(--kenar);box-shadow:none}
+#sekmeler .brand{color:var(--ink);letter-spacing:-1.3px;font-size:24px}
+#sekmeler .brand svg{filter:drop-shadow(0 3px 5px #584bd526)}
+#sekmeler .brand b{color:var(--accent)}
+#sekmeler button.on{background:var(--panel2);color:var(--accent)}
+#sekmeler #themeSwitch,.miniAction,#studioState .miniAction{display:inline-flex;align-items:center;justify-content:center;min-height:34px;width:35px;height:35px;flex:none;padding:0;background:var(--tint);color:var(--ink-soft);border:1px solid var(--kenar);border-radius:10px;margin:0}
+.miniAction svg,#studioState svg,.statIcon svg,#mobilAlt svg,#refTop svg,.ai-ust svg{width:18px;height:18px;flex:none}
+#sekmeler #themeSwitch:hover,.miniAction:hover,#studioState .miniAction:hover{color:var(--accent);background:var(--panel2)}
+#sekmeler #clubOpen{background:transparent;color:var(--mint)}
+#sekmeler #profileButton{background:var(--ink);color:var(--surface);padding-inline:17px}
+header h1,#atolye .modelTop strong{color:var(--ink);letter-spacing:-.055em}
+#studioState,.workspaceTitle{display:flex;align-items:center;gap:10px;font-size:15px;min-height:60px;padding:11px 17px;border-bottom:1px solid var(--kenar);color:var(--ink)}
+.workspaceTitle small{background:var(--tint);font-size:11px;border-color:var(--kenar);margin-left:auto}
+#studioState>svg,.workspaceTitle>svg,#refTop h2 svg{color:var(--accent)}
+#studioState span{font-weight:600}
+#studioState button:first-of-type{display:inline-flex;align-items:center;gap:7px;min-height:35px;padding:6px 11px;color:var(--accent)}
+#studioState .miniAction{display:none}
+#studioState button svg{width:16px;height:16px}
+#oyunKap:not(.expanded){padding:0;overflow:hidden}
+#oyunKap:not(.expanded) canvas{margin:14px auto 0;width:calc(100% - 28px);border-radius:12px}
+#oyunKap:not(.expanded),.duzenleyici-sutun,.api-panel,#atolye #side,.ai-kart,.ai-sohbet,#kutuphane,#ogretici{background:var(--surface);border:1px solid var(--kenar);box-shadow:var(--shadow);border-radius:19px}
+#konsol,#satirNo,.workspaceTitle{background:var(--tint)}
+#konsol{padding:14px 19px}
+#konsol:before{color:var(--ink-soft)}
+#konsol .bilgi{color:var(--mint)}
+.editor,#satirNo{border-color:var(--kenar)}
+#refTop h2{display:flex;align-items:center;gap:9px;font-size:17px}
+#refSearch{background:var(--tint);color:var(--ink)}
+#refTop{margin:0 0 12px}
+.api-panel{padding:16px 19px}
+#atolye .modelTabs,#atolye .toolRail,#atolye .bar{background:var(--surface)}
+#atolye .modelTabs button[aria-pressed=true]{background:transparent;color:var(--accent)}
+#atolye .bar button:not(.on){background:var(--tint)}
+#atolye #side h4{color:var(--accent)}
+#atolye #side input:not([type=range]):not([type=color]),#atolye #mdAd{background:var(--tint)!important}
+#atolye .bar button:hover,.api-panel details summary:hover{color:var(--accent)}
+#atolye button.on:hover{color:white}
+#atolye #vp{border-color:var(--kenar)}
+#club .gameArt{border-radius:15px}
+#club article{padding:13px;border-radius:20px}
+#club article h3{letter-spacing:-.03em}
+#club article .clubActions{gap:6px}
+#club article .clubActions button{flex:auto}
+#club #clubTop{padding:18px 22px}
+#club #clubTitle{letter-spacing:-.05em}
+.ai-kart{padding:clamp(20px,3vw,38px)}
+.ai-kart h2{font-size:23px}
+.ai-kart input,.ai-kart select{background:var(--tint)}
+.ai-baslat{min-height:46px}
+#editorFoot{display:flex;gap:14px;align-items:center;padding:8px 16px;border-top:1px solid var(--kenar);color:var(--soluk);font:12px var(--font-body)}
+#editorFoot span{margin-right:auto}
+#editorFoot button{display:flex;align-items:center;gap:5px;color:var(--accent);font-size:12px;min-height:28px;border:0;background:none;padding:2px}
+#editorFoot button:hover{text-decoration:underline}
+#editorFoot svg{height:15px;width:15px}
+@media(min-width:901px){
+ #sekmeler{height:70px;gap:5px}
+ .govde{gap:20px}
+ header,#atolye .modelTop{padding-block:19px}
+ header .arac-ana button,header select{border-radius:12px}
+ .sag-sutun{padding:0 3px 15px 0;gap:16px}
+ #studioState .miniAction{display:inline-flex}
+ #oyunKap .durum-cubugu{margin:0;padding:13px 10px;gap:0;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:transparent;box-shadow:none}
+ #oyunKap .durum-cubugu span{background:none;box-shadow:none;border:0;border-radius:0;padding:0;font-weight:500;color:var(--soluk)}
+ #oyunKap .durum-cubugu span+span{border-left:1px solid var(--kenar)}
+ #oyunKap .durum-cubugu b{color:var(--ink);font-variant-numeric:tabular-nums}
+ .durum-cubugu span:before{display:none}
+ .statIcon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;vertical-align:middle;margin-right:8px}
+ .statIcon svg{width:16px;height:16px}
+ #wideGame{display:none}
+ #oyunKap.expanded{display:flex;position:fixed;inset:0;background:#12152b;z-index:120;width:100%;height:100%;max-width:none;border:0;border-radius:0;flex-direction:column;align-items:center;justify-content:center;padding:60px 15px 18px}
+ #oyunKap.expanded canvas{width:auto;height:auto;max-height:calc(100dvh - 90px);width:min(100%,calc((100dvh - 90px)*1.6));object-fit:contain}
+ #oyunKap.expanded #closeGame{display:block;position:absolute;right:16px;top:10px;color:#20213b;background:white;border:0;padding:10px 17px}
+ #oyunKap.expanded .durum-cubugu{display:none}
+ #oyunKap.expanded #dokun{position:absolute;bottom:10px;width:95%;max-width:none}
+ #kutuphane,#ogretici{position:fixed;top:var(--ust);right:2vw;bottom:15px;z-index:45;box-shadow:0 12px 45px #1d215539;width:min(420px,90vw)}
+ #kutuphane .kapat,#ogretici .kapat{display:block;float:right;position:sticky;top:0;z-index:3}
+ #dahaMenu.acik{gap:9px;justify-content:flex-start}
+}
+@media(min-width:901px) and (max-width:1100px){
+ #sekmeler button{padding-inline:6px;font-size:12px;gap:6px}
+ #sekmeler .brand{margin-right:3px}
+ #sekmeler #profileButton{padding-inline:9px}
+ #sekmeler #clubOpen{padding-inline:6px}
+ #editorFoot{gap:7px;padding-inline:9px}
+ .statIcon{margin-right:3px;width:22px;height:22px}
+ #oyunKap .durum-cubugu span{font-size:11px}
+}
+@media(max-width:900px){
+ #editorFoot,.statIcon,#sekmeler .brand b{display:none}
+ #sekmeler .brand{font-size:0}
+ #sekmeler #profileButton{padding-inline:7px}
+ #sekmeler #themeSwitch{width:30px;min-width:30px;border:0}
+ #sekmeler #themeSwitch svg{display:block;width:17px}
+ #mobilAlt{background:var(--surface);border-color:var(--kenar)}
+ #mobilAlt button{display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:center;background:transparent;font-size:11px;font-weight:650}
+ #mobilAlt button.on{background:var(--panel2)}
+ #studioState{padding:6px 10px;min-height:45px;gap:7px;font-size:13px}
+ #studioState button:first-of-type{padding:4px 8px}
+ #oyunKap:not(.expanded) canvas{width:calc(100% - 16px);margin-top:8px}
+ #oyunKap:not(.expanded) #dokun{padding:9px}
+ #oyunKap .miniAction{display:none}
+ #refSearch{flex:auto;width:120px}
+ #refTop{flex-wrap:nowrap}
+ .api-panel{padding:14px}
+ #quickCode button{color:var(--accent)}
+}
+@media(max-width:390px){#sekmeler .brand{display:none}#sekmeler #clubOpen{min-width:32px;padding:4px}}
+@media(max-height:650px) and (max-width:900px){#studioState,#mobilAlt svg{display:none}#oyunKap:not(.expanded){overflow:visible}#oyunKap:not(.expanded) canvas{margin:0;width:100%}}
+:root[data-look=night]{
+ color-scheme:dark;--ink:#eef1ff;--metin:#eef1ff;--ink-soft:#b7c0dc;--soluk:#b7c0dc;--paper:#101427;--kenar:#323957;--editor:#171d33;--surface:#1b213a;--panel:#1b213a;--cream:#1b213a;--panel2:#34305b;--tint:#212842;--toolbar:#151a30;--accent:#c3b4ff;--mint:#63e1c4;--pine:#68dac4;--clay-dark:#c3b4ff
+}
+[data-look=night] body,[data-look=night] #aiAsistan{background:radial-gradient(ellipse at 90% 0%,#252349,transparent 60%),#111528}
+[data-look=night] :is(#dahaMenu.acik,#profilePanel,#clubTop,#club article,#clubForm,#club input,#club select,#club textarea,.ai-sohbet-ust,.ai-yaz,#atolye #galeri,#atolye #tut,#atolye .gc,#atolye #hud,#profilePanel input){color:var(--ink);background:var(--surface);border-color:var(--kenar)}
+[data-look=night] #atolye{--tx:var(--ink);--ln:var(--kenar);--pn:var(--surface)}
+[data-look=night] #atolye #bgal,[data-look=night] #atolye #bmk{background:#136858;color:white}
+[data-look=night] #atolye #side #out .sel,[data-look=night] .api-panel code,[data-look=night] .ai-rozet,[data-look=night] .ai-kart h2:before{color:var(--accent);background:var(--panel2)}
+[data-look=night] #ink,[data-look=night] #kod:not(.lit){color:#e2e9ff}
+[data-look=night] #ink .verb{color:#bcabff}
+[data-look=night] #ink .num{color:#ffbd89}
+[data-look=night] #ink .paint{color:#63e1c4}
+[data-look=night] #ink .note,[data-look=night] #satirNo{color:#9daacb}
+[data-look=night] #kod.lit:focus{box-shadow:inset 0 0 0 1px #7264c5;caret-color:white}
+[data-look=night] :is(#profilePanel .primary,.birincil,.ai-baslat,.ai-mesaj.kullanici,#atolye button.on,#club .go,#restoreStudio,#dokun button[data-t=Bosluk]){color:white}
+[data-look=night] :is(#konsol .hata,#atolye #bx,#atolye #byn){color:#ff99b9}
+[data-look=night] #durdurBtn{background:#3d2339;color:#ffacbe;border-color:#644052}
+[data-look=night] .durum-cubugu{color:var(--ink-soft);background:var(--surface)}
+[data-look=night] .durum-cubugu span b{color:var(--ink)}
+[data-look=night] #atolye #vp{background:#222945}
+[data-look=night] #dokun button{color:var(--accent)}
+[data-look=night] #club .gameArt{color:white}
+[data-look=night] #atolye .bar button:not(.on){color:var(--ink)}
+[data-look=night] #mobilAlt button.on{color:var(--accent)}
+[data-look=night] #atolye .modelTabs button[aria-pressed=true]{color:var(--accent)}
+</style>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),root=document.documentElement;
+ const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+ const moon='M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',sun='M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1';
+ const play='M3 5h18v14H3zM10 9l5 3-5 3Z',library='M3 4h4v16H3zM10 4v16M14 5l4-1 4 15-4 1z',lesson='M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',save='M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8';
+ function button(label,path,action){
+  const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.className='miniAction';b.innerHTML=icon(path);b.onclick=action;return b
+ }
+ const theme=button('Koyu tema',moon,()=>applyTheme(root.dataset.look!=='night',true));
+ theme.id='themeSwitch';$('profileButton').before(theme);
+ function applyTheme(night,store){
+  root.dataset.look=night?'night':'day';theme.innerHTML=icon(night?sun:moon);
+  theme.title=night?'Açık temaya geç':'Koyu temaya geç';theme.setAttribute('aria-label',theme.title);
+  document.querySelector('meta[name=theme-color]').content=night?'#151a30':'#ffffff';
+  if(store)try{codappProfile.setItem('codapp-look',root.dataset.look)}catch{}
+ }
+ let night=false;try{night=codappProfile.getItem('codapp-look')==='night'}catch{}applyTheme(night,false);
+ const foot=document.createElement('div');foot.id='editorFoot';foot.innerHTML='<span></span>';
+ $('konsol').before(foot);
+ for(const [name,path,id] of [['Kütüphane',library,'kutBtn'],['Dersler',lesson,'ogrBtn'],['Kaydet',save,'indirBtn']]){
+  const b=button(name,path,()=>{$(id).click()});b.className='';b.append(name);foot.append(b)
+ }
+ function cursor(){
+  const c=$('kod'),s=c.value.slice(0,c.selectionStart);
+  foot.firstChild.textContent='Satır '+s.split('\n').length+' · Sütun '+(s.length-s.lastIndexOf('\n'))
+ }
+ for(const event of ['input','select','keyup','click','selectionchange'])$('kod').addEventListener(event,cursor);
+ document.addEventListener('change',()=>requestAnimationFrame(cursor));cursor();
+ const stats=document.querySelector('.durum-cubugu'),stage=$('oyunKap'),desktop=matchMedia('(min-width:901px)');
+ const icons=['M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z','M12 21C-6 9 6-2 12 7c6-9 18 2 0 14Z','M3 18a10 10 0 1 1 18 0M12 15l5-6M12 15v1','M7 3h10v6a5 5 0 0 1-10 0zM7 5H3q0 7 5 6m9-6h4q0 7-5 6m-4 3v6m-5 1h10'];
+ [...stats.querySelectorAll('span')].forEach((s,i)=>{
+  const badge=document.createElement('i');badge.className='statIcon';badge.style.background=['#fff1d6','#ffe5ee','#d8f8f3','#eee7ff'][i];badge.style.color=['#b56a00','#d53765','#007d71','#6942da'][i];badge.innerHTML=icon(icons[i]);s.prepend(badge)
+ });
+ function layout(){if(desktop.matches)stage.append(stats);else stage.before(stats)}
+ desktop.addEventListener('change',layout);layout();
+ const title=$('studioState');title.insertAdjacentHTML('afterbegin',icon(play));
+ title.querySelector('button').insertAdjacentHTML('afterbegin',icon('M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6'));
+ title.append(button('Oyunu büyüt','M9 4H4v5M15 4h5v5M4 15v5h5M15 20h5v-5',()=>$('wideGame').click()));
+ $('refTop').querySelector('h2').insertAdjacentHTML('afterbegin',icon(lesson));
+ document.querySelectorAll('#mobilAlt button').forEach((b,i)=>b.insertAdjacentHTML('afterbegin',icon(['M7 6l-5 6 5 6m10-12 5 6-5 6M14 4l-4 16',play,library,lesson][i])));
+})();
+</script>
+<style>
+#wideGame{color:var(--accent)}
+#studioState .running:before{box-shadow:0 0 0 4px #14b68e20}
+#studioState .paused:before{box-shadow:0 0 0 4px #f8a02d20}
+@media(max-width:480px){
+ #sekmeler #profileButton{max-width:72px;font-size:11px;padding-inline:6px}
+ #sekmeler button[data-s]{font-size:11px}
+}
+@media(min-width:901px) and (max-width:1050px){
+ #sekmeler #profileButton{max-width:130px}
+ .marka-grup h1{white-space:nowrap}
+}
+[data-look=night] #atolye .modelTabs button:not([aria-pressed=true]){color:var(--ink-soft)}
+[data-look=night] #atolye #props label{color:var(--ink-soft)!important}
+[data-look=night] #club #clubError,[data-look=night] #profilePanel #profileError{color:#ffb3c6}
+[data-look=night] #atolye .bar button.on,[data-look=night] #atolye #tn{color:white}
+[data-look=night] #profilePanel button:not(.primary){color:var(--accent);background:var(--panel2)}
+[data-look=night] #club button:not(.go),[data-look=night] #club a{background:var(--panel2);color:var(--accent)}
+[data-look=night] #atolye #out div:not(.sel):hover{background:var(--panel2)}
+</style>
 </body>
 </html>
