@@ -526,7 +526,12 @@ const codappProfile=(()=>{
   setItem:(k,v)=>localStorage.setItem(scope+k,v)};
 })();
 </script>
-</head>
+<style>
+#easyBar:not([hidden]){display:flex;gap:10px;align-items:center;padding:6px 10px;flex:none;background:var(--panel2)}
+#easyPicker{font:inherit;font-size:14px;min-height:36px;padding:4px 8px;background:var(--panel);color:var(--accent);border:1px solid var(--kenar);border-radius:9px;max-width:100%}
+#easyBar small{font-size:11px;opacity:.8}
+@media(max-width:950px),(max-height:500px){#easyBar small{display:none}#easyPicker{width:100%}}
+</style></head>
 <body data-sekme="oyun">
 <nav id="sekmeler" aria-label="Çalışma alanları"><button data-s="oyun" class="on"><span class="uzun">Oyun Stüdyosu</span><span class="kisa">Oyun</span></button><button data-s="atolye"><span class="uzun">Model Atölyesi</span><span class="kisa">Model</span></button><button data-s="ai"><span class="uzun">Fikir Masası</span><span class="kisa">Fikir</span></button></nav>
 
@@ -3318,10 +3323,83 @@ for(const k in O){ORNEKLER[k]=O[k];document.getElementById('ornekSecici').add(ne
 let isRuleCommand=()=>false;
 /* KOLAY modu: isim ve koordinat yok, yerleştirme otomatik */
 {const sade=t=>t.toLocaleLowerCase('tr').replace(/[çğıöşü]/g,h=>'cgiosu'['çğıöşü'.indexOf(h)]).trim();
-function cevir(kod){const L=kod.split('\n'),ilk=L.findIndex(s=>s.trim()&&!s.trim().startsWith('#'));if(ilk<0||!/^kolay( 3d)?$/.test(sade(L[ilk]).replace(/\s+/g,' ')))return{kod};
+const easyGroups={
+ 'Puan ve süre':[
+ ['başlangıç puanı 20','PUAN_AYARLA @'],
+ ['puan hedefi 30','EN_AZ skor @ KAZAN Hedefe ulaştın!'],
+ ['her saniye 2 puan','HER 1 PUAN_EKLE @'],
+ ['her saniye 1 puan düş','HER 1 PUAN_EKLE -@'],
+ ['hayatta kal 30','GERI_SAY kalan @','ETIKET 20 62 beyaz Kalan {kalan}','EN_COK kalan 0 KAZAN Başardın!'],
+ ['kronometre aç','KRONOMETRE zaman','ETIKET 20 62 beyaz Süre {zaman}'],
+ ['puan sesi','ARTINCA skor SES para'],
+ ['puanla can kazan','ARTINCA skor CAN_EKLE 1']],
+ 'Oyuncu ve dünya':[
+ ['can 5','CAN_AYARLA @','EN_COK can 0 KAYBET Canın bitti'],
+ ['can yenile 10','HER @ CAN_EKLE 1'],
+ ['can göstergesi','ETIKET 20 90 beyaz Can {can}'],
+ ['hasar uyarısı','AZALINCA can BILDIR Dikkat! Can {can}'],
+ ['oyuncu rengi mor','BOYA oyuncu @'],
+ ['arka plan lacivert','FON @'],
+ ['renk değiştir','HER 1 RENK_SEC oyuncu sari mor'],
+ ['hafif çekim','CEKIM 420|CEKIM 12'],
+ ['güçlü çekim','CEKIM 1250|CEKIM 35'],
+ ['otomatik zıpla','YERE_ININCE oyuncu SICRAT oyuncu 470|YERE_ININCE oyuncu SICRAT oyuncu 10'],
+ ['iniş sesi','YERE_ININCE oyuncu SES zipla'],
+ ['kenardan geç','SAR oyuncu X 2 565|SAR oyuncu X -9 9'],
+ ['pusula','HEDEF_OKU oyuncu hedef1 sari'],
+ ['kayan para','SALIN para1 X 45 3|SALIN para1 X 2 3'],
+ ['hareketli hedef','SALIN hedef1 X 28 4|SALIN hedef1 X 3 4']],
+ 'Mesajlar ve tuşlar':[
+ ['mesaj Merhaba!','BILDIR @'],
+ ['puan mesajı Harika!','ARTINCA skor BILDIR @'],
+ ['f ile başa dön','TUSA_BAS F GERI_DON oyuncu'],
+ ['z ile zıpla','TUSA_BAS Z SICRAT oyuncu 460|TUSA_BAS Z SICRAT oyuncu 10'],
+ ['r ile renk değiştir','TUSA_BAS R RENK_SEC oyuncu mavi sari']],
+ 'Temel komutlar':['3 platform','5 para','düşman','trambolin','asansör','köprü','hedef','lav','çift zıplama','atılma','mıknatıs','süre 60','orman','gece','uzay','çöl','gündüz'].map(s=>[s])
+};
+const shortcuts=Object.values(easyGroups).flat().filter(r=>r.length>1).sort((a,b)=>Number(/\d/.test(a[0]))-Number(/\d/.test(b[0]))).map(([example,...lines])=>{
+ const words=sade(example).split(' '),num=words.findIndex(w=>/^\d+$/.test(w)),pos=num>=0?num:lines[0].includes('@')?words.length-1:-1;
+ return {example,words,pos,num,lines,text:lines[0].includes('BILDIR @')}
+});
+const picker=document.createElement('select');
+picker.id='easyPicker';picker.setAttribute('aria-label','Kolay komut ekle');
+picker.add(new Option('＋ Kolay komut ekle',''));
+for(const [name,rows] of Object.entries(easyGroups)){
+ const group=document.createElement('optgroup');group.label=name;
+ for(const [example] of rows)group.append(new Option(example,example));
+ picker.append(group)
+}
+const bar=document.createElement('div');bar.id='easyBar';bar.hidden=true;
+bar.append(picker);document.getElementById('quickCode').before(bar);
+const hint=document.createElement('small');hint.textContent='Sayıları ve metni değiştirebilirsin';bar.append(hint);
+picker.onchange=()=>{
+ if(!picker.value)return;
+ const a=kodAlani,n=a.value.length;
+ a.setRangeText((a.value.endsWith('\n')?'':'\n')+picker.value+'\n',n,n,'end');
+ picker.value='';a.dispatchEvent(new Event('input',{bubbles:true}));a.scrollTop=a.scrollHeight
+};
+
+function refreshEasy(){
+ const first=kodAlani.value.split('\n').find(l=>l.trim()&&!/^\s*(#|\/\/)/.test(l));
+ bar.hidden=!/^kolay(?:\s+3d)?$/i.test((first||'').trim())
+}
+kodAlani.addEventListener('input',refreshEasy);
+new MutationObserver(refreshEasy).observe(snEl,{childList:true});
+refreshEasy();
+function cevir(kod){const L=kod.split('\n'),ilk=L.findIndex(s=>s.trim()&&!s.trim().startsWith('#')&&!s.trim().startsWith('//'));if(ilk<0||!/^kolay( 3d)?$/.test(sade(L[ilk]).replace(/\s+/g,' ')))return{kod};
  const uc=sade(L[ilk]).replace(/\s+/g,' ').endsWith('3d'),say={},C=[],hata=[];
  const T={bg:uc?'#87ceeb':'lacivert',g:uc?25:900};
  L.forEach((s,i)=>{let t=sade(s).replace(/\s+/g,' ');if(i===ilk||!t||t.startsWith('#'))return;
+  if(t.startsWith('//'))return;
+  const parts=t.split(' ');
+  for(const {example,words,pos,num,lines,text} of shortcuts){
+   if((text?parts.length<words.length:parts.length!==words.length)||!words.every((w,j)=>j===pos||parts[j]===w))continue;
+   const val=text?s.trim().split(/\s+/).slice(pos).join(' '):parts[pos];
+   if(num>=0&&(!/^\d+$/.test(val)||+val<1||+val>9999)){hata.push('Satır '+(i+1)+': 1 ile 9999 arasında bir tam sayı yaz. Örnek: '+example);return}
+   if(pos>=0&&!text&&num<0&&!Object.hasOwn(RENKLER,val)&&!/^#([a-f0-9]{3}|[a-f0-9]{6})$/.test(val)){hata.push('Satır '+(i+1)+': Renk tanınmadı. Örnek: '+example);return}
+   for(const line of lines){const pair=line.split('|');C.push((uc&&pair[1]||pair[0]).replace('@',()=>val))}
+   return
+  }
   t=t.replace(/^(\d+) (.+)$/,'$2 $1').replace(/^(para|platform|dusman|lav|trambolin|asansor|kopru|kapi|hedef)l[ae]r\b/,'$1');
   if(isRuleCommand(s.trim().split(/\s+/)[0])){C.push(s.trim());return}
   const tema={gece:'#0b132b',gunduz:'#87ceeb',col:'#f4a261',orman:'#2d6a4f'}[t];if(tema){T.bg=tema;return}
@@ -3334,7 +3412,7 @@ function cevir(kod){const L=kod.split('\n'),ilk=L.findIndex(s=>s.trim()&&!s.trim
   if(t==='cift ziplama'){C.push('CIFT_ZIPLA oyuncu BOSLUK '+(uc?9:380));return}
   if(t==='miknatis'){C.push('MIKNATIS oyuncu para* '+(uc?4:100));return}
   const m=t.match(/^(oyuncu|para|platform|dusman|lav|trambolin|asansor|kopru|kapi|hedef)(?: (\d+))?$/);
-  if(!m){hata.push('Satır '+(i+1)+': "'+s.trim()+'" anlaşılmadı. Kullan: para, platform, düşman, lav, trambolin, asansör, köprü, kapı, hedef, su, çift zıplama, atılma, mıknatıs, rüzgar, süre 30, gece, orman, çöl, uzay');return}
+  if(!m){hata.push('Satır '+(i+1)+': "'+s.trim()+'" anlaşılmadı. Kolay komut ekle listesinden örnek seçebilirsin. Kullan: para, platform, düşman, lav, trambolin, asansör, köprü, kapı, hedef, su, çift zıplama, atılma, mıknatıs, rüzgar, süre 30, gece, orman, çöl, uzay');return}
   if(m[1]!=='oyuncu')for(let j=0;j<Math.min(+(m[2]||1),12);j++){const k=m[1],n=say[k]=(say[k]||0)+1,a=k+n,q=n-1;
    if(k==='platform')C.push(uc?`PLATFORM ${a} ${q%2?3:-3} ${1.2*(q+1)} ${q*4} 3 3`:`PLATFORM ${a} ${110+q%4*120} ${295-q%3*55} 90`);
    if(k==='para')C.push(uc?`PARA ${a} ${q%3*2-2} 0.5 ${q*2-3}`:`PARA ${a} ${120+q%8*58} ${q%2?250:330}`);
@@ -3345,6 +3423,8 @@ function cevir(kod){const L=kod.split('\n'),ilk=L.findIndex(s=>s.trim()&&!s.trim
    if(k==='kopru')C.push(uc?`PLATFORM ${a} -6 2 ${q*5} 3 3`:`KARE ${a} ${60+q%4*130} ${170+q%2*40} 90 12 turuncu SABIT`,`YANIP_SONEN oyuncu ${a} 2`);
    if(k==='kapi')C.push(`KARE anahtar${n} ${200+q*60} 250 18 18 sari GECER`,`KARE ${a} ${500-q*50} 270 18 100 #8d5524 SABIT`,`ANAHTAR oyuncu anahtar${n} ${a}`);
    if(k==='hedef')C.push(uc?`HEDEF ${a} 0 0 ${14+q*3}`:`HEDEF ${a} ${550-q*60} 320`)}});
+ if(!say.hedef&&C.some(l=>/^(HEDEF_OKU oyuncu hedef1 |SALIN hedef1 )/.test(l)))C.push(uc?'HEDEF hedef1 0 0 14':'HEDEF hedef1 550 320');
+ if(!say.para&&C.some(l=>/^SALIN para1 /.test(l)))C.push(uc?'PARA para1 -2 0.5 -3':'PARA para1 120 330');
  const bas=uc?['MOD 3D','ARKAPLAN '+T.bg,'YERCEKIMI '+T.g,'ZEMIN yesil','OYUNCU oyuncu 0 0 -8']:['ARKAPLAN '+T.bg,'YERCEKIMI '+T.g,'ZEMIN 370 30 gri','OYUNCU oyuncu 30 320'];
  return{hata,kod:bas.concat(C,'YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}').join('\n')}}
 const calis=kullaniciKoduCalistir;kullaniciKoduCalistir=function(k){oyunuBitir();satirGuncelle();const c=cevir(k);if(c.hata?.length){document.getElementById('konsol').innerHTML='';c.hata.forEach(h=>log('⛔ '+h,'hata'));return}calis(c.kod);if(MOB()&&document.querySelector('#konsol .hata'))mobSekme('kod')};
@@ -3711,8 +3791,9 @@ document.querySelectorAll('#dokun button').forEach(b=>{
  for(const [name,value] of [['Satır','\n'],['Yorum','# '],['Oyuncu','OYUNCU oyuncu 40 300'],['Platform','PLATFORM p1 200 290 120'],['Para','PARA para1 250 260'],['Hedef','HEDEF bayrak 470 180']]){
   const b=document.createElement('button');b.textContent=name;b.onmousedown=e=>e.preventDefault();
   b.onclick=()=>{
-   const i=edit.selectionStart,j=edit.selectionEnd;
+   let i=edit.selectionStart,j=edit.selectionEnd;
    const easy=/^\s*KOLAY(?:\s+3D)?\s*$/im.test(edit.value);
+   if(easy&&i===0&&j===0&&value.length>=3)i=j=edit.value.length;
    const text=value.length<3?value:(i&&edit.value[i-1]!=='\n'?'\n':'')+(easy?name.toLocaleLowerCase('tr'):/^\s*MOD\s+3D/im.test(edit.value)?({Oyuncu:'OYUNCU oyuncu 0 0 0',Platform:'PLATFORM p1 0 1 4 4 4',Para:'PARA para1 0 1 4',Hedef:'HEDEF hedef 0 0 8'})[name]:value)+'\n';
    edit.focus();edit.setRangeText(text,i,j,'end');edit.dispatchEvent(new Event('input',{bubbles:true}));
    const y=(edit.value.slice(0,edit.selectionEnd).split('\n').length-1)*parseFloat(getComputedStyle(edit).lineHeight);
@@ -4478,6 +4559,33 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
  window.addEventListener('keydown',e=>{if(!e.repeat&&oyunTusu(e))edge(TUS_HARITASI[e.code],true)});
  window.addEventListener('keyup',e=>edge(TUS_HARITASI[e.code],false));
  const demos={
+ 'Kolay • Altın koşusu':`KOLAY
+gece
+oyuncu rengi turkuaz
+5 para
+mıknatıs
+kayan para
+puan hedefi 30
+puan mesajı Harika!
+mesaj 30 puan topla`,
+ 'Kolay • Uçan hedef':`KOLAY 3D
+orman
+hafif çekim
+çift zıplama
+hareketli hedef
+pusula
+kronometre aç
+mesaj Oku takip et!`,
+ 'Kolay • Dayan':`KOLAY
+gece
+can 5
+can göstergesi
+hasar uyarısı
+düşman
+trambolin
+çift zıplama
+hayatta kal 20
+her saniye 2 puan`,
  'Kristal rotası':`# Okları kullan. Sarı kristale beş kez dokun.
 ARKAPLAN #192747
 OYUNCU oyuncu 60 190
