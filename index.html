@@ -3402,6 +3402,50 @@ picker.onchange=()=>{
  picker.value='';a.dispatchEvent(new Event('input',{bubbles:true}));a.scrollTop=a.scrollHeight
 };
 
+const easyPatterns=new Map();
+function matchCombo(line,actor){
+ const words=line.trim().split(/\s+/),key=sade(words[0]);
+ for(const entry of [...(easyPatterns.get(key)||[]),...(easyPatterns.get('@')||[])]){
+  const {tokens,command,text}=entry;
+  if(text?words.length<tokens.length:words.length!==tokens.length)continue;
+  const args=[command,actor||'oyuncu'];
+  let valid=true;
+  for(let j=0;j<tokens.length;j++){
+   if(tokens[j]==='@')args.push(text&&j===tokens.length-1?words.slice(j).join(' '):words[j]);
+   else if(sade(words[j])!==tokens[j]){valid=false;break}
+  }
+  if(valid)return args.join(' ')
+ }
+}
+function mountCombos(){
+ const groups=new Map();
+ for(const [command,c] of window.codappCombos){
+  const tokens=sade(c.phrase+' '+c.verb).split(' '),first=tokens[0];
+  if(!easyPatterns.has(first))easyPatterns.set(first,[]);
+  easyPatterns.get(first).push({tokens,command,text:c.arg==='metin'});
+  if(!groups.has(c.title)){
+   const group=document.createElement('optgroup');group.label=c.title;groups.set(c.title,group);picker.append(group)
+  }
+  groups.get(c.title).append(new Option(c.easy,c.easy))
+ }
+ const search=document.createElement('input');
+ search.type='search';search.placeholder='Komut ara…';search.setAttribute('aria-label','Kolay komut ara');
+ search.style.cssText='min-width:0;width:32%;max-width:155px;flex:none;font:inherit;font-size:14px;background:var(--panel);color:var(--ink);padding:7px;border-radius:8px;border:1px solid var(--kenar)';
+ picker.style.minWidth='0';picker.style.flex='1';
+ picker.before(search);
+ const list=[...picker.querySelectorAll('optgroup')].map(g=>[g,[...g.children].map(o=>[o,sade(o.textContent+' '+g.label)])]);
+ function filter(){
+  const parts=sade(search.value).split(/\s+/);let count=0;
+  for(const [g,opts] of list){
+   const rows=opts.filter(([,s])=>parts.every(p=>s.includes(p))).map(([o])=>o);
+   g.replaceChildren(...rows);g.hidden=!rows.length;count+=rows.length
+  }
+  picker.options[0].textContent=search.value?(count?count+' sonuç · Ekle':'Sonuç yok'):'＋ Kolay komut ekle';picker.selectedIndex=0
+ }
+ search.oninput=filter
+}
+window.mountCodappCombos=mountCombos;
+
 function refreshEasy(){
  const first=kodAlani.value.split('\n').find(l=>l.trim()&&!/^\s*(#|\/\/)/.test(l));
  bar.hidden=!/^kolay(?:\s+3d)?$/i.test((first||'').trim())
@@ -3436,7 +3480,7 @@ function cevir(kod){const L=kod.split('\n'),ilk=L.findIndex(s=>s.trim()&&!s.trim
  if(!actor&&names.has('oyuncu'))actor='oyuncu';
  const raw=new Set();
  function native(line){raw.add(C.length);C.push(line)}
- const phrases=KOMUTLAR.concat(['CIFT_ZIPLA','TERS_CEKIM','YANIP_SONEN','AY_CEKIMI']).filter(k=>k.includes('_')).sort((a,b)=>b.length-a.length);
+ const phrases=KOMUTLAR.filter(k=>!window.codappCombos?.has(k)).concat(['CIFT_ZIPLA','TERS_CEKIM','YANIP_SONEN','AY_CEKIMI']).filter(k=>k.includes('_')).sort((a,b)=>b.length-a.length);
  function expand(line){
   const words=line.trim().split(/\s+/);
   const key=phrases.find(k=>norm(words.slice(0,k.split('_').length).join('_'))===k&&!words[0].includes('_'));
@@ -3449,6 +3493,7 @@ function cevir(kod){const L=kod.split('\n'),ilk=L.findIndex(s=>s.trim()&&!s.trim
   if(/^mod 3 ?d$/.test(t))return;
   if(/^normal /.test(t)){native(s.trim().replace(/^\S+\s+/,''));return}
   if(/^(CAN|PARALAR|SURE)\s+\S+$/.test(s.trim())){native(s.trim());return}
+  const compound=matchCombo(s,actor);if(compound){native(compound);return}
   const parts=t.split(' ');
   for(const {example,words,pos,num,lines,text} of shortcuts){
    if((text?parts.length<words.length:parts.length!==words.length)||!words.every((w,j)=>j===pos||parts[j]===w))continue;
@@ -4410,6 +4455,78 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
  group('Ödüller ve hesaplar','action',[["REKOR_TUT ad ad", "REKOR_TUT rekor skor", "Bu oyun içinde iki değerden büyüğünü ilk değişkende saklar."], ["CARPANLI_PUAN ad sayi", "CARPANLI_PUAN seri 5", "Değişken ile sayının çarpımını puana ekler."], ["CAN_SINIRI tam", "CAN_SINIRI 5", "Fazla canları belirtilen üst sınıra indirir."], ["PUAN_TABANI sayi", "PUAN_TABANI 0", "Skorun alt sınırını uygular."], ["ZAR_AT ad tam", "ZAR_AT zar 6", "1 ile yüz sayısı arasında tam sayı üretir."], ["YUZDE_HESAPLA ad ad guc", "YUZDE_HESAPLA oran skor 50", "İkinci değerin hedefe göre yüzdesini ilkine yazar."]]);
  group('Yeni koşullar','event',[["KATINDA ad tam", "KATINDA skor 20 CAN_EKLE 1", "Pozitif değer yeni bir tam kata ulaştığında tetiklenir."], ["DEGERLER_ESIT ad ad", "DEGERLER_ESIT skor hedef SES kazan", "İki değer eşit olduğunda çalışır."], ["DAHA_KUCUK ad ad", "DAHA_KUCUK can skor BILDIR Öndesin", "İlk değer ikinciden küçük olduğunda çalışır."], ["ARALIK_DISI ad sayi sayi", "ARALIK_DISI can 1 5 BILDIR Sınır dışı", "Değer kapalı aralığın dışında olduğunda çalışır."], ["HAVALANINCA nesne", "HAVALANINCA oyuncu SES zipla", "Nesne yerden ayrıldığı anda çalışır."], ["HIZ_ASINCA nesne guc", "HIZ_ASINCA oyuncu 10 BILDIR Hızlısın", "Nesnenin hızı eşiği aşınca çalışır."]]);
  group('Sürekli kurallar','continuous',[["DEGERE_YAKLAS ad sayi guc", "DEGERE_YAKLAS enerji 50 2", "Saniyede verilen hızla hedef değere doğru artar veya azalır."], ["BASA_YAKLAS nesne guc", "BASA_YAKLAS oyuncu 2", "Nesneyi saniyede verilen hızla başlangıç konumuna çeker."]]);
+ const triggers=[
+ ['BASLANGICTA','başlarken','','',r=>once(r,0)],
+ ['GECIKINCE','@ saniye sonra','saniye','5',(r,b)=>once(r,b)],
+ ['ARALIKLA','her @ saniyede','saniye','3',(r,b)=>once(r,b,true)],
+ ['TUSLA','@ tuşuna basınca','tus','X',r=>r.press],
+ ['BIRAKINCA','@ tuşunu bırakınca','tus','X',r=>r.release],
+ ['BASILITUT','@ tuşunu bir saniye tutunca','tus','X',r=>held(r,r.down,1)],
+ ['CIFTBAS','@ tuşuna çift basınca','tus','X',r=>{if(!r.press)return false;const hit=r.time-r.tap<=.35;r.tap=hit?-Infinity:r.time;return hit}],
+ ['INISTE','yere konunca','','',(r,b,s,p)=>!p.g&&s.g],
+ ['KALKISTA','yerden ayrılınca','','',(r,b,s,p)=>p.g&&!s.g],
+ ['ZIRVEDE','zirveye çıkınca','','',(r,b,s,p)=>p.up>0&&s.up<=0],
+ ['DUSUSTE','düşüş başlayınca','','',(r,b,s,p)=>p.up>=0&&s.up<0],
+ ['SAGA_GIDERKEN','sağa yönelince','','',(r,b,s,p)=>p.x<=0&&s.x>0],
+ ['SOLA_GIDERKEN','sola yönelince','','',(r,b,s,p)=>p.x>=0&&s.x<0],
+ ['DURUSTA','durunca','','',(r,b,s,p)=>p.move&&!s.move],
+ ['HAREKETTE','harekete geçince','','',(r,b,s,p)=>!p.move&&s.move],
+ ['MESAFEDE','her @ birim gidince','guc','10',(r,b,s,p)=>{r.path+=Math.hypot(...s.pos.map((v,i)=>v-p.pos[i]));if(r.path>=b){r.path%=b;return true}}],
+ ['BEKLEYINCE','@ saniye durunca','saniye','2',(r,b,s)=>held(r,!s.move,b)],
+ ['HAVADA','@ saniye havada kalınca','saniye','1',(r,b,s)=>held(r,!s.g,b)],
+ ['HASARDA','can azalınca','','',(r,b,s,p)=>s.life<p.life],
+ ['SON_CAN','son cana düşünce','','',(r,b,s,p)=>s.life===1&&p.life>1],
+ ['PUAN_ARTISINDA','puan artınca','','',(r,b,s,p)=>s.score>p.score],
+ ['PUAN_KAYBINDA','puan azalınca','','',(r,b,s,p)=>s.score<p.score],
+ ['ESIKTE','@ puana ulaşınca','guc','30',(r,b,s,p)=>s.score>=b&&p.score<b],
+ ['YAKINDA','başlangıca dönünce','','',(r,b,s,p)=>s.dist<=1&&p.dist>1],
+ ['UZAKTA','başlangıçtan @ birim uzaklaşınca','guc','8',(r,b,s,p)=>s.dist>=b&&p.dist<b]
+ ];
+ function once(r,b,loop=false){
+  if(r.time+1e-8<(r.next??b))return false;
+  r.next=loop?(r.next??b)+b:Infinity;return true
+ }
+ function held(r,ok,time){
+  r.duration=ok?r.duration+r.dt:0;
+  if(!ok)r.active=false;
+  if(!r.active&&r.duration+1e-8>=time){r.active=true;return true}
+ }
+ const effects=[
+ ['ODUL','puan ver @','guc','10',(_,v)=>['PUAN_EKLE',v]],
+ ['CEZA','puan düş @','guc','5',(_,v)=>['PUAN_EKLE',-v]],
+ ['IYILESTIR','can ver @','adet','1',(_,v)=>['CAN_EKLE',v]],
+ ['SARJ','enerji ver @','guc','10',(_,v)=>['ARTTIR','ENERJI',v]],
+ ['HARCAMA','enerji tüket @','guc','5',(_,v,get)=>['DEGER','ENERJI',Math.max(0,get('ENERJI')-v)]],
+ ['SERI','seri artır @','adet','1',(_,v)=>['ARTTIR','SERI',v]],
+ ['BOZDUR','seriyi puana çevir @','guc','5',(_,v)=>['CARPANLI_PUAN','SERI',v]],
+ ['BONUS','rastgele ödül ver @','adet','20',(_,v)=>['PUAN_EKLE',1+Math.floor(Math.random()*v)]],
+ ['RENK','rengini değiştir @','renk','mor',(a,v)=>['BOYA',a,v]],
+ ['FON','fonu değiştir @','renk','lacivert',(_,v)=>['FON',v]],
+ ['SES','ses çal @','ses','para',(_,v)=>['SES',v]],
+ ['MESAJ','mesaj yaz @','metin','Harika!',(_,v)=>['BILDIR',v]],
+ ['SICRA','yukarı fırlat @','guc','10',(a,v)=>['SICRAT',a,v]],
+ ['KAYIT','konumu sakla','','',a=>['NOKTA_KAYDET',a]],
+ ['DONUS','kayda dön','','',a=>['NOKTAYA_DON',a]],
+ ['ADIM','yatay kaydır @','sayi','3',(a,v)=>['KAYDIR',a,'x',v]],
+ ['DURDUR','fren yap','','',a=>['FREN',a]],
+ ['PARLA','ışık yak @','renk','sari'],
+ ['KONFETI','konfeti saç @','renk','turkuaz'],
+ ['HALKA','halka çiz @','renk','beyaz']
+ ];
+ const comboIndex=new Map();
+ for(const [id,phrase,type,sample,test] of triggers){
+  const title='Olaylar · '+phrase.replace('@',sample),rows=[];
+  for(const [effect,verb,arg,example,apply] of effects){
+   const key=id+'_'+effect;
+   const easy=phrase.replace('@',sample)+' '+verb.replace('@',example);
+   const normal=[key,'oyuncu',sample,example].filter(Boolean).join(' ');
+   rows.push([[key,'nesne',type,arg].filter(Boolean).join(' '),normal,'Kolay Mod → '+easy+'. '+({BOZDUR:'Seriyi çarpanla puana ekleyip sıfırlar.',BONUS:'1 ile üst sınır arasında puan verir.',SICRA:'2D için 420 deneyin.',ADIM:'Sola gitmek için eksi değer kullanın.'}[effect]||'')]);
+   comboIndex.set(key,{id,phrase,type,effect,verb,arg,easy,apply,title,test,normal})
+  }
+  group(title,'combo',rows)
+ }
+ window.codappCombos=comboIndex;
+
  const reserved=['SKOR','CAN','SURE'];
  const fail=t=>{throw new Error(t)};
  isRuleCommand=word=>registry.has(norm(word));
@@ -4422,6 +4539,7 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
     const word=words.shift(),upper=norm(word);
     if(!word)fail('Eksik bilgi. Örnek: '+d.example);
     switch(kind){
+     case 'adet':if(!/^\d+$/.test(word)||+word<1||+word>1000000)fail('1 ile 1000000 arasında tam sayı yaz.');return +word;
      case 'metin':return [word,...words.splice(0)].join(' ');
      case 'nesne':return nk(word);
      case 'ad':if(!/^[\p{L}_][\p{L}_0-9]{0,30}$/u.test(word))fail('Geçersiz değişken adı.');return upper;
@@ -4578,12 +4696,67 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
     case 'DEGISINCE':return value(a)
    }
   }
+  const combos=[],flashes=[];
+  function observe(a){
+   const o=map.get(a);
+   return {pos:axes.map(k=>o[k]),dist:Math.hypot(...axes.map(k=>o[k]-start.get(a)[k])),
+    x:o.vx||0,up:(o.vy||0)*(three?1:-1),move:axes.some(k=>Math.abs(o['v'+k]||0)>.01),
+    g:!!o.yerde,score:m.skor,life:m.can}
+  }
+  function runCombos(dt){
+   if(!combos.length)return;
+   // Sample before applying effects to avoid a score reward triggering itself.
+   const fired=combos.filter(r=>{
+    const [a,b]=r.args,p=r.sample,s=r.sample=observe(a);
+    r.time=elapsed;r.dt=dt;
+    if(r.combo.type==='tus'){
+     const down=taps.get(b)[0]??!!cekirdek.tusDurumu[b];
+     r.press=down&&!r.down;r.release=!down&&r.down;r.down=down
+    }
+    return map.get(a).aktif&&r.combo.test(r,b,s,p)
+   });
+   for(const r of fired){
+    const {effect,type,apply}=r.combo,a=r.args[0],v=r.args[type?2:1];
+    if(apply){
+     const [key,...args]=apply(a,v,value);act({key,args});
+     if(effect==='BOZDUR')write('SERI',0)
+    }else{
+     if(flashes.length>=12)flashes.shift();
+     flashes.push({effect,color:v,time:elapsed})
+    }
+   }
+   if(fired.length)for(const r of combos)r.sample=observe(r.args[0]);
+   while(flashes.length&&elapsed-flashes[0].time>1)flashes.shift()
+  }
+  function paintEffects(ctx){
+   const w=canvas.width,h=canvas.height;
+   for(const {effect,color,time} of flashes){
+    const t=Math.min(1,elapsed-time);
+    ctx.save();ctx.globalAlpha=1-t;ctx.fillStyle=ctx.strokeStyle=color;
+    if(effect==='PARLA'){
+     ctx.lineWidth=24;ctx.shadowBlur=24;ctx.shadowColor=color;ctx.strokeRect(0,0,w,h)
+    }else if(effect==='HALKA'){
+     ctx.lineWidth=5;ctx.beginPath();ctx.arc(w/2,h/2,10+t*w*.6,0,Math.PI*2);ctx.stroke()
+    }else for(let i=0;i<42;i++){
+     ctx.save();ctx.translate((i*.618%1)*w+15*Math.sin(t*7+i),t*h*(1+i%5*.15)-i%7*8);
+     ctx.rotate(t*11+i);ctx.fillRect(-3,-5,6,10);ctx.restore()
+    }
+    ctx.restore()
+   }
+  }
+
   for(const r of p.rules||[]){
-   if(r.d.type==='action')act(r);
+   if(r.d.type==='combo'){
+    const combo=comboIndex.get(r.key);
+    combos.push({...r,combo,duration:0,tap:-Infinity,path:0,down:false});
+    if(combo.type==='tus')taps.set(r.args[1],[])
+   }
+   else if(r.d.type==='action')act(r);
    else if(r.d.type==='event')events.push({...r,next:r.args[0],prev:false});
    else if(['CUBUK','GOSTERGE','ETIKET','HEDEF_OKU'].includes(r.key))hud.push(r);
    else {motion.push(r);if(r.key==='GERI_SAY')write(r.args[0],r.args[1])}
   }
+  for(const r of combos)r.sample=observe(r.args[0]);
   for(const r of events)if(['TUSA_BAS','TUSU_BIRAK'].includes(r.key))taps.set(r.args[0],[]);
   for(const r of events)if(['DEGISINCE','YERE_ININCE','ARTINCA','AZALINCA','ETKINLESINCE'].includes(r.key))r.prev=condition(r);
   function update(dt){
@@ -4621,11 +4794,13 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
     }
     if(fire){act(r.action);if(ended)break}
    }
+   if(!ended)runCombos(dt);
    for(const queue of taps.values())if(queue.length)queue.shift()
   }
   function draw(){
-   if(!hud.length)return;
+   if(!hud.length&&!flashes.length)return;
    const ctx=canvas.getContext('2d');ctx.save();
+   paintEffects(ctx);
    for(const r of hud){
     const [a,x,y,w,max,col]=r.args;
     if(r.key==='ETIKET'){ctx.font='bold 17px sans-serif';ctx.fillStyle=y;ctx.fillText(text(w),a,x);continue}
@@ -4660,6 +4835,27 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
  window.addEventListener('keydown',e=>{if(!e.repeat&&oyunTusu(e))edge(TUS_HARITASI[e.code],true)});
  window.addEventListener('keyup',e=>edge(TUS_HARITASI[e.code],false));
  const demos={
+ 'Kolay • Konfeti avı':`KOLAY
+gece
+6 para
+çift zıplama
+mıknatıs
+başlarken mesaj yaz Beş para topla!
+puan artınca konfeti saç turkuaz
+puan artınca seri artır 1
+30 puana ulaşınca rengini değiştir mor
+ETIKET 20 65 beyaz Seri {seri}
+puan hedefi 50`,
+ 'Kolay • 3D Işık yolu':`KOLAY 3D
+orman
+5 para
+hedef
+pusula
+çift zıplama
+başlarken mesaj yaz Oku takip et!
+yerden ayrılınca halka çiz beyaz
+puan artınca ışık yak sari
+her 5 saniyede rengini değiştir turkuaz`,
  'Kolay • Kayıt yarışı':`KOLAY
 gece
 6 para
@@ -4857,7 +5053,11 @@ EN_AZ tur 6 KAYBET Altı tur bitti`
   for(const r of registry.values())if(r.title===label){
    const box=document.createElement('div'),example=document.createElement('code'),help=document.createElement('p'),add=document.createElement('button');
    example.textContent=r.example;help.textContent=r.help;add.textContent='Ekle';add.title=r.example;
-   add.onclick=()=>{if(MOB())mobSekme('kod');select.value=r.example;select.dispatchEvent(new Event('change'));kodAlani.focus()};
+   add.onclick=()=>{if(MOB())mobSekme('kod');if(comboIndex.has(r.key)&&/^\s*KOLAY(?:\s+3D)?\s*$/im.test(kodAlani.value)){
+    const a=kodAlani,n=a.value.length;
+    a.setRangeText((a.value.endsWith('\n')?'':'\n')+comboIndex.get(r.key).easy+'\n',n,n,'end');
+    a.dispatchEvent(new Event('input',{bubbles:true}));a.scrollTop=a.scrollHeight
+   }else{select.value=r.example;select.dispatchEvent(new Event('change'))}kodAlani.focus()};
    box.append(add,example,help);section.append(box);group.append(new Option(r.example,r.example))
   }
   select.append(group);anchor.after(section);anchor=section
@@ -5326,7 +5526,7 @@ body.typing #taskStrip{display:none}
   const group=document.createElement('optgroup');group.label=label;
   for(const line of lines){
    const key=norm(line.split(/\s+/)[0]);
-   if(!known.has(key)||seen.has(key))continue;
+   if(window.codappCombos.has(key)||!known.has(key)||seen.has(key))continue;
    seen.add(key);
    group.append(new Option(key.replaceAll('_',' ').toLowerCase()+'  ·  '+line,line))
   }
@@ -5342,10 +5542,12 @@ body.typing #taskStrip{display:none}
   append((mode?'3D':'2D')+' · Diğer örnekler',lines)
  }
  append('Mekanikler',['AY_CEKIMI oyuncu platform1','ISINLA oyuncu platform1 platform2','HIZLANDIR oyuncu platform1 120','YANIP_SONEN oyuncu platform1 2','ITILEBILIR oyuncu kutu','TERS_CEKIM oyuncu platform1','DUSEN oyuncu platform1','KAYBOLAN oyuncu platform1','KONTROL oyuncu platform1','ANAHTAR oyuncu anahtar1 kapi1','KAMERA_TAKIP oyuncu','DUSEREK_TEKRARLA para1 100','DUSEREK_COK oyuncu','SINIRLA oyuncu','KAMERA takip','ISIK 1','GRAFIK klasik','KAZAN Tebrikler!','KAYBET Tekrar dene']);
+ window.mountCodappCombos();
  const hint=document.querySelector('#easyBar small');
  hint.textContent='Normal komutlarda nesne adlarını oyununa göre değiştir.';
  const guide=document.createElement('details');
  guide.innerHTML='<summary>Kolay Mod · Normal kodları kullan</summary><p>İlk satıra KOLAY veya KOLAY 3D yaz. Aynı boyuttaki normal komutları kısa komutlarla karıştırabilirsin. Listeden eklediğin satırlardaki adları sahnendeki nesnelerle eşleştir. Otomatik adlar oyuncu, para1 ve platform1 şeklindedir.</p><pre>KOLAY\n3 para\nPLATFORM kaya 220 280 100\nçift zıplama\npuan hedefi 30</pre><p>Komut adlarında alt çizgi yerine boşluk da kullanabilirsin. Örneğin puan ekle 5. Normal yazımı zorlamak için satırın başına normal ekle. 3D oyunlarda KOLAY 3D kullan. Her seviyeyi SEVIYE ile başlat. Puanla süre kazan komutu için süre belirtilmezse 60 saniye verilir. Enerji harcarken veya enerji bitişini denetlerken başlangıç değeri yoksa 100 kullanılır.</p>';
+ guide.insertAdjacentHTML('beforeend','<h3>500 olay komutu</h3><p>25 olaydan birini 20 eylemle birleştir. Kolay Mod aramasında “konfeti” veya “puan artınca” yaz. Listeden seçtiğin komut kodun sonuna eklenir. Sayıları, renkleri ve tuşları değiştirebilirsin.</p><pre>KOLAY\\n5 para\\npuan artınca konfeti saç turkuaz\\n30 puana ulaşınca can ver 2</pre><p>Normal modda komuttan sonra nesnenin adını yaz. Örneğin ESIKTE_IYILESTIR oyuncu 30 2. Zaman saniye cinsindendir. Çift basış aralığı 0,35 saniyedir. Aynı karedeki olaylar birlikte değerlendirilir. Bu komutlardan gelen puanlar yeni bir puan olayını tetiklemez.</p>');
  document.querySelector('.api-panel').prepend(guide);
  
 })();
