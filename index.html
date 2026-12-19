@@ -3377,6 +3377,7 @@ const easyGroups={
  ['gündüze geç 10','SONRA @ FON #87ceeb'],
  ['e ile enerji kazan','TUSA_BAS E ARTTIR enerji 5'],
  ['boşluk sesi','TUSA_BAS BOSLUK SES zipla']],
+ 'Kayıt, ödül ve hareket':[["puanla konumu kaydet", "ARTINCA skor NOKTA_KAYDET oyuncu"], ["hasarda kayda dön", "AZALINCA can NOKTAYA_DON oyuncu"], ["f ile fren", "TUSA_BAS F FREN oyuncu"], ["x ile sağa it 2", "TUSA_BAS X IT oyuncu X @"], ["hız göstergesi", "HER 0.1 HIZ_OLC hiz oyuncu", "ETIKET 20 176 beyaz Hız {hiz}"], ["t ile ilk paraya git", "TUSA_BAS T KONUMA_GIT oyuncu para1"], ["en yüksek puan", "HER 0.1 REKOR_TUT rekor skor", "ETIKET 20 202 beyaz Rekor {rekor}"], ["can bonusu 5", "SONRA 10 CARPANLI_PUAN can @"], ["en fazla 5 can", "HER 0.1 CAN_SINIRI @"], ["eksi puanı engelle", "HER 0.1 PUAN_TABANI 0"], ["z ile zar at 6", "TUSA_BAS Z ZAR_AT zar @", "ETIKET 20 226 beyaz Zar {zar}"], ["ilerleme hedefi 50", "HER 0.1 YUZDE_HESAPLA oran skor @", "CUBUK oran 20 254 160 100 sari"], ["her 20 puanda can", "KATINDA skor @ CAN_EKLE 1"], ["puan cana eşitse bildir", "DEGERLER_ESIT skor can BILDIR Puanın canına eşit"], ["puan canı geçince ses", "DAHA_KUCUK can skor SES para"], ["puan sınırı 50", "ARALIK_DISI skor 0 @ BILDIR Puan sınırını aştın"], ["havalanma sesi", "HAVALANINCA oyuncu SES zipla"], ["hız uyarısı 20", "HIZ_ASINCA oyuncu @ BILDIR Hızlısın!"], ["enerjiyi dengele 50", "DEGERE_YAKLAS enerji @ 5"], ["başlangıca çek 2", "BASA_YAKLAS oyuncu @"]],
  'Temel komutlar':['3 platform','5 para','düşman','trambolin','asansör','köprü','hedef','lav','çift zıplama','atılma','mıknatıs','süre 60','orman','gece','uzay','çöl','gündüz'].map(s=>[s])
 };
 const shortcuts=Object.values(easyGroups).flat().filter(r=>r.length>1).sort((a,b)=>Number(/\d/.test(a[0]))-Number(/\d/.test(b[0]))).map(([example,...lines])=>{
@@ -3486,7 +3487,7 @@ function cevir(kod){const L=kod.split('\n'),ilk=L.findIndex(s=>s.trim()&&!s.trim
    if(k==='kapi')C.push(`KARE anahtar${n} ${200+q*60} 250 18 18 sari GECER`,`KARE ${a} ${500-q*50} 270 18 100 #8d5524 SABIT`,`ANAHTAR oyuncu anahtar${n} ${a}`);
    if(k==='hedef')C.push(uc?`HEDEF ${a} 0 0 ${14+q*3}`:`HEDEF ${a} ${550-q*60} 320`)}});
  if(!names.has("hedef1")&&C.some(l=>/^(HEDEF_OKU oyuncu hedef1 |SALIN hedef1 )/.test(l)))C.push(uc?'HEDEF hedef1 0 0 14':'HEDEF hedef1 550 320');
- if(!names.has("para1")&&C.some(l=>/^SALIN para1 /.test(l)))C.push(uc?'PARA para1 -2 0.5 -3':'PARA para1 120 330');
+ if(!names.has("para1")&&C.some(l=>/^SALIN para1 /.test(l)||l==='TUSA_BAS T KONUMA_GIT oyuncu para1'))C.push(uc?'PARA para1 -2 0.5 -3':'PARA para1 120 330');
  const bas=uc?['MOD 3D','ARKAPLAN '+T.bg,'YERCEKIMI '+T.g,'ZEMIN yesil','OYUNCU oyuncu 0 0 -8']:['ARKAPLAN '+T.bg,'YERCEKIMI '+T.g,'ZEMIN 370 30 gri','OYUNCU oyuncu 30 320'];
  const bare=(manual||defs.has('OYUNCU')||defs.has('ARKAPLAN')&&(defs.has('ETIKET')||defs.has('GOSTERGE')))&&raw.size===C.length;
  const defaults=bas.filter(line=>{
@@ -4405,6 +4406,10 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
  ['ETIKET sayi sayi renk metin','ETIKET 20 80 beyaz Enerji {enerji}','Ekrana sabit metin ve canlı değerler yazar.'],
  ['HEDEF_OKU nesne nesne renk','HEDEF_OKU oyuncu kutu altin','Ekranın sağ üstünde hedef yönünü gösterir. 3D’de bakış yönünü izler.']
  ]);
+ group('Konum ve hareket','action',[["NOKTA_KAYDET nesne", "NOKTA_KAYDET oyuncu", "Konumu bu bölüm için kaydeder."], ["NOKTAYA_DON nesne", "NOKTAYA_DON oyuncu", "Son kayıt noktasına döner. Kayıt yoksa başlangıca döner."], ["FREN nesne", "FREN oyuncu", "O anki hızı sıfırlar. Hareket tuşları tekrar hız verir."], ["IT nesne eksen sayi", "IT oyuncu X 30", "Nesneyi belirtilen mesafe kadar iter ve o eksende durdurur."], ["HIZ_OLC ad nesne", "HIZ_OLC hiz oyuncu", "Anlık hız büyüklüğünü değişkene yazar."], ["KONUMA_GIT nesne nesne", "KONUMA_GIT oyuncu para1", "İlk nesneyi ikinci nesnenin konumuna taşır."]]);
+ group('Ödüller ve hesaplar','action',[["REKOR_TUT ad ad", "REKOR_TUT rekor skor", "Bu oyun içinde iki değerden büyüğünü ilk değişkende saklar."], ["CARPANLI_PUAN ad sayi", "CARPANLI_PUAN seri 5", "Değişken ile sayının çarpımını puana ekler."], ["CAN_SINIRI tam", "CAN_SINIRI 5", "Fazla canları belirtilen üst sınıra indirir."], ["PUAN_TABANI sayi", "PUAN_TABANI 0", "Skorun alt sınırını uygular."], ["ZAR_AT ad tam", "ZAR_AT zar 6", "1 ile yüz sayısı arasında tam sayı üretir."], ["YUZDE_HESAPLA ad ad guc", "YUZDE_HESAPLA oran skor 50", "İkinci değerin hedefe göre yüzdesini ilkine yazar."]]);
+ group('Yeni koşullar','event',[["KATINDA ad tam", "KATINDA skor 20 CAN_EKLE 1", "Pozitif değer yeni bir tam kata ulaştığında tetiklenir."], ["DEGERLER_ESIT ad ad", "DEGERLER_ESIT skor hedef SES kazan", "İki değer eşit olduğunda çalışır."], ["DAHA_KUCUK ad ad", "DAHA_KUCUK can skor BILDIR Öndesin", "İlk değer ikinciden küçük olduğunda çalışır."], ["ARALIK_DISI ad sayi sayi", "ARALIK_DISI can 1 5 BILDIR Sınır dışı", "Değer kapalı aralığın dışında olduğunda çalışır."], ["HAVALANINCA nesne", "HAVALANINCA oyuncu SES zipla", "Nesne yerden ayrıldığı anda çalışır."], ["HIZ_ASINCA nesne guc", "HIZ_ASINCA oyuncu 10 BILDIR Hızlısın", "Nesnenin hızı eşiği aşınca çalışır."]]);
+ group('Sürekli kurallar','continuous',[["DEGERE_YAKLAS ad sayi guc", "DEGERE_YAKLAS enerji 50 2", "Saniyede verilen hızla hedef değere doğru artar veya azalır."], ["BASA_YAKLAS nesne guc", "BASA_YAKLAS oyuncu 2", "Nesneyi saniyede verilen hızla başlangıç konumuna çeker."]]);
  const reserved=['SKOR','CAN','SURE'];
  const fail=t=>{throw new Error(t)};
  isRuleCommand=word=>registry.has(norm(word));
@@ -4438,8 +4443,9 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
    if(words.length)fail('Fazla bilgi. Örnek: '+d.example);
    if(['RASTGELE_KONUM','SINIRDA_TUT','SAR'].includes(key)&&args[2]>=args[3])fail('İkinci sınır ilkinden büyük olmalı.');
    if(key==='TAKAS'&&reserved.includes(args[1]))fail('Takas için iki özel değişken kullan.');
-   if(['RASTGELE','SINIR_DEGER','ARALIKTA'].includes(key)&&args[1]>args[2])fail('Alt sınır üst sınırdan büyük olamaz.');
-   if(['DEGER','ARTTIR','CARP','RASTGELE','KOPYALA','TOPLA','CIKAR','SINIR_DEGER','KRONOMETRE','BOL','KALAN','YUVARLA','MUTLAK','TAKAS','TERSLE','KONUM_OKU','MESAFE_OLC','YENILENME','TUKETIM','GERI_SAY'].includes(key)&&reserved.includes(args[0]))fail('SKOR, CAN ve SURE ayrılmış adlardır.');
+   if((key==='CAN_SINIRI'&&args[0]<1)||(['KATINDA','ZAR_AT'].includes(key)&&args[1]<1))fail('Pozitif tam sayı kullan.');
+   if(['RASTGELE','SINIR_DEGER','ARALIKTA','ARALIK_DISI'].includes(key)&&args[1]>args[2])fail('Alt sınır üst sınırdan büyük olamaz.');
+   if(['REKOR_TUT','HIZ_OLC','YUZDE_HESAPLA','ZAR_AT','DEGERE_YAKLAS','DEGER','ARTTIR','CARP','RASTGELE','KOPYALA','TOPLA','CIKAR','SINIR_DEGER','KRONOMETRE','BOL','KALAN','YUVARLA','MUTLAK','TAKAS','TERSLE','KONUM_OKU','MESAFE_OLC','YENILENME','TUKETIM','GERI_SAY'].includes(key)&&reserved.includes(args[0]))fail('SKOR, CAN ve SURE ayrılmış adlardır.');
    return r
   }
   const lines=source.split('\n').map((s,i)=>{
@@ -4476,9 +4482,22 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
   function message(s,seconds){if(three)m.mesaj={m:text(s),k:seconds};else m.mesajGoster(text(s),seconds)}
   function position(o,k,x){o[k]=limit(x);if(three&&o.rol==='para'&&k==='y')o.by=o.y;if(three&&o.rol==='dusman'&&k==='x')o.bx=o.x}
   for(const [name,o] of map)start.set(name,{x:o.x,y:o.y,z:o.z});
+  const points=new Map();
   function act(r){
    const [a,b,c]=r.args,o=map.get(a),other=map.get(b);
    switch(r.key){
+    case 'NOKTA_KAYDET':points.set(a,axes.map(k=>o[k]));return;
+    case 'NOKTAYA_DON':axes.forEach((k,i)=>{position(o,k,points.get(a)?.[i]??start.get(a)[k]);o['v'+k]=0});return;
+    case 'FREN':for(const k of axes)o['v'+k]=0;return;
+    case 'IT':position(o,b,o[b]+c);o['v'+b]=0;return;
+    case 'HIZ_OLC':return write(a,Math.hypot(...axes.map(k=>other['v'+k]??0)));
+    case 'KONUMA_GIT':for(const k of axes)position(o,k,other[k]);return;
+    case 'REKOR_TUT':return write(a,Math.max(value(a),value(b)));
+    case 'CARPANLI_PUAN':m.skor=limit(m.skor+value(a)*b);break;
+    case 'CAN_SINIRI':m.can=Math.min(m.can,a);break;
+    case 'PUAN_TABANI':m.skor=Math.max(m.skor,a);break;
+    case 'ZAR_AT':return write(a,1+Math.floor(Math.random()*b));
+    case 'YUZDE_HESAPLA':return write(a,100*value(b)/c);
     case 'BOL':return write(a,value(a)/b);
     case 'KALAN':return write(a,value(a)%b);
     case 'YUVARLA':return write(a,Math.round(value(a)));
@@ -4526,6 +4545,12 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
   function condition(r){
    const [a,b,c]=r.args,o=map.get(a),h=map.get(b);
    switch(r.key){
+    case 'KATINDA':{const v=value(a),hit=v>0&&v%b===0&&r.last!==v;r.last=v;return hit};
+    case 'DEGERLER_ESIT':return value(a)===value(b);
+    case 'DAHA_KUCUK':return value(a)<value(b);
+    case 'ARALIK_DISI':return value(a)<b||value(a)>c;
+    case 'HAVALANINCA':return !!o.yerde;
+    case 'HIZ_ASINCA':return o.aktif&&Math.hypot(...axes.map(k=>o['v'+k]??0))>b;
     case 'BOLGEYE_GIR':case 'BOLGEDEN_CIK':return o.aktif&&o.x>=b&&o.x<=b+r.args[3]&&o[plane]>=c&&o[plane]<=c+r.args[4];
     case 'EKSEN_ASINCA':return o.aktif&&o[b]>c;
     case 'EKSEN_ALTINDA':return o.aktif&&o[b]<c;
@@ -4566,6 +4591,8 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
    elapsed+=dt;
    for(const r of motion){
     const [a,b,c,d]=r.args,o=map.get(a),h=map.get(b);
+    if(r.key==='DEGERE_YAKLAS'){write(a,value(a)+Math.sign(b-value(a))*Math.min(Math.abs(b-value(a)),dt*c));continue}
+    if(r.key==='BASA_YAKLAS'){{const target=start.get(a),dist=Math.hypot(...axes.map(k=>target[k]-o[k]));if(o.aktif&&dist)for(const k of axes)position(o,k,o[k]+(target[k]-o[k])*Math.min(1,dt*b/dist))};continue}
     if(r.key==='KRONOMETRE'){write(a,Math.floor(elapsed));continue}
     if(r.key==='YENILENME'){if(value(a)<c)write(a,Math.min(c,value(a)+dt*b));continue}
     if(r.key==='TUKETIM'){if(value(a)>c)write(a,Math.max(c,value(a)-dt*b));continue}
@@ -4589,7 +4616,7 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
     }else{
      const edge=taps.get(r.args[0]);
      const flag=(r.key==='TUSA_BAS'||r.key==='TUSU_BIRAK')&&edge.length?edge[0]:condition(r);
-     fire=r.key==='ARTINCA'?flag>r.prev:r.key==='AZALINCA'?flag<r.prev:r.key==='DEGISINCE'?flag!==r.prev:['BOLGEDEN_CIK','TUSU_BIRAK','AYRILINCA','UZAKLASINCA'].includes(r.key)?r.prev&&!flag:!r.prev&&flag;
+     fire=r.key==='KATINDA'?flag:r.key==='ARTINCA'?flag>r.prev:r.key==='AZALINCA'?flag<r.prev:r.key==='DEGISINCE'?flag!==r.prev:['HAVALANINCA','BOLGEDEN_CIK','TUSU_BIRAK','AYRILINCA','UZAKLASINCA'].includes(r.key)?r.prev&&!flag:!r.prev&&flag;
      r.prev=flag
     }
     if(fire){act(r.action);if(ended)break}
@@ -4633,6 +4660,29 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
  window.addEventListener('keydown',e=>{if(!e.repeat&&oyunTusu(e))edge(TUS_HARITASI[e.code],true)});
  window.addEventListener('keyup',e=>edge(TUS_HARITASI[e.code],false));
  const demos={
+ 'Kolay • Kayıt yarışı':`KOLAY
+gece
+6 para
+mıknatıs
+can 3
+puanla konumu kaydet
+hasarda kayda dön
+her 20 puanda can
+ilerleme hedefi 60
+puan hedefi 60
+düşman
+çift zıplama
+mesaj Altı parayı topla!`,
+ 'Kolay • 3D Hazine':`KOLAY 3D
+orman
+6 para
+mıknatıs
+puanla konumu kaydet
+TUSA_BAS R NOKTAYA_DON oyuncu
+puanla renk değiştir
+ilerleme hedefi 40
+puan hedefi 40
+mesaj Dört para topla. R ile son kayda dön.`,
  'Kolay • Enerji koşusu':`KOLAY
 gece
 OYUNCU kahraman 40 300
