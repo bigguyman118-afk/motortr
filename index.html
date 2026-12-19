@@ -907,75 +907,6 @@ function programiAyristir(kaynak) {
 }
 
 /* ---------- ÇEKİRDEK MOTOR ---------- */
-/* Açılış örneği için önbelleğe alınan piksel manzara */
-function valleyBackground(){
- const layer=document.createElement('canvas');layer.width=320;layer.height=200;
- const p=layer.getContext('2d'),rect=(c,...r)=>{p.fillStyle=c;p.fillRect(...r)};
- const gradient=p.createLinearGradient(0,0,0,185);
- ['#38328f','#7e60dc','#f18caa','#ffcd86','#be89cf'].forEach((c,i)=>gradient.addColorStop(i/4,c));
- rect(gradient,0,0,320,200);
- let seed=123;const random=()=>((seed=seed*16807%2147483647)/2147483647);
- for(let i=0;i<84;i++){
-  const x=random()*320|0,y=random()*82|0;
-  rect('#fffcefbb',x,y,1,1);
-  if(i%9===0){rect('#fffcef88',x-1,y,3,1);rect('#fffcef88',x,y-1,1,3)}
- }
- for(const [r,c] of [[46,'#ffbbab22'],[36,'#ffd48c33'],[26,'#fff4ad']]){
-  for(let y=-r;y<=r;y++){const dx=Math.round(Math.sqrt(r*r-y*y));rect(c,185-dx,77+y,dx*2,1)}
- }
- for(const [x,y,w] of [[6,58,60],[66,86,44],[128,73,39],[201,60,58],[246,31,48],[267,83,70],[33,35,35],[122,96,84]]){
-  for(let j=0;j<6;j++)rect('#ffc7d48a',x+Math.floor(random()*w*.65),y-j,Math.floor(w*(.68-j*.08)),2);
-  rect('#ffe0c7b0',x,y+1,w,1)
- }
- function ridge(points,c){
-  for(let i=1;i<points.length;i++){
-   const [x,y]=points[i-1],[u,v]=points[i];
-   for(let j=x;j<u;j++){const h=Math.floor((y+(v-y)*(j-x)/(u-x))/2)*2;rect(c,j,h,1,200-h)}
-  }
- }
- ridge([[0,108],[42,74],[68,105],[83,99],[116,120],[152,89],[176,114],[212,82],[251,121],[299,67],[320,85]],'#a369b4');
- ridge([[0,82],[27,105],[45,101],[85,138],[115,124],[158,151],[203,119],[232,135],[279,90],[320,114]],'#7353aa');
- function tree(x,y,h,c){
-  rect(c,x-1,y-h,2,h);
-  for(let j=0;j<4;j++)for(let a=0;a<h*.32;a+=2){
-   const w=Math.floor(a*.53+j*.6);rect(c,x-w,Math.floor(y-h+j*h*.18+a),2*w+1,2)
-  }
- }
- for(let i=0;i<3;i++){
-  const color=['#553d92','#352d73','#211e54'][i];
-  for(let x=0;x<320;x++){
-   const y=Math.floor(162+i*18-Math.pow(Math.abs(x-160)/160,2)*47+Math.sin(x*.052+i)*8);
-   rect(color,x,y,1,200-y);if(x%4===0)tree(x,y,6+Math.floor(random()*(12+i*11)),color)
-  }
- }
- for(const x of [8,32,290,313])tree(x,190,44+Math.floor(random()*50),'#1b194c');
- return layer
-}
-function valleySprite(b,n){
- const x=Math.round(n.x),y=Math.round(n.y),w=n.genislik,h=n.yukseklik;
- const rect=(c,...r)=>{b.fillStyle=c;b.fillRect(...r)};
- if(n.isim==='para'){
-  b.save();b.shadowColor='#ffdb66';b.shadowBlur=15;rect('#ffc333',x-7,y-8,14,16);b.restore();
-  rect('#ffd548',x-9,y-5,18,10);rect('#fff7a5',x-4,y-9,8,3);rect('#dd7d23',x-2,y-4,4,9);return true
- }
- if(n.isim==='oyuncu'||n.isim==='dusman'){
-  const friend=n.isim==='oyuncu',c=friend?'#52f4dd':'#ff6189';
-  rect('#181744',x+2,y+h-6,w-4,6);rect(c,x,y+5,w,h-10);
-  rect(c,x+4,y+2,w-8,h-5);rect(c,x+2,y,6,7);rect(c,x+w-8,y,6,7);
-  rect('#27224f',x+4,y+8,w-8,10);rect('#fff',x+7,y+10,3,5);rect('#fff',x+w-10,y+10,3,5);
-  if(friend){rect('#ffb244',x-5,y+20,w+6,4);rect('#ffe58a',x,y+20,w,2)}
-  return true
- }
- if(String(n.isim).startsWith('platform')||w>=640){
-  rect('#291953',x,y,w,h);rect('#63377c',x,y+6,w,6);
-  for(let a=1;a<w-5;a+=9)rect('#a45d9f',x+a,y+7,6,3+a%5);
-  rect('#1bb897',x,y,w,7);rect('#8effbd',x,y,w,3);
-  for(let a=4;a<w-5;a+=13){rect('#35d894',x+a,y+3,5,a%7+3);if(a%3===0)rect('#66eaa0',x+a,y-4,3,5)}
-  return true
- }
- return false
-}
-
 class CodappCekirdek {
   constructor(canvas, arayuz) {
     this.canvas = canvas;
@@ -1232,14 +1163,12 @@ class CodappCekirdek {
     b.fillStyle = this.arkaPlan;
     b.fillRect(0, 0, c.width, c.height);
 
-    if(this.valley){b.save();b.imageSmoothingEnabled=false;b.drawImage(this.sky,0,0,c.width,c.height);b.restore()}
     // dünya nesneleri (kameraya göre kaydırılmış)
     b.save();
     b.translate(-this.kameraX, 0);
     for (const n of this.nesneler) {
       if (!n.gorunur || !n.aktif || n.tur === 'yazi') continue;
       b.fillStyle = n.renk;
-      if(this.valley&&valleySprite(b,n))continue;
       if (n.tur === 'kare') b.fillRect(n.x, n.y, n.genislik, n.yukseklik);
       else if (n.tur === 'daire') { b.beginPath(); b.arc(n.x, n.y, n.yaricap, 0, Math.PI * 2); b.fill(); }
     }
@@ -1281,8 +1210,6 @@ function kullaniciKoduCalistir(kaynak) {
     cekirdek.konsolaYaz('Kod düzeltilmeden çalıştırılamaz.', 'hata');
     return;
   }
-  cekirdek.valley=kaynak.trim()===ORNEKLER.platform.trim();
-  if(cekirdek.valley&&!cekirdek.sky)cekirdek.sky=valleyBackground();
   cekirdek.yukle(program);
   cekirdek.baslat();
   cekirdek.konsolaYaz('✅ Çalıştırıldı.', 'bilgi');
@@ -4063,10 +3990,7 @@ body:not([data-sekme="oyun"]) #restoreStudio{display:none}
    const card=node(grid,'article',''),art=node(card,'div',type(g));art.className='gameArt';
    art.style.background=['#5843cd','#087b71','#ad445e','#3458ad'][i%4];
    art.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 120 72"><path fill="#ffffff50" d="M0 62h37v7H0zM44 43h35v7H44zM86 26h34v7H86z"/><rect x="10" y="41" width="17" height="17" rx="3" fill="#92ffe5"/><path stroke="#23334e" stroke-width="3" d="M17 46v4m6-4v4"/><g fill="#ffe272"><circle cx="60" cy="29" r="6"/><circle cx="102" cy="12" r="6"/></g></svg>');
-   if(g.code===ORNEKLER.platform){
-    art.style.setProperty('background-image','linear-gradient(90deg,#25175580,transparent),url('+valleyBackground().toDataURL()+')','important');
-    art.style.backgroundSize='cover';art.style.backgroundPosition='center';art.style.imageRendering='pixelated'
-   }else if(type(g)==='3D'){
+   if(type(g)==='3D'){
     art.querySelector('svg').innerHTML='<g transform="translate(60 35)" stroke="#ffffffaa" stroke-width="1.5"><path d="M0 -32L33 -16 0 0-33 -16Z" fill="#ffdab4"/><path d="M-33 -16L0 0V34L-33 18Z" fill="#ff947c"/><path d="M33 -16L0 0V34L33 18Z" fill="#c75e8e"/></g>'
    }
    node(card,'h3',g.name);node(card,'p',g.author);if(g.desc)node(card,'p',g.desc);
