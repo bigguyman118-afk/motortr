@@ -4511,16 +4511,37 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
  ['DURDUR','fren yap','','',a=>['FREN',a]],
  ['PARLA','ışık yak @','renk','sari'],
  ['KONFETI','konfeti saç @','renk','turkuaz'],
+ ['CEVHER','cevher topla @','adet','3',null,'Cevher envanterine ekler. {cevher} ile göster.'],
+ ['SATIS','cevher sat @','guc','5',null,'Tüm cevheri birim fiyatla puana çevirir.'],
+ ['TAKAS_CAN','cevherle can al @','adet','2',null,'Yeterli cevher varsa belirtilen bedelle bir can alır.'],
+ ['KASA','kasaya yatır @','adet','5',null,'Puandan en fazla belirtilen miktarı kasaya taşır.'],
+ ['TAHSIL','kasadan çek @','adet','5',null,'Kasadaki puanı belirtilen miktara kadar geri alır.'],
+ ['FAIZ','kasaya faiz ekle @','guc','10',null,'Kasaya yüzde üzerinden getiri ekler.'],
+ ['SIGORTA','kalkan kur @','adet','2',null,'Kalkan her birimiyle ölümcül olmayan bir can kaybını geri alır.'],
+ ['IKSIR','enerjiyle iyileş @','guc','20',null,'Yeterli enerji varsa bedeli öder ve bir can alır.'],
+ ['DONUSTUR','enerjiyi puana dönüştür @','guc','5',null,'Belirtilen miktara kadar enerjiyi eşit puana çevirir.'],
+ ['BONUS_CAN','can başına kazan @','adet','2',null,'Kalan her can için puan verir.'],
+ ['ZAR','çift zar at','','',null,'İki zarın toplamını zar değişkenine yazar. Çift gelirse toplam kadar puan verir.'],
+ ['REKOR','rekoru kaydet','','',null,'Bölümde görülen en yüksek skoru rekor değişkeninde saklar.'],
+ ['TUR','tur zamanını ölç','','',null,'Son ölçümden beri geçen saniyeleri tur ve en iyi süreyi eniyi olarak kaydeder.'],
+ ['YANKI','geçmişe dön @','saniye','1',null,'Nesneyi en fazla beş saniye önceki konumuna taşır.'],
+ ['PUSULA','en yakın parayı göster','','',null,'En yakın etkin para için yatay ve dikey yönü bildirir.'],
+ ['CEK','parayı yaklaştır @','guc','2',null,'En yakın parayı belirtilen mesafe kadar kendine çeker.'],
+ ['SICRAMA_ADIMI','ileri atıl @','guc','2',null,'Son hareket yönünde ilerler.'],
+ ['IZ','iz bırak @','renk','mor',null,'Bir saniyelik renkli yıldız izi çizer.'],
+ ['MADALYA','madalya ver @','metin','Kaşif',null,'Madalya sayısını artırır ve adını gösterir.'],
+ ['DALGA','dalga gönder @','renk','turkuaz',null,'Ekrandan geçen iki ışık dalgası oluşturur.']
+,
  ['HALKA','halka çiz @','renk','beyaz']
  ];
  const comboIndex=new Map();
  for(const [id,phrase,type,sample,test] of triggers){
   const title='Olaylar · '+phrase.replace('@',sample),rows=[];
-  for(const [effect,verb,arg,example,apply] of effects){
+  for(const [effect,verb,arg,example,apply,description] of effects){
    const key=id+'_'+effect;
    const easy=phrase.replace('@',sample)+' '+verb.replace('@',example);
    const normal=[key,'oyuncu',sample,example].filter(Boolean).join(' ');
-   rows.push([[key,'nesne',type,arg].filter(Boolean).join(' '),normal,'Kolay Mod → '+easy+'. '+({BOZDUR:'Seriyi çarpanla puana ekleyip sıfırlar.',BONUS:'1 ile üst sınır arasında puan verir.',SICRA:'2D için 420 deneyin.',ADIM:'Sola gitmek için eksi değer kullanın.'}[effect]||'')]);
+   rows.push([[key,'nesne',type,arg].filter(Boolean).join(' '),normal,'Kolay Mod → '+easy+'. '+(description||{BOZDUR:'Seriyi çarpanla puana ekleyip sıfırlar.',BONUS:'1 ile üst sınır arasında puan verir.',SICRA:'2D için 420 deneyin.',ADIM:'Sola gitmek için eksi değer kullanın.'}[effect]||'')]);
    comboIndex.set(key,{id,phrase,type,effect,verb,arg,easy,apply,title,test,normal})
   }
   group(title,'combo',rows)
@@ -4703,8 +4724,61 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
     x:o.vx||0,up:(o.vy||0)*(three?1:-1),move:axes.some(k=>Math.abs(o['v'+k]||0)>.01),
     g:!!o.yerde,score:m.skor,life:m.can}
   }
+  const tracks=new Map(),directions=new Map();
+  let lastLap=0,lastLife=m.can;
+  function sampleTrack(){
+   const lost=Math.min(value('KALKAN'),Math.max(0,lastLife-m.can));
+   if(lost>0&&m.can>0){write('KALKAN',value('KALKAN')-lost);act({key:'CAN_EKLE',args:[lost]})}
+   lastLife=m.can;
+   for(const [a,list] of tracks){
+    const o=map.get(a),prev=list.at(-1);
+    if(!prev||elapsed-prev.t>=.05){
+     list.push({t:elapsed,pos:axes.map(k=>o[k])});
+     if(list.length>102)list.shift()
+    }
+   }
+   for(const [a] of directions){
+    const o=map.get(a),v=three?[o.vx||0,o.vz||0]:[o.vx||0,0],len=Math.hypot(...v);
+    if(len>.01)directions.set(a,v.map(n=>n/len))
+   }
+  }
+  function special(effect,a,v){
+   const o=map.get(a),inc=(key,n)=>write(key,value(key)+n);
+   const add=n=>act({key:'PUAN_EKLE',args:[n]});
+   function buy(k){if(value(k)>=v){inc(k,-v);act({key:'CAN_EKLE',args:[1]})}else message('Yetersiz '+k.toLowerCase(),1)}
+   switch(effect){
+    case 'CEVHER':inc('CEVHER',v);break;
+    case 'SATIS':add(Math.max(0,value('CEVHER'))*v);write('CEVHER',0);break;
+    case 'TAKAS_CAN':buy('CEVHER');break;
+    case 'KASA':{const n=Math.max(0,Math.min(m.skor,v));inc('KASA',n);add(-n);break}
+    case 'TAHSIL':{const n=Math.max(0,Math.min(value('KASA'),v));inc('KASA',-n);add(n);break}
+    case 'FAIZ':inc('KASA',Math.round(value('KASA')*v)/100);break;
+    case 'SIGORTA':inc('KALKAN',v);break;
+    case 'IKSIR':buy('ENERJI');break;
+    case 'DONUSTUR':{const n=Math.max(0,Math.min(value('ENERJI'),v));inc('ENERJI',-n);add(n);break}
+    case 'BONUS_CAN':add(Math.max(0,m.can)*v);break;
+    case 'ZAR':{const roll=()=>Math.floor(Math.random()*6)+1,x=roll(),y=roll();write('ZAR',x+y);if(x===y)add(x+y);message(x+' + '+y+' = '+(x+y),1);break}
+    case 'REKOR':write('REKOR',Math.max(m.skor,value('REKOR')));break;
+    case 'TUR':{const n=Math.round((elapsed-lastLap)*100)/100;lastLap=elapsed;write('TUR',n);write('ENIYI',Math.min(n,value('ENIYI')||Infinity));message('Tur {tur} sn • En iyi {eniyi}',2);break}
+    case 'YANKI':{const list=tracks.get(a),point=list.find(p=>p.t>=elapsed-Math.min(5,v))||list.at(-1);axes.forEach((k,i)=>{position(o,k,point.pos[i]);o['v'+k]=0});break}
+    case 'PUSULA':case 'CEK':{
+     let near,dist=Infinity;
+     for(const [name,obj] of map)if(obj.aktif&&obj!==o&&(obj.rol==='para'||/^para\d*$/i.test(name))){
+      const d=Math.hypot(...axes.map(k=>obj[k]-o[k]));if(d<dist){near=obj;dist=d}
+     }
+     if(!near){message('Yakında para yok',1);break}
+     if(effect==='PUSULA')message((near.x>=o.x?'Sağ':'Sol')+' • '+(near[plane]>=o[plane]?(three?'Z+':'Aşağı'):(three?'Z−':'Yukarı')),1.5);
+     else if(dist)for(const k of axes)position(near,k,near[k]+(o[k]-near[k])*Math.min(1,v/dist));break
+    }
+    case 'SICRAMA_ADIMI':{const [x,z]=directions.get(a);position(o,'x',o.x+x*v);if(three)position(o,'z',o.z+z*v);break}
+    case 'MADALYA':inc('MADALYA',1);message('★ '+v+' • {madalya}',2);break;
+    default:return false
+   }
+   return true
+  }
   function runCombos(dt){
    if(!combos.length)return;
+   sampleTrack();
    // Sample before applying effects to avoid a score reward triggering itself.
    const fired=combos.filter(r=>{
     const [a,b]=r.args,p=r.sample,s=r.sample=observe(a);
@@ -4720,11 +4794,12 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
     if(apply){
      const [key,...args]=apply(a,v,value);act({key,args});
      if(effect==='BOZDUR')write('SERI',0)
-    }else{
+    }else if(!special(effect,a,v)){
      if(flashes.length>=12)flashes.shift();
      flashes.push({effect,color:v,time:elapsed})
     }
    }
+   lastLife=m.can;
    if(fired.length)for(const r of combos)r.sample=observe(r.args[0]);
    while(flashes.length&&elapsed-flashes[0].time>1)flashes.shift()
   }
@@ -4733,7 +4808,11 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
    for(const {effect,color,time} of flashes){
     const t=Math.min(1,elapsed-time);
     ctx.save();ctx.globalAlpha=1-t;ctx.fillStyle=ctx.strokeStyle=color;
-    if(effect==='PARLA'){
+    if(effect==='IZ'){
+     ctx.font='22px sans-serif';for(let i=0;i<8;i++)ctx.fillText('✦',w*(t-i*.045),h*(.45+.12*Math.sin(t*8-i*.4)))
+    }else if(effect==='DALGA'){
+     ctx.lineWidth=4;for(const f of [t,1-t]){ctx.beginPath();for(let x=0;x<=w;x+=4)ctx.lineTo(x,h*f+14*Math.sin(x/30+t*8));ctx.stroke()}
+    }else if(effect==='PARLA'){
      ctx.lineWidth=24;ctx.shadowBlur=24;ctx.shadowColor=color;ctx.strokeRect(0,0,w,h)
     }else if(effect==='HALKA'){
      ctx.lineWidth=5;ctx.beginPath();ctx.arc(w/2,h/2,10+t*w*.6,0,Math.PI*2);ctx.stroke()
@@ -4748,6 +4827,8 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
   for(const r of p.rules||[]){
    if(r.d.type==='combo'){
     const combo=comboIndex.get(r.key);
+    if(combo.effect==='YANKI')tracks.set(r.args[0],[]);
+    if(combo.effect==='SICRAMA_ADIMI')directions.set(r.args[0],[1,0]);
     combos.push({...r,combo,duration:0,tap:-Infinity,path:0,down:false});
     if(combo.type==='tus')taps.set(r.args[1],[])
    }
@@ -4834,7 +4915,98 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
  }
  window.addEventListener('keydown',e=>{if(!e.repeat&&oyunTusu(e))edge(TUS_HARITASI[e.code],true)});
  window.addEventListener('keyup',e=>edge(TUS_HARITASI[e.code],false));
+ const worlds=[
+  ['Mercan rotası','#123451','Üç altın topla'],
+  ['Mor geçit','#30205a','Mor kapıya ulaş'],
+  ['Yörünge','#151d3c','Hareketli küreye üç kez dokun'],
+  ['Maden ocağı','#422639','Altınlardan altı cevher çıkar'],
+  ['Kutup koşusu','#163550','Altını al ve başlangıca dön'],
+  ['Güneş kulesi','#422048','Üç platform altınını topla'],
+  ['Fırtına','#122f43','Kırmızı engellerden kaç ve süreyi doldur'],
+  ['Kayıp anahtar','#233552','Anahtarı bul ve kapıya git'],
+  ['Deniz feneri','#102d40','İki altın toplayıp feneri yak'],
+  ['Bulut parkuru','#28274d','Yukarıdaki mor kapıya ulaş']
+ ];
+ const classic=[...registry.values()].filter(d=>d.type!=='combo');
+ const adventures=new Map();
+ const gameIndex=new Map();
+ const comboKeys=[...comboIndex.keys()];
+ // Keep ground and jump events on courses with gravity.
+ const deck=Array.from({length:comboKeys.length},(_,j)=>comboKeys[(137*j+41)%comboKeys.length]);
+ const jump=k=>['INISTE','KALKISTA','ZIRVEDE','DUSUSTE'].includes(comboIndex.get(k).id);
+ const aerial=deck.filter(jump),other=deck.filter(k=>!jump(k));
+ function adventure(i){
+  const w=Math.floor(i/10),n=i%10,j=n*5,[title,bg,goal]=worlds[w],platform=w===5||w===9;
+  const name=title+' • '+(n+1),focus=classic[i];
+  const lines=['KOLAY','# '+name+' — '+goal,'ARKAPLAN '+bg,'YERCEKIMI '+(platform?850:0),
+   'OYUNCU oyuncu 36 322 turkuaz','CAN 4','SURE '+(60-n*2),'DEGER enerji 50','DEGER seri 1','DEGER cevher 0','DEGER kasa 10','DEGER bedel 5','DEGER zar 3','DEGER hedef 30','DEGER yakit 100',
+   'KARE merkez 285 195 12 12 sari SABIT GECER','DAIRE top 300 126 11 turkuaz SABIT GECER',
+   'KARE kutu '+(380+j)+' 208 25 25 mavi SABIT GECER','KARE kapi 533 '+(w===9?120:95)+' 36 52 mor SABIT GECER',
+   'YAZI bilgi 16 25 beyaz 16 '+goal,'ETIKET 16 48 beyaz Can {can} • Süre {sure} • Puan {skor} • Cevher {cevher}',
+   'EN_COK can 0 KAYBET Canın bitti'];
+  function put(...a){lines.push(...a)}
+  if(platform)put('ZEMIN 370 30 lacivert','PLATFORM alt 107 302 102','PLATFORM orta '+(232+j)+' 240 108','PLATFORM ust 398 179 182','çift zıplama');
+  const coords=platform?[[154,276],[271+j,214],[450,153],[512,340]]:[[115+j,90+n*6],[288-j,308-j],[464,115+j],[490-j,325]];
+  coords.forEach(([x,y],k)=>put('PARA para'+(k+1)+' '+x+' '+y,'KALDIRILINCA para'+(k+1)+' ARTTIR toplanan 1'));
+  put('KARE tehlike 304 322 18 32 kirmizi SABIT GECER','SALIN tehlike X '+(100+j)+' '+(4-n*.18),'TEMASTA oyuncu tehlike CAN_EKLE -1');
+  switch(w){
+   case 0:case 5:put('EN_AZ toplanan 3 KAZAN Hazine senin!','ETIKET 16 70 sari Altın {toplanan}/3');break;
+   case 1:put('KARE duvar 180 72 18 '+(170+j)+' mavi SABIT','KARE set 368 '+(166-j)+' 18 210 mavi SABIT','SALIN kapi Y 32 4','TEMASTA oyuncu kapi KAZAN Geçidi buldun!');break;
+   case 2:put('YORUNGE top merkez '+(84+j)+' '+(6-n*.22),'TEMASTA oyuncu top ARTTIR dokun 1','ETIKET 16 70 turkuaz Temas {dokun}/3','EN_AZ dokun 3 KAZAN Yörünge tamam!');break;
+   case 3:put('ARTINCA toplanan ARTTIR cevher 2','ARTINCA toplanan ARTTIR cikarilan 2','ETIKET 16 70 sari Çıkarılan {cikarilan}/6','EN_AZ cikarilan 6 KAZAN Maden doldu!','SALIN para3 Y 44 3');break;
+   case 4:put('KARE ev 12 305 65 62 mor SABIT GECER','TEMASTA oyuncu ev KOPYALA teslim toplanan','EN_AZ teslim 1 KAZAN Eve döndün!','KARE buz 115 199 300 18 mavi SABIT');break;
+   case 6:put('GERI_SAY kalan '+(12+n),'ETIKET 16 70 sari Kalan {kalan}','EN_COK kalan 0 KAZAN Fırtına dindi!');
+    for(let k=0;k<4;k++)put('DAIRE ates'+k+' '+(60+130*k)+' '+(86+k*58)+' 16 kirmizi SABIT GECER','YAKLAS ates'+k+' oyuncu '+(38+n*3+k*4),'TEMASTA oyuncu ates'+k+' CAN_EKLE -1','TEMASTA oyuncu ates'+k+' GERI_DON ates'+k);
+    break;
+   case 7:put('KARE anahtar 90 '+(91+j)+' 34 15 sari SABIT GECER','KALDIR kapi','TEMASTA oyuncu anahtar ETKINLESTIR kapi','TEMASTA oyuncu anahtar KALDIR anahtar','TEMASTA oyuncu kapi KAZAN Kapı açıldı!');break;
+   case 8:put('KALDIR kapi','EN_AZ toplanan 2 ETKINLESTIR kapi','EN_AZ toplanan 2 BOYA kapi sari','TEMASTA oyuncu kapi KAZAN Fener yanıyor!','ETIKET 16 70 sari Altın {toplanan}/2');break;
+   case 9:put('TEMASTA oyuncu kapi KAZAN Zirvedesin!','SALIN orta X 22 4');break;
+  }
+  const custom={SINIRDA_TUT:'SINIRDA_TUT oyuncu X 20 565',CEKIM:'CEKIM 0',KAZAN:'EN_AZ toplanan 4 KAZAN Tüm altınları buldun!',DAHA_BUYUK:'DAHA_BUYUK toplanan hedef KAZAN Rekor!',ETKINLESINCE:'ETKINLESINCE kutu SES para',KONUM_VER:'KONUM_VER kutu X hedef',SICRAT:'TUSA_BAS X SICRAT oyuncu 130'};
+  if(focus.key==='DAHA_BUYUK')put('DEGER hedef 2');
+  if(focus.key==='ETKINLESINCE')put('KALDIR kutu','SONRA 2 ETKINLESTIR kutu');
+  if(focus.key==='CEKIM')put('TUSA_BAS X CEKIM 100','TUSU_BIRAK X CEKIM 0');
+  if(focus.key==='KONUMA_GIT')put('KAYDIR kutu X -150');
+  put('# Kural • '+focus.key,custom[focus.key]||focus.example);
+  gameIndex.set(focus.key,name);
+  // Coprime strides distribute all 25 × 40 pairs exactly once.
+  for(let k=0;k<10;k++){
+   const key=platform&&k<8?aerial.shift():other.shift(),c=comboIndex.get(key);
+   let code=c.easy;
+   if(c.effect==='SICRA')code=code.replace(/10$/,'320');
+   if(c.effect==='CEK'||c.effect==='SICRAMA_ADIMI')code=code.replace(/2$/,'22');
+   if(c.id==='HAVADA'&&platform)code=code.replace('1 saniye','0.4 saniye');
+   if(c.id==='MESAFEDE')code=code.replace('10 birim','120 birim');
+   if(c.id==='UZAKTA')code=code.replace('8 birim','150 birim');
+   if(['DONUS','YANKI','DURDUR','SICRA','SICRAMA_ADIMI','ADIM'].includes(c.effect)&&!['TUSLA','CIFTBAS','BIRAKINCA','BASILITUT'].includes(c.id)){
+    if(jump(key)||c.id==='HAREKETTE'||c.id==='SAGA_GIDERKEN'||c.id==='SOLA_GIDERKEN'){
+     if(c.effect==='YANKI')code=code.replace('1 saniye','0.1 saniye');
+     if(c.effect==='DONUS')put('HER 0.1 NOKTA_KAYDET oyuncu');
+     if(c.effect==='SICRA')code=code.replace('320','35')
+    }else code=c.normal.replace(' oyuncu',' kutu')
+   }
+   put(code);gameIndex.set(key,name)
+  }
+  adventures.set(name,lines.join('\n'))
+ }
+ for(let i=0;i<100;i++)adventure(i);
+ window.codappGameIndex=gameIndex;
+ const pack=document.createElement('optgroup');pack.label='Komut oyunları • 100 bölüm';
+ for(const [name,code] of adventures){ORNEKLER[name]=code;pack.append(new Option(name,name))}
+ document.getElementById('ornekSecici').append(pack);
  const demos={
+ '3D • Cevher vadisi':`KOLAY 3D
+orman
+6 para
+mıknatıs
+çift zıplama
+başlarken mesaj yaz Üç para topla
+puan artınca cevher topla 2
+puan artınca dalga gönder turkuaz
+yere konunca iz bırak sari
+her 5 saniyede en yakın parayı göster
+ETIKET 20 60 beyaz Cevher {cevher}/6
+EN_AZ cevher 6 KAZAN Vadi tamamlandı!`,
  'Kolay • Konfeti avı':`KOLAY
 gece
 6 para
@@ -5040,6 +5212,9 @@ EN_AZ tur 6 KAYBET Altı tur bitti`
  const exampleGroup=document.createElement('optgroup');exampleGroup.label='Yeni • Olaylar ve değişkenler';
  for(const [name,code] of Object.entries(demos)){ORNEKLER[name]=code;exampleGroup.append(new Option(name,name))}
  const library=document.getElementById('kutuphane');
+ const list=document.createElement('details'),cap=document.createElement('summary');cap.textContent='Komut oyunları · 100 bölüm';list.append(cap);
+ for(const [name] of adventures){const b=document.createElement('button');b.textContent=name;b.dataset.id=name;list.append(b)}
+ library.append(list);
  const h=document.createElement('h3');h.textContent='Olaylar ve değişkenler';library.append(h);
  for(const name of Object.keys(demos)){
   const b=document.createElement('button');b.textContent=name;b.dataset.id=name;library.append(b)
@@ -5058,7 +5233,14 @@ EN_AZ tur 6 KAYBET Altı tur bitti`
     a.setRangeText((a.value.endsWith('\n')?'':'\n')+comboIndex.get(r.key).easy+'\n',n,n,'end');
     a.dispatchEvent(new Event('input',{bubbles:true}));a.scrollTop=a.scrollHeight
    }else{select.value=r.example;select.dispatchEvent(new Event('change'))}kodAlani.focus()};
-   box.append(add,example,help);section.append(box);group.append(new Option(r.example,r.example))
+   const play=document.createElement('button');play.textContent='Oyunda gör';play.title=gameIndex.get(r.key);
+   play.onclick=()=>{
+    const name=gameIndex.get(r.key),code=adventures.get(name);
+    if(kodAlani.value.trim()&&kodAlani.value!==code&&!confirm(name+' bölümünü açmak için editördeki kod değiştirilecek. Devam edilsin mi?'))return;
+    oyunaGonder(code);document.getElementById('ornekSecici').value=name;
+    if(MOB())mobSekme('oyun')
+   };
+   box.append(add,play,example,help);section.append(box);group.append(new Option(r.example,r.example))
   }
   select.append(group);anchor.after(section);anchor=section
  }
@@ -5547,7 +5729,7 @@ body.typing #taskStrip{display:none}
  hint.textContent='Normal komutlarda nesne adlarını oyununa göre değiştir.';
  const guide=document.createElement('details');
  guide.innerHTML='<summary>Kolay Mod · Normal kodları kullan</summary><p>İlk satıra KOLAY veya KOLAY 3D yaz. Aynı boyuttaki normal komutları kısa komutlarla karıştırabilirsin. Listeden eklediğin satırlardaki adları sahnendeki nesnelerle eşleştir. Otomatik adlar oyuncu, para1 ve platform1 şeklindedir.</p><pre>KOLAY\n3 para\nPLATFORM kaya 220 280 100\nçift zıplama\npuan hedefi 30</pre><p>Komut adlarında alt çizgi yerine boşluk da kullanabilirsin. Örneğin puan ekle 5. Normal yazımı zorlamak için satırın başına normal ekle. 3D oyunlarda KOLAY 3D kullan. Her seviyeyi SEVIYE ile başlat. Puanla süre kazan komutu için süre belirtilmezse 60 saniye verilir. Enerji harcarken veya enerji bitişini denetlerken başlangıç değeri yoksa 100 kullanılır.</p>';
- guide.insertAdjacentHTML('beforeend','<h3>500 olay komutu</h3><p>25 olaydan birini 20 eylemle birleştir. Kolay Mod aramasında “konfeti” veya “puan artınca” yaz. Listeden seçtiğin komut kodun sonuna eklenir. Sayıları, renkleri ve tuşları değiştirebilirsin.</p><pre>KOLAY\\n5 para\\npuan artınca konfeti saç turkuaz\\n30 puana ulaşınca can ver 2</pre><p>Normal modda komuttan sonra nesnenin adını yaz. Örneğin ESIKTE_IYILESTIR oyuncu 30 2. Zaman saniye cinsindendir. Çift basış aralığı 0,35 saniyedir. Aynı karedeki olaylar birlikte değerlendirilir. Bu komutlardan gelen puanlar yeni bir puan olayını tetiklemez.</p>');
+ guide.insertAdjacentHTML('beforeend','<h3>1.000 olay komutu</h3><p>25 olaydan birini 40 eylemle birleştir. Her kuralın yanında Oyunda gör seçeneği bulunur. Örnekler menüsündeki Komut oyunları bölümünde 10 oyunun 100 bölümünü bulabilirsin. Kolay Mod aramasında “konfeti” veya “puan artınca” yaz. Listeden seçtiğin komut kodun sonuna eklenir. Sayıları, renkleri ve tuşları değiştirebilirsin.</p><pre>KOLAY\\n5 para\\npuan artınca konfeti saç turkuaz\\n30 puana ulaşınca can ver 2</pre><p>Normal modda komuttan sonra nesnenin adını yaz. Örneğin ESIKTE_IYILESTIR oyuncu 30 2. Zaman saniye cinsindendir. Çift basış aralığı 0,35 saniyedir. Aynı karedeki olaylar birlikte değerlendirilir. Bu komutlardan gelen puanlar yeni bir puan olayını tetiklemez.</p>');
  document.querySelector('.api-panel').prepend(guide);
  
 })();
