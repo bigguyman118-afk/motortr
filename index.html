@@ -1950,7 +1950,7 @@ const KE=[['Genel',['ARKAPLAN lacivert','YERCEKIMI 900','CAN 3','SURE 60','HEDEF
 ['2D ileri',['KARE kutu 100 100 40 mavi','DAIRE top 300 100 10 beyaz','YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}','HAREKET oyuncu SAG SAGA 220','ZIPLA oyuncu BOSLUK 430','CARPISINCA oyuncu para SKOR_EKLE 10','ATES gemi BOSLUK 500 dusman','TAKIP canavar oyuncu 70','SEKEN top 190 -230','TUGLALAR 10 4 20 50','KANAT kus BOSLUK 330','BORULAR 4 200 140 150']],
 ['3D',['MOD 3D','ZEMIN yesil','OYUNCU oyuncu 0 0 0','KUTU kutu1 3 0 6 2 kirmizi','KURE top 0 0 8 1 sari','PLATFORM p1 0 1.2 4 4 4','PARA c1 0 1 4','DUSMAN d1 3 0 5','TEHLIKE t1 2 0 5','HEDEF bayrak 0 1 8','CANAVAR zombi1 12 0 12 2','LABIRENT 6 4 mor','KAMERA ustten','ATES oyuncu F 22 zombi','DUSEREK_COK altin 8 0.5 altin 4']]];
 {const s=document.getElementById('komutEkle');KE.forEach(([g,L])=>{const og=document.createElement('optgroup');og.label=g;L.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;og.appendChild(o)});s.appendChild(og)});
- s.onchange=()=>{const v=s.value;if(!v)return;const a=kodAlani,i=a.selectionStart,on=a.value.slice(0,i),so=a.value.slice(a.selectionEnd);a.setRangeText((on&&!on.endsWith('\n')?'\n':'')+v+'\n',i,a.selectionEnd,'end');s.value='';a.focus();a.dispatchEvent(new Event('input'))}}
+ s.onchange=()=>{const v=s.value;if(!v)return;const a=kodAlani,i=!a.selectionEnd&&/^\s*KOLAY\b/im.test(a.value)?a.value.length:a.selectionStart,on=a.value.slice(0,i),so=a.value.slice(a.selectionEnd);a.setRangeText((on&&!on.endsWith('\n')?'\n':'')+v+'\n',i,Math.max(i,a.selectionEnd),'end');s.value='';a.focus();a.dispatchEvent(new Event('input'))}}
 {const b1=document.getElementById('indirBtn'),b2=document.getElementById('yukleBtn'),n1=b1.cloneNode(true),n2=b2.cloneNode(true),y=()=>document.getElementById('yuvaSec').value;b1.replaceWith(n1);b2.replaceWith(n2);
  n1.onclick=()=>{if(y()==='dosya'){try{const blob=new Blob([kodAlani.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='oyunum.codapp.txt';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);log('💾 Kod dosya olarak indirildi.','bilgi')}catch(e){log('⚠ Dosya indirilemedi.','hata')}return}
    try{codappProfile.setItem('motortr_kod_'+y(),kodAlani.value);log('💾 Yuva '+y()+' kaydedildi.','bilgi')}catch(e){log('⚠ Kaydedilemedi.','hata')}};
@@ -3355,6 +3355,28 @@ const easyGroups={
  ['f ile başa dön','TUSA_BAS F GERI_DON oyuncu'],
  ['z ile zıpla','TUSA_BAS Z SICRAT oyuncu 460|TUSA_BAS Z SICRAT oyuncu 10'],
  ['r ile renk değiştir','TUSA_BAS R RENK_SEC oyuncu mavi sari']],
+ 'Enerji ve görevler':[
+ ['enerji deposu 100','DEGER enerji @','CUBUK enerji 20 116 160 @ turkuaz'],
+ ['enerji harca 5','TUKETIM enerji @ 0'],
+ ['enerji doldur 3','YENILENME enerji @ 100'],
+ ['enerjin biterse kaybet','EN_COK enerji 0 KAYBET Enerjin bitti'],
+ ['puanla enerji kazan','ARTINCA skor ARTTIR enerji 10'],
+ ['enerji alarmı 20','EN_COK enerji @ BILDIR Enerjin azalıyor!'],
+ ['enerji dolunca kazan','EN_AZ enerji 100 KAZAN Depo doldu!'],
+ ['puanla süre kazan','ARTINCA skor SURE_EKLE 3'],
+ ['saniyede can kaybet','HER 1 CAN_EKLE -1'],
+ ['son can uyarısı','ESITSE can 1 BILDIR Son canın!'],
+ ['hasarda başa dön','AZALINCA can GERI_DON oyuncu'],
+ ['geri sayım 10','GERI_SAY sayac @','ETIKET 20 145 beyaz Kalan {sayac}','EN_COK sayac 0 BILDIR Süre doldu!']],
+ 'Etkileşim':[
+ ['sürpriz puan','RASTGELE odul 1 20','PUAN_AKTAR odul'],
+ ['inişte puan 2','YERE_ININCE oyuncu PUAN_EKLE @'],
+ ['puanla renk değiştir','ARTINCA skor RENK_SEC oyuncu turkuaz mor'],
+ ['hasarda renk değiştir','AZALINCA can BOYA oyuncu kirmizi'],
+ ['geceye geç 5','SONRA @ FON #0b132b'],
+ ['gündüze geç 10','SONRA @ FON #87ceeb'],
+ ['e ile enerji kazan','TUSA_BAS E ARTTIR enerji 5'],
+ ['boşluk sesi','TUSA_BAS BOSLUK SES zipla']],
  'Temel komutlar':['3 platform','5 para','düşman','trambolin','asansör','köprü','hedef','lav','çift zıplama','atılma','mıknatıs','süre 60','orman','gece','uzay','çöl','gündüz'].map(s=>[s])
 };
 const shortcuts=Object.values(easyGroups).flat().filter(r=>r.length>1).sort((a,b)=>Number(/\d/.test(a[0]))-Number(/\d/.test(b[0]))).map(([example,...lines])=>{
@@ -3387,10 +3409,45 @@ kodAlani.addEventListener('input',refreshEasy);
 new MutationObserver(refreshEasy).observe(snEl,{childList:true});
 refreshEasy();
 function cevir(kod){const L=kod.split('\n'),ilk=L.findIndex(s=>s.trim()&&!s.trim().startsWith('#')&&!s.trim().startsWith('//'));if(ilk<0||!/^kolay( 3d)?$/.test(sade(L[ilk]).replace(/\s+/g,' ')))return{kod};
- const uc=sade(L[ilk]).replace(/\s+/g,' ').endsWith('3d'),say={},C=[],hata=[];
+ const body=L.slice(ilk+1),mode3=body.some(l=>/^MOD\s+3\s*D$/.test(norm(l.trim())));
+ const uc=mode3||sade(L[ilk]).replace(/\s+/g,' ').endsWith('3d'),say={},C=[],hata=[];
+ const levels=body.join('\n').split(/^[ \t]*SEV[İI]YE\b.*$/gim);
+ if(levels.length>1){
+  const all=levels.slice(1).map((level,j)=>{
+   const out=cevir((uc?'KOLAY 3D':'KOLAY')+'\n'+levels[0]+level);
+   hata.push(...out.hata.map(e=>'Seviye '+(j+1)+' • '+e));
+   return 'SEVIYE '+(j+1)+'\n'+out.kod
+  });
+  return {hata,kod:all.join('\n')}
+ }
+ const names=new Set(),defs=new Set();
+ let actor='',manual=false;
+ for(const line of body){
+  const {k,r}=oku(line.replace(/^\s*normal\s+/i,''));
+  if(!r.length||k==='OYUNCU'&&(r.length<3||r[0]==='rengi'))continue;
+  defs.add(k);
+  if(['KARE','DAIRE','OYUNCU','OYUNCU2','KUTU','KURE','MODEL','PLATFORM','DUSMAN','PARA','HEDEF','YAZI','TEHLIKE','CANAVAR'].includes(k)&&r.length>=2){
+   names.add(r[0]);
+   if(k==='OYUNCU'&&!actor)actor=r[0];
+   if(['KARE','DAIRE','KURE','KUTU','MODEL'].includes(k))manual=true
+  }
+ }
+ if(!actor&&names.has('oyuncu'))actor='oyuncu';
+ const raw=new Set();
+ function native(line){raw.add(C.length);C.push(line)}
+ const phrases=KOMUTLAR.concat(['CIFT_ZIPLA','TERS_CEKIM','YANIP_SONEN','AY_CEKIMI']).filter(k=>k.includes('_')).sort((a,b)=>b.length-a.length);
+ function expand(line){
+  const words=line.trim().split(/\s+/);
+  const key=phrases.find(k=>norm(words.slice(0,k.split('_').length).join('_'))===k&&!words[0].includes('_'));
+  if(key)words.splice(0,key.split('_').length,key);
+  if(!key)return line.trim();return words.join(' ')
+ }
  const T={bg:uc?'#87ceeb':'lacivert',g:uc?25:900};
  L.forEach((s,i)=>{let t=sade(s).replace(/\s+/g,' ');if(i===ilk||!t||t.startsWith('#'))return;
   if(t.startsWith('//'))return;
+  if(/^mod 3 ?d$/.test(t))return;
+  if(/^normal /.test(t)){native(s.trim().replace(/^\S+\s+/,''));return}
+  if(/^(CAN|PARALAR|SURE)\s+\S+$/.test(s.trim())){native(s.trim());return}
   const parts=t.split(' ');
   for(const {example,words,pos,num,lines,text} of shortcuts){
    if((text?parts.length<words.length:parts.length!==words.length)||!words.every((w,j)=>j===pos||parts[j]===w))continue;
@@ -3400,20 +3457,25 @@ function cevir(kod){const L=kod.split('\n'),ilk=L.findIndex(s=>s.trim()&&!s.trim
    for(const line of lines){const pair=line.split('|');C.push((uc&&pair[1]||pair[0]).replace('@',()=>val))}
    return
   }
+  const full=expand(s),verb=norm(full.split(' ')[0]);
+  if(isRuleCommand(verb)){native(full);return}
+  if(/\s/.test(t)&&!/^\d+ /.test(t)&&! /^(oyuncu|para|platform|dusman|lav|trambolin|asansor|kopru|kapi|hedef)(l[ae]r)? \d+$/.test(t)&&t!=='cift ziplama'&&!/^sure \d+$/.test(t)){
+   native(full);return
+  }
   t=t.replace(/^(\d+) (.+)$/,'$2 $1').replace(/^(para|platform|dusman|lav|trambolin|asansor|kopru|kapi|hedef)l[ae]r\b/,'$1');
-  if(isRuleCommand(s.trim().split(/\s+/)[0])){C.push(s.trim());return}
+
   const tema={gece:'#0b132b',gunduz:'#87ceeb',col:'#f4a261',orman:'#2d6a4f'}[t];if(tema){T.bg=tema;return}
   if(t==='uzay'){T.bg='#05010f';T.g=uc?10:380;return}
   const sure=t.match(/^sure (\d+)$/);if(sure){C.push('SURE '+sure[1]);return}
   if(t==='atilma'){C.push('ATILMA oyuncu X '+(uc?3:90));return}
   if(t==='ruzgar'){C.push('RUZGAR '+(uc?-1:-50));return}
-  if(t==='su'){if(uc)hata.push('Satır '+(i+1)+': su yalnızca 2D oyunda var');else C.unshift('KARE deniz 0 180 600 190 #0077b6 GECER','SU oyuncu deniz');return}
+  if(t==='su'){if(uc)hata.push('Satır '+(i+1)+': su yalnızca 2D oyunda var');else C.push('KARE deniz 0 180 600 190 #0077b6 GECER','SU oyuncu deniz');return}
   if(uc&&/^kapi( \d+)?$/.test(t)){hata.push('Satır '+(i+1)+': kapı yalnızca 2D oyunda var');return}
   if(t==='cift ziplama'){C.push('CIFT_ZIPLA oyuncu BOSLUK '+(uc?9:380));return}
   if(t==='miknatis'){C.push('MIKNATIS oyuncu para* '+(uc?4:100));return}
   const m=t.match(/^(oyuncu|para|platform|dusman|lav|trambolin|asansor|kopru|kapi|hedef)(?: (\d+))?$/);
-  if(!m){hata.push('Satır '+(i+1)+': "'+s.trim()+'" anlaşılmadı. Kolay komut ekle listesinden örnek seçebilirsin. Kullan: para, platform, düşman, lav, trambolin, asansör, köprü, kapı, hedef, su, çift zıplama, atılma, mıknatıs, rüzgar, süre 30, gece, orman, çöl, uzay');return}
-  if(m[1]!=='oyuncu')for(let j=0;j<Math.min(+(m[2]||1),12);j++){const k=m[1],n=say[k]=(say[k]||0)+1,a=k+n,q=n-1;
+  if(!m){native(full);return}
+  if(m[1]!=='oyuncu')for(let j=0;j<Math.min(+(m[2]||1),12);j++){const k=m[1],q=say[k]||0;say[k]=q+1;let n=q+1;while(names.has(k+n)||k==='kapi'&&names.has('anahtar'+n))n++;const a=k+n;names.add(a);
    if(k==='platform')C.push(uc?`PLATFORM ${a} ${q%2?3:-3} ${1.2*(q+1)} ${q*4} 3 3`:`PLATFORM ${a} ${110+q%4*120} ${295-q%3*55} 90`);
    if(k==='para')C.push(uc?`PARA ${a} ${q%3*2-2} 0.5 ${q*2-3}`:`PARA ${a} ${120+q%8*58} ${q%2?250:330}`);
    if(k==='dusman')C.push(uc?`DUSMAN ${a} -2 0 ${5+q*4} 3`:`DUSMAN ${a} ${260+q%3*110} 344`);
@@ -3423,10 +3485,22 @@ function cevir(kod){const L=kod.split('\n'),ilk=L.findIndex(s=>s.trim()&&!s.trim
    if(k==='kopru')C.push(uc?`PLATFORM ${a} -6 2 ${q*5} 3 3`:`KARE ${a} ${60+q%4*130} ${170+q%2*40} 90 12 turuncu SABIT`,`YANIP_SONEN oyuncu ${a} 2`);
    if(k==='kapi')C.push(`KARE anahtar${n} ${200+q*60} 250 18 18 sari GECER`,`KARE ${a} ${500-q*50} 270 18 100 #8d5524 SABIT`,`ANAHTAR oyuncu anahtar${n} ${a}`);
    if(k==='hedef')C.push(uc?`HEDEF ${a} 0 0 ${14+q*3}`:`HEDEF ${a} ${550-q*60} 320`)}});
- if(!say.hedef&&C.some(l=>/^(HEDEF_OKU oyuncu hedef1 |SALIN hedef1 )/.test(l)))C.push(uc?'HEDEF hedef1 0 0 14':'HEDEF hedef1 550 320');
- if(!say.para&&C.some(l=>/^SALIN para1 /.test(l)))C.push(uc?'PARA para1 -2 0.5 -3':'PARA para1 120 330');
+ if(!names.has("hedef1")&&C.some(l=>/^(HEDEF_OKU oyuncu hedef1 |SALIN hedef1 )/.test(l)))C.push(uc?'HEDEF hedef1 0 0 14':'HEDEF hedef1 550 320');
+ if(!names.has("para1")&&C.some(l=>/^SALIN para1 /.test(l)))C.push(uc?'PARA para1 -2 0.5 -3':'PARA para1 120 330');
  const bas=uc?['MOD 3D','ARKAPLAN '+T.bg,'YERCEKIMI '+T.g,'ZEMIN yesil','OYUNCU oyuncu 0 0 -8']:['ARKAPLAN '+T.bg,'YERCEKIMI '+T.g,'ZEMIN 370 30 gri','OYUNCU oyuncu 30 320'];
- return{hata,kod:bas.concat(C,'YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}').join('\n')}}
+ const bare=(manual||defs.has('OYUNCU')||defs.has('ARKAPLAN')&&(defs.has('ETIKET')||defs.has('GOSTERGE')))&&raw.size===C.length;
+ const defaults=bas.filter(line=>{
+  const key=oku(line).k;
+  if(key==='MOD')return true;
+  if(bare||defs.has(key))return false;
+  return key!=='OYUNCU'||!actor
+ });
+ const lines=C.map((line,i)=>raw.has(i)||!actor||actor==='oyuncu'||/\bBILDIR\b/.test(line)?line:line.replace(/\boyuncu\b/g,()=>actor));
+ if(lines.some((l,i)=>!raw.has(i)&&l==='ARTINCA skor SURE_EKLE 3')&&!lines.some(l=>oku(l).k==='SURE'))defaults.push('SURE 60');
+ if(lines.some((l,i)=>!raw.has(i)&&/^(EN_COK enerji 0 KAYBET|TUKETIM enerji )/.test(l))&&!lines.some(l=>/^DEGER ENERJI\s/.test(norm(l))))defaults.push('DEGER enerji 100');
+ if(!bare&&!defs.has('YAZI')&&!names.has('bilgi'))lines.push('YAZI bilgi 20 30 beyaz 20 Skor: {SKOR}');
+ return{hata,kod:defaults.concat(lines).join('\n')}}
+window.kolayCevir=cevir;
 const calis=kullaniciKoduCalistir;kullaniciKoduCalistir=function(k){oyunuBitir();satirGuncelle();const c=cevir(k);if(c.hata?.length){document.getElementById('konsol').innerHTML='';c.hata.forEach(h=>log('⛔ '+h,'hata'));return}calis(c.kod);if(MOB()&&document.querySelector('#konsol .hata'))mobSekme('kod')};
 for(const[ad,kod]of[['Kolay Uzay','KOLAY\nuzay\noyuncu\n4 platform\n8 para\nasansör\nköprü\nkapı\natılma\nsüre 60\nhedef'],['Kolay Oyun','KOLAY\noyuncu\nplatform 3\npara 6\ndüşman\nlav\ntrambolin\nçift zıplama\nhedef'],['Kolay 3D Oyun','KOLAY 3D\noyuncu\nplatform 3\npara 5\ndüşman\nmıknatıs\nhedef']]){ORNEKLER[ad]=kod;document.getElementById('ornekSecici').add(new Option(ad,ad))}}
 </script>
@@ -4559,6 +4633,27 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
  window.addEventListener('keydown',e=>{if(!e.repeat&&oyunTusu(e))edge(TUS_HARITASI[e.code],true)});
  window.addEventListener('keyup',e=>edge(TUS_HARITASI[e.code],false));
  const demos={
+ 'Kolay • Enerji koşusu':`KOLAY
+gece
+OYUNCU kahraman 40 300
+PLATFORM kaya 240 285 100
+6 para
+çift zıplama
+enerji deposu 60
+enerji harca 4
+puanla enerji kazan
+enerjin biterse kaybet
+puan hedefi 40
+mesaj 4 para topla!`,
+ 'Kolay • 3D keşif':`KOLAY 3D
+orman
+KUTU kule 4 0 6 3 mor
+HEDEF hedef1 0 0 12
+pusula
+çift zıplama
+5 para
+puanla renk değiştir
+mesaj Oku izle!`,
  'Kolay • Altın koşusu':`KOLAY
 gece
 oyuncu rengi turkuaz
@@ -5170,6 +5265,39 @@ body.typing #taskStrip{display:none}
  $('checkLesson').onclick=check;
  strip.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{openPane();show(active);if(!i)check()});
  home()
+})();
+</script>
+<script>
+(()=>{
+ const picker=document.getElementById('easyPicker'),menu=document.getElementById('komutEkle');
+ const extra='CIFT_ZIPLA TRAMPOLIN ISINLA MIKNATIS DUSEN KAYBOLAN ANAHTAR HIZLANDIR SU KONTROL ITILEBILIR TERS_CEKIM RUZGAR ATILMA LAV YANIP_SONEN ASANSOR AY_CEKIMI'.split(' ');
+ const known=new Set([...KOMUTLAR,...extra]),seen=new Set();
+ function append(label,lines){
+  const group=document.createElement('optgroup');group.label=label;
+  for(const line of lines){
+   const key=norm(line.split(/\s+/)[0]);
+   if(!known.has(key)||seen.has(key))continue;
+   seen.add(key);
+   group.append(new Option(key.replaceAll('_',' ').toLowerCase()+'  ·  '+line,line))
+  }
+  if(group.children.length)picker.append(group)
+ }
+ for(const g of menu.querySelectorAll('optgroup')){
+  const lines=[...g.children].map(o=>o.value);
+  if(g.label==='3D')for(const l of lines)seen.delete(l.split(' ')[0]);
+  append('Normal · '+g.label,lines)
+ }
+ for(const mode of [false,true]){
+  const lines=Object.values(ORNEKLER).filter(s=>!/^\s*KOLAY/im.test(s)&&/^\s*MOD\s+3D/im.test(s)===mode).flatMap(s=>s.split('\n').map(l=>l.trim()));
+  append((mode?'3D':'2D')+' · Diğer örnekler',lines)
+ }
+ append('Mekanikler',['AY_CEKIMI oyuncu platform1','ISINLA oyuncu platform1 platform2','HIZLANDIR oyuncu platform1 120','YANIP_SONEN oyuncu platform1 2','ITILEBILIR oyuncu kutu','TERS_CEKIM oyuncu platform1','DUSEN oyuncu platform1','KAYBOLAN oyuncu platform1','KONTROL oyuncu platform1','ANAHTAR oyuncu anahtar1 kapi1','KAMERA_TAKIP oyuncu','DUSEREK_TEKRARLA para1 100','DUSEREK_COK oyuncu','SINIRLA oyuncu','KAMERA takip','ISIK 1','GRAFIK klasik','KAZAN Tebrikler!','KAYBET Tekrar dene']);
+ const hint=document.querySelector('#easyBar small');
+ hint.textContent='Normal komutlarda nesne adlarını oyununa göre değiştir.';
+ const guide=document.createElement('details');
+ guide.innerHTML='<summary>Kolay Mod · Normal kodları kullan</summary><p>İlk satıra KOLAY veya KOLAY 3D yaz. Aynı boyuttaki normal komutları kısa komutlarla karıştırabilirsin. Listeden eklediğin satırlardaki adları sahnendeki nesnelerle eşleştir. Otomatik adlar oyuncu, para1 ve platform1 şeklindedir.</p><pre>KOLAY\n3 para\nPLATFORM kaya 220 280 100\nçift zıplama\npuan hedefi 30</pre><p>Komut adlarında alt çizgi yerine boşluk da kullanabilirsin. Örneğin puan ekle 5. Normal yazımı zorlamak için satırın başına normal ekle. 3D oyunlarda KOLAY 3D kullan. Her seviyeyi SEVIYE ile başlat. Puanla süre kazan komutu için süre belirtilmezse 60 saniye verilir. Enerji harcarken veya enerji bitişini denetlerken başlangıç değeri yoksa 100 kullanılır.</p>';
+ document.querySelector('.api-panel').prepend(guide);
+ 
 })();
 </script>
 </body>
