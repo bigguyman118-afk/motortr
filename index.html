@@ -578,6 +578,7 @@ body.focusEdit .duzenleyici-sutun{position:fixed!important;display:flex!importan
  .focusEdit .duzenleyici-sutun #edTools #edUndo,.focusEdit .duzenleyici-sutun #edTools #edRedo{display:none}
 }
 </style>
+
 </head>
 <body data-sekme="oyun">
 <nav id="sekmeler" aria-label="Çalışma alanları"><button data-s="oyun" class="on"><span class="uzun">Oyun Stüdyosu</span><span class="kisa">Oyun</span></button><button data-s="atolye"><span class="uzun">Model Atölyesi</span><span class="kisa">Model</span></button><button data-s="ai"><span class="uzun">Fikir Masası</span><span class="kisa">Fikir</span></button></nav>
@@ -5694,8 +5695,8 @@ body.blocks #konsol:before{display:none}
  const $=id=>document.getElementById(id),mode=$('codeMode'),a=$('kod'),root=document.createElement('section'),key='codapp-blocks-1';
  root.id='kids';root.setAttribute('aria-label','Bloklarla kodlama');
  root.innerHTML=`<div class="krow"><strong>🧩 Bloklar</strong><select id="kDim" aria-label="Oyun boyutu"><option>2D</option><option>3D</option></select><button id="kView">Kodu gör</button><button id="kReturn">Editöre dön</button></div>
- <div class="krow" id="kTabs"></div><div class="krow" id="kShelf"></div>
- <div id="kArea"><div id="kStack"></div><pre id="kSource" hidden></pre></div>
+ <div id="kWork"><div id="kPalette"><div id="kSearch"><input type="search" id="kQuery" placeholder="Blok ara…" aria-label="Blok ara"><button id="kReset" aria-label="Aramayı temizle">×</button></div><div class="krow" id="kTabs"></div><div class="krow" id="kShelf"></div></div>
+ <div id="kArea"><div id="kStack"></div><pre id="kSource" hidden></pre></div></div>
  <div id="kHelp" role="status"></div>
  <div class="krow"><button id="kUndo">↶ Geri</button><button id="kRedo" aria-label="Yinele">↷</button><button id="kClear">Temizle</button><button id="kTransfer" hidden>Koda aktar</button><button id="kRun">▶ Oyna</button></div>`;
  $('konsol').before(root);
@@ -5713,7 +5714,19 @@ body.blocks #konsol:before{display:none}
  ['💬 Mesaj',2,'mesaj @','metin','Haydi!'],['⏱ Hayatta kal',2,'hayatta kal @','adet','30'],
  ['🎉 Puan alınca',3,'PUAN_ARTISINDA','KONFETI'],['🎮 Tuşa basınca',3,'TUSLA','SICRA'],
  ['🚩 Başlarken',3,'BASLANGICTA','MESAJ'],['⏰ Her seferinde',3,'ARALIKLA','RENK'],
- ['🔊 Yere inince',3,'INISTE','SES'],['✨ Olay seç',3,'GECIKINCE','KAR']
+ ['🔊 Yere inince',3,'INISTE','SES'],['✨ Olay seç',3,'GECIKINCE','KAR'],
+ ['🌉 Köprü',0,'köprü'],['☀️ Gündüz',0,'gündüz'],['🌃 Gece',0,'gece'],['🌈 Arka plan',0,'arka plan @','renk','lacivert'],
+ ['🎯 Hareketli hedef',0,'hareketli hedef'],['💫 Kayan para',0,'kayan para'],['💨 Rüzgâr',1,'rüzgar'],
+ ['🐸 Otomatik zıpla',1,'otomatik zıpla'],['🌍 Kenardan geç',1,'kenardan geç'],['🪨 Güçlü çekim',1,'güçlü çekim'],
+ ['⏱ Kronometre',2,'kronometre aç'],['💖 Can yenile',2,'can yenile @','adet','10'],['💗 Canı göster',2,'can göstergesi'],
+ ['🔌 Enerji doldur',2,'enerji doldur @','adet','3'],['🪫 Enerji harca',2,'enerji harca @','adet','5'],
+ ['⚠️ Enerji alarmı',2,'enerji alarmı @','adet','20'],['⛔ Enerjin biterse kaybet',2,'enerjin biterse kaybet'],
+ ['🏅 Enerji dolunca kazan',2,'enerji dolunca kazan'],['🎁 Sürpriz puan',2,'sürpriz puan'],['📊 İlerleme çubuğu',2,'ilerleme hedefi @','adet','50'],
+ ['❄️ Kar yağdır',3,'BASLANGICTA','KAR'],['🌧 Yağmur yağdır',3,'BASLANGICTA','YAGMUR'],
+ ['🗝 Anahtar kazan',3,'PUAN_ARTISINDA','ANAHTAR_AL'],['🎁 Sandık aç',3,'TUSLA','SANDIK_AC'],
+ ['🚩 Konumu kaydet',3,'PUAN_ARTISINDA','KAYIT'],['↩️ Kayda dön',3,'HASARDA','DONUS'],
+ ['⭐ Deneyim kazan',3,'PUAN_ARTISINDA','DENEYIM'],['🎒 Çantayı göster',3,'BASLANGICTA','CANTA']
+
  ];
  const when=new Map(),then=new Map();
  for(const c of codappCombos.values()){
@@ -5730,30 +5743,47 @@ body.blocks #konsol:before{display:none}
  function restore(s){
   const data=JSON.parse(s);
   if(!Array.isArray(data.rows)||data.rows.length>80||!data.rows.every(r=>Number.isInteger(r.id)&&items[r.id]&&typeof r.x==='string'&&typeof r.y==='string'&&(!r.t||when.has(r.t)&&then.has(r.f))))throw Error();
+  if(data.rows.some(r=>r.more&&(!Array.isArray(r.more)||r.more.length>5||r.more.some(x=>!then.has(x.f)||typeof x.y!=='string'))))throw Error();
   rows=data.rows;three=!!data.three
  }
  try{restore(codappProfile.getItem(key))}catch{}
  function remember(){past.push(state());if(past.length>50)past.shift();future.length=0}
  function sentence(pattern,val){return pattern.replace('@',()=>val)}
  function code(){
-  return [three?'KOLAY 3D':'KOLAY',...rows.map(r=>r.t?sentence(when.get(r.t)[0],r.x)+' '+sentence(then.get(r.f)[0],r.y):sentence(items[r.id][2],r.x))].join('\n')
+  const lines=[three?'KOLAY 3D':'KOLAY'];
+  for(const r of rows){
+   if(r.off)continue;
+   if(r.t){
+    const trigger=sentence(when.get(r.t)[0],r.x);
+    for(const action of [r,...(r.more||[])])lines.push(trigger+' '+sentence(then.get(action.f)[0],action.y))
+   }else lines.push(sentence(items[r.id][2],r.x))
+  }
+  return lines.join('\n')
  }
  function help(msg){$('kHelp').textContent=saved?msg:'Tarayıcıya kaydedilemedi. Kodu gör → Koda aktar ile yedekle.'}
  function sync(){
   last=code();a.value=last;satirGuncelle();$('kSource').textContent=last;
   try{codappProfile.setItem(key,state());saved=true}catch{saved=false}
   $('kUndo').disabled=!past.length;$('kRedo').disabled=!future.length;$('kClear').disabled=!rows.length;
-  help(rows.length?'Bloklar otomatik kaydedilir. Yön tuşlarıyla ilerle, boşlukla zıpla.':'Önce bir blok seç. Oyuncun hazır. Sonra Oyna’ya bas.')
+  const enabled=rows.filter(r=>!r.off),get=id=>enabled.filter(r=>r.id===id);
+  const coins=get(2).reduce((n,r)=>n+Number(r.x),0)||Number(enabled.some(r=>items[r.id][2]==='kayan para'));
+  let tip=enabled.length?'⠿ ile taşı. ⧉ ile çoğalt. Blokların bu tarayıcıya kaydedilir.':'Bir blok seç. Oyuncun hazır. Sonra Oyna’ya bas.';
+  if(enabled.some(r=>r.t==='PUAN_ARTISINDA')&&!coins)tip='Puan kazanmak için Sahne bölümünden para ekleyebilirsin.';
+  if(get(15).length&&Number(get(15)[0].x)>10*coins)tip='Her para 10 puan. Hedefin için başka bir puan kaynağın yoksa daha fazla para ekle.';
+  if(get(16).length&&get(19).length&&Number(get(16)[0].x)<=Number(get(19)[0].x))tip='Oyunun süresini hayatta kalma süresinden uzun tut.';
+  if(rows.length&&!enabled.length)tip='Bütün bloklar kapalı. Üçgen düğmesiyle birini aç.';
+  if(rows.length===80)tip='80 bloğa ulaştın. Yeni bir blok için birini sil.';
+  help(tip)
  }
  function btn(parent,text,fn,title){
   const el=document.createElement('button');el.type='button';el.textContent=text;el.onclick=fn;
   if(title){el.title=title;el.setAttribute('aria-label',title)}parent.append(el);return el
  }
- function add(id,at=rows.length){
+ function add(id,at=rows.length,eventId,effectId){
   if(rows.length>=80){help('En fazla 80 blok kullanabilirsin.');return}
-  const [,group,t,f,x]=items[id];remember();
+  const [,group,baseT,baseF,x]=items[id],t=eventId||baseT,f=effectId||baseF;remember();
   rows.splice(at,0,group===3?{id,t,f,x:when.get(t)[2],y:f==='SICRA'&&!three?'420':then.get(f)[2]}:{id,x:x||'',y:''});
-  render();$('kStack').children[at+1]?.scrollIntoView({block:'nearest'})
+  $('kQuery').blur();render();follow($('kStack').children[at+1])
  }
  function move(i,j){
   if(j<0||j>=rows.length||j===i)return;
@@ -5763,10 +5793,80 @@ body.blocks #konsol:before{display:none}
   el.draggable=true;el.ondragstart=e=>{drag=info;e.dataTransfer.setData('text/plain','block');el.classList.add('dragging')};
   el.ondragend=()=>{drag=null;el.classList.remove('dragging');$('kArea').classList.remove('drop')}
  }
+  function drawShelf(){
+  const q=norm($('kQuery').value.trim()),box=$('kShelf');box.replaceChildren();
+  function tile(label,g,fn){
+   const b=btn(box,label,fn);b.style.setProperty('--c',colors[g]);return b
+  }
+  const present=new Set();
+  items.forEach(([text,g,t,f],id)=>{
+   if(q?!norm(text+' '+(g===3?when.get(t)[0]+' '+then.get(f)[0]:t)).includes(q):g!==tab)return;
+   draggable(tile(text,g,()=>add(id)),{id});if(g===3)present.add(f)
+  });
+  if(q){
+   for(const [f,[verb]] of then)if(!present.has(f)&&norm(verb).includes(q)){
+    tile('✦ '+verb.replace('@','…'),3,()=>add(25,rows.length,'BASLANGICTA',f))
+   }
+   for(const [t,[phrase]] of when)if(norm(phrase).includes(q)){
+    tile('⚡ '+phrase.replace('@','…'),3,()=>add(25,rows.length,t,'KONFETI'))
+   }
+  }
+  if(!box.childElementCount)box.textContent='Blok bulunamadı. Başka bir kelime dene.';
+  box.scrollLeft=box.scrollTop=0
+ }
+ $('kQuery').oninput=drawShelf;
+ $('kReset').onclick=()=>shelf(tab);
+ function follow(node){
+  const area=$('kArea'),r=node.getBoundingClientRect(),a=area.getBoundingClientRect();
+  if(r.top<a.top)area.scrollTop+=r.top-a.top-8;
+  else if(r.bottom>a.bottom)area.scrollTop+=Math.min(r.bottom-a.bottom+10,r.top-a.top-8)
+ }
+ function grip(ops,i,el){
+  const handle=btn(ops,'⠿',()=>{},'Sürükleyerek sırala');handle.className='kGrip';
+  let y=0,moving=false;
+  handle.ondragstart=e=>{e.stopPropagation();e.preventDefault()};
+  handle.onpointerdown=e=>{
+   e.preventDefault();e.stopPropagation();handle.setPointerCapture(e.pointerId);moving=true;y=e.clientY;
+   el.classList.add('dragging')
+  };
+  function target(){
+   const blocks=[...$('kStack').querySelectorAll('.piece[data-row]')];
+   return blocks.find(node=>node.getBoundingClientRect().bottom>y)||blocks.at(-1)
+  }
+  function clear(){for(const x of $('kStack').querySelectorAll('.target'))x.classList.remove('target')}
+  handle.onpointermove=e=>{
+   if(!moving)return;
+   y=e.clientY;const box=$('kArea'),r=box.getBoundingClientRect();
+   if(y<r.top+35)box.scrollTop-=12;else if(y>r.bottom-35)box.scrollTop+=12;
+   clear();target()?.classList.add('target')
+  };
+  handle.onpointerup=handle.onpointercancel=e=>{
+   if(!moving)return;
+   moving=false;clear();el.classList.remove('dragging');
+   if(e.type==='pointerup')move(i,Number(target()?.dataset.row))
+  }
+ }
+ function extraEffects(fields,r){
+  const extras=r.more||[];
+  extras.forEach((effect,j)=>{
+   const line=document.createElement('label');line.textContent='→';fields.append(line);
+   select(line,'Sonra ne olsun?',[...then].map(([id,[str]])=>[id,str.replace('@','…')]),effect.f,v=>{
+    remember();effect.f=v;effect.y=v==='SICRA'&&!three?'420':then.get(v)[2];render()
+   });
+   const [,kind,sample]=then.get(effect.f);field(line,effect,'y',kind,sample);
+   btn(line,'×',()=>{remember();extras.splice(j,1);render()},'Eylemi kaldır').className='kDel'
+  });
+  if(extras.length<5)btn(fields,'＋ Eylem ekle',()=>{
+   remember();const f=[...['SES','KONFETI','ODUL','RENK','HALKA','MESAJ']].find(k=>r.f!==k&&!extras.some(x=>x.f===k));
+   (r.more??=[]).push({f,y:then.get(f)[2]});const i=rows.indexOf(r);
+   render();$('kStack').children[i+1].querySelector('.fields label:last-of-type').scrollIntoView({block:'nearest'})
+  }).className='kPlus'
+ }
+
  function shelf(i){
   tab=i;$('kShelf').replaceChildren();$('kShelf').style.setProperty('--c',colors[i]);
   [...$('kTabs').children].forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));
-  items.forEach(([text,g],id)=>{if(g===i)draggable(btn($('kShelf'),text,()=>add(id)),{id})});
+  $('kQuery').value='';drawShelf();
   $('kShelf').scrollTop=0;
   if(active)help(['Bir sahne bloğu seç. Sayıları ve renkleri değiştirebilirsin.','Zıplamak için boşluğa veya ekrandaki yukarı oka bas.','Her para 10 puan. Üç para için puan hedefini 30 yap.','⚡ Ne zaman?  ↳ Ne olsun? İki kutudan istediğini seç.'][i])
  }
@@ -5794,6 +5894,7 @@ body.blocks #konsol:before{display:none}
  function render(){
   const stack=$('kStack');stack.replaceChildren();$('kDim').value=three?'3D':'2D';
   const start=document.createElement('div');start.className='piece hat';start.textContent='⚑  Oyun başladığında';stack.append(start);
+  const badge=document.createElement('span');badge.textContent=rows.filter(r=>!r.off).length+' etkin blok';start.append(badge);
   rows.forEach((r,i)=>{
    const [label,g,,type,def]=items[r.id],el=document.createElement('div');
    el.className='piece';el.dataset.row=i;el.style.setProperty('--c',colors[g]);
@@ -5801,22 +5902,27 @@ body.blocks #konsol:before{display:none}
    el.append(fields,ops);stack.append(el);draggable(el,{i});
    if(r.t){
     for(const [prop,val,options,title] of [['t','x',when,'Ne zaman?'],['f','y',then,'Ne olsun?']]){
-     const line=document.createElement('label');line.textContent=prop==='t'?'⚡':'↳';fields.append(line);
+     const line=document.createElement('label');line.textContent=prop==='t'?'⚡':'→';fields.append(line);
      select(line,title,[...options].map(([id,[str]])=>[id,str.replace('@','…')]),r[prop],v=>{
       remember();r[prop]=v;r[val]=options.get(v)[2];if(v==='SICRA'&&!three)r[val]='420';render()
      });
      const [,kind,sample]=options.get(r[prop]);field(line,r,val,kind,sample)
     }
+    extraEffects(fields,r)
    }else{
     const line=document.createElement('label');line.textContent=label;fields.append(line);field(line,r,'x',type,def)
    }
+   el.classList.toggle('muted',!!r.off);grip(ops,i,el);
+   const toggle=btn(ops,r.off?'▶':'Ⅱ',()=>{remember();r.off=!r.off;render()},r.off?'Bloğu aç':'Bloğu duraklat');
+   toggle.setAttribute('aria-pressed',String(!!r.off));
+   toggle.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" style="display:block;margin:auto"><path d="'+(r.off?'M5 2L18 10L5 18Z':'M4 3H8V17H4ZM12 3H16V17H12Z')+'"/></svg>';
    btn(ops,'↑',()=>move(i,i-1),'Yukarı taşı').disabled=!i;
    btn(ops,'↓',()=>move(i,i+1),'Aşağı taşı').disabled=i===rows.length-1;
-   btn(ops,'⧉',()=>{if(rows.length<80){remember();rows.splice(i,0,{...r});render()}},'Çoğalt');
+   btn(ops,'⧉',()=>{if(rows.length<80){remember();rows.splice(i,0,JSON.parse(JSON.stringify(r)));render()}},'Çoğalt');
    btn(ops,'×',()=>{remember();rows.splice(i,1);render()},'Bloğu sil')
   });
   if(!rows.length){
-   const welcome=document.createElement('div');welcome.className='empty';welcome.textContent='Üstten bir bloğa dokun veya buraya sürükle. İlk olarak 🪙 Para bloğunu dene.';stack.append(welcome)
+   const welcome=document.createElement('div');welcome.className='empty';welcome.textContent='Bir blok seç veya buraya sürükle. 🪙 Para ile başla. Sonra Olaylar → Puan alınca bloğuyla bir sürpriz ekle.';stack.append(welcome)
   }
   sync()
  }
@@ -5828,7 +5934,7 @@ body.blocks #konsol:before{display:none}
   if(drag.id!==undefined)add(drag.id,pos);else move(drag.i,Math.min(pos,rows.length-1));drag=null
  };
  function view(on){
-  source=on;
+  source=on;$('kWork').classList.toggle('reading',on);
   for(const id of ['kStack','kShelf','kTabs','kClear','kUndo','kRedo'])$(id).hidden=on;
   $('kSource').hidden=$('kTransfer').hidden=!on;$('kView').textContent=on?'Blokları gör':'Kodu gör';area.scrollTop=0
  }
@@ -5862,7 +5968,7 @@ body.blocks #konsol:before{display:none}
  }).observe(snEl,{childList:true});
  $('kDim').onchange=e=>{
   remember();three=e.target.value==='3D';
-  for(const r of rows)if(r.f==='SICRA'&&r.y===(three?'420':'10'))r.y=three?'10':'420';
+  for(const row of rows)for(const r of [row,...(row.more||[])])if(r.f==='SICRA'&&r.y===(three?'420':'10'))r.y=three?'10':'420';
   render()
  };
  $('kReturn').onclick=()=>leave();$('kTransfer').onclick=()=>leave(true);
@@ -5937,5 +6043,66 @@ body.previewOpen #closeReference,body.previewOpen #referenceToggle{display:none!
  show(false)
 })();
 </script>
-</body>
+<style>
+#kids{container-type:inline-size}
+#kids #kWork{display:flex;min-height:0;flex:1;flex-direction:column}
+#kids #kPalette{display:flex;flex-direction:column;min-height:0;max-height:42%;border-top:1px solid var(--kenar)}
+#kids #kSearch{display:flex;align-items:center;gap:6px;padding:6px 10px}
+#kids #kSearch input{width:100%;text-align:left;font-size:14px;font-weight:500}
+#kids #kSearch button{min-width:36px}
+#kids #kShelf{max-height:none;min-height:40px;flex-shrink:1;align-items:start;gap:7px;padding:8px 10px}
+#kids #kShelf button{min-height:38px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#kids #kWork #kArea{min-height:0}
+#kids .piece .fields{gap:8px}
+#kids .piece .ops{display:grid;grid-template-columns:repeat(2,1fr)}
+#kids .piece .ops button{min-height:32px}
+#kids .piece .ops .kGrip{touch-action:none;cursor:grab;font-size:21px;line-height:1}
+#kids .piece.muted{filter:grayscale(.95);opacity:.75}
+#kids .piece.muted .fields{text-decoration:line-through}
+#kids .piece .fields .kPlus{background:#0002;border:1px dashed #ffffff99;color:#fff;align-self:flex-start;min-height:32px}
+#kids .piece .fields .kDel{color:white;border:none;background:#0003;font-size:16px;min-height:30px}
+#kids .piece.target{outline:3px dashed #efa02b;outline-offset:1px}
+#kids #kStack{max-width:735px!important;margin:auto}
+#kids #kStack .hat{justify-content:space-between;gap:20px}
+#kids #kStack .empty{padding:24px 14px;border-radius:16px;border:2px dashed var(--kenar);margin-top:18px;background:var(--surface);font-size:15px}
+#kids .kNumber{font-size:12px;color:var(--soluk)}
+#kids #kHelp{overflow-wrap:anywhere;flex:none}
+#kids .piece .fields select{max-width:calc(100% - 28px)}
+#kids #kShelf button:hover{transform:translateY(-1px)}
+#kids #kShelf button:active{transform:translateY(1px)}
+#kids #kSource{max-width:760px;margin:auto;padding:16px;border-radius:12px;background:var(--surface)}
+#kids #kWork.reading #kPalette{display:none}
+@container (min-width:760px){
+ #kids #kWork{flex-direction:row}
+ #kids #kPalette{width:285px;max-height:none;border-right:1px solid var(--kenar)}
+ #kids #kShelf{display:grid;grid-template-columns:1fr;max-height:none!important}
+ #kids #kArea{padding:24px}
+ #kids #kShelf button{padding:11px 14px;font-size:14px}
+ #kids #kSearch{padding:12px}
+ #kids #kTabs{padding:0 7px}
+ #kids .piece .fields label{font-size:15px}
+ #kids .piece .ops{display:flex}
+ #kids .piece .ops button{min-width:34px}
+ #kids .piece{padding:13px}
+ #kids #kStack .hat{font-size:16px}
+}
+@container (max-width:759px){
+ #kids #kShelf{flex-wrap:nowrap;max-height:none!important;min-height:54px;overflow-x:auto;align-items:center}
+ #kids #kShelf button{flex:none;max-width:235px}
+ #kids #kSearch{padding:3px 8px}
+ #kids #kSearch input{font-size:16px}
+ #kids #kTabs button{min-height:30px}
+ #kids #kHelp{font-size:11px;padding-block:4px}
+ #kids #kPalette{max-height:none;flex:none}
+ #kids #kArea{min-height:80px!important}
+ #kids #kWork{overflow:auto}
+ #kids .piece{align-items:flex-start}
+ #kids .piece .fields label{gap:4px}
+}
+@media(max-width:900px){
+ body.blocks.typing #kids #kWork:has(#kQuery:focus) #kShelf{display:flex}
+ body.blocks.typing #kids #kWork:not(:has(#kQuery:focus)) #kPalette{display:none}
+}
+@media(max-height:600px){#kids #kWork{min-height:230px}#kids #kArea{flex:1!important}}
+</style></body>
 </html>
