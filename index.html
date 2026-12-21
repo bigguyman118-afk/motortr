@@ -5070,23 +5070,7 @@ body.typing #taskStrip{display:none}
  
 })();
 </script>
-<style>#mobilAlt{grid-template-columns:repeat(3,minmax(0,1fr))!important}#codeMode{min-width:0}#kod::placeholder{color:var(--soluk);opacity:.8}</style><script>
-(()=>{
- if(kodAlani.value.trim()||cekirdek.calisiyor||motor3.calisiyor)return;
- const canvas=document.getElementById('oyunAlani'),c=canvas.getContext('2d');
- c.save();
- const bg=c.createLinearGradient(0,0,640,400);
- bg.addColorStop(0,'#172342');bg.addColorStop(1,'#292058');
- c.fillStyle=bg;c.fillRect(0,0,640,400);
- c.fillStyle='#ffffff18';
- for(let x=20;x<640;x+=20)for(let y=20;y<400;y+=20)c.fillRect(x,y,2,2);
- c.beginPath();c.arc(320,146,32,0,2*Math.PI);c.fillStyle='#7356ff';c.fill();
- c.beginPath();c.moveTo(312,133);c.lineTo(312,159);c.lineTo(334,146);c.fillStyle='white';c.fill();
- c.textAlign='center';c.font='bold 24px system-ui';c.fillText('Oyun önizlemesi',320,220);
- c.font='17px system-ui';c.fillStyle='#dedbff';c.fillText('Editöre kodunu yaz ve Çalıştır’a bas.',320,253);
- c.restore()
-})();
-</script>
+<style>#mobilAlt{grid-template-columns:repeat(3,minmax(0,1fr))!important}#codeMode{min-width:0}#kod::placeholder{color:var(--soluk);opacity:.8}</style>
 <style>
 #suggestions{position:fixed;z-index:12000;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--kenar);border-radius:12px;box-shadow:0 10px 35px #10153c29;overflow:hidden;font:13px var(--font-body)}
 #suggestions[hidden]{display:none!important}
@@ -5891,6 +5875,66 @@ body.blocks #konsol:before{display:none}
   if(!active||e.target.matches('input,select,textarea')||document.body.dataset.sekme!=='oyun')return;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();$(e.shiftKey?'kRedo':'kUndo').click()}
  })
+})();
+</script>
+<style>
+body:not(.previewOpen) #oyunKap,body:not(.previewOpen) .sag-sutun>.durum-cubugu{display:none!important}
+@media(min-width:901px){
+ body:not(.previewOpen):not(.referenceOpen) .govde>.sag-sutun{display:none!important}
+ body:not(.previewOpen):not(.referenceOpen) .govde>.duzenleyici-sutun{width:100%;flex:1 1 100%;min-width:0}
+ body:not(.previewOpen):not(.referenceOpen) #kids #kStack{max-width:860px;margin:auto}
+ body:not(.previewOpen):not(.referenceOpen) #kids #kShelf{max-height:30%}
+ body.referenceOpen .sag-sutun .api-panel{width:100%;max-width:none}
+}
+#editorFoot #referenceToggle{font-weight:600}
+#studioState #hidePreview,#refTop #closeReference{margin:0;flex:none;min-width:30px;min-height:30px;padding:4px 7px;background:var(--tint);color:var(--ink);border:1px solid var(--kenar);border-radius:9px;font-size:17px;line-height:1}
+body.previewOpen #closeReference,body.previewOpen #referenceToggle{display:none!important}
+#refTop #refSearch{min-width:0;flex:1}
+@media(max-width:900px){#mobilAlt [data-m=oyun]{flex:1.3}}
+</style>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),body=document.body,side=document.querySelector('.sag-sutun');
+ const mobileTab=document.querySelector('#mobilAlt [data-m=oyun]');
+ function button(id,label,title,container,handler){
+  const b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.title=title;
+  b.setAttribute('aria-label',title);b.onclick=handler;container.append(b);return b
+ }
+ const reference=button('referenceToggle','Komutlar','Komut listesini aç veya kapat',$('editorFoot'),()=>{
+  const open=body.classList.toggle('referenceOpen');
+  reference.setAttribute('aria-expanded',String(open));
+  if(open){side.scrollTop=0;$('refSearch').focus({preventScroll:true})}
+ });
+ function dismissReference(){
+  body.classList.remove('referenceOpen');reference.setAttribute('aria-expanded','false');
+  if(MOB())mobSekme('kod')
+ }
+ button('closeReference','×','Komut listesini kapat',$('refTop'),dismissReference);
+ button('hidePreview','×','Durdur ve önizlemeyi kapat',$('studioState'),()=>$('durdurBtn').click());
+ function show(open){
+  if(!open&&$('oyunKap').classList.contains('expanded'))$('closeGame').click();
+  body.classList.toggle('previewOpen',open);
+  mobileTab.lastChild.textContent=open?'Oyun':'Komutlar';
+  $('calistirBtn').setAttribute('aria-expanded',String(open));
+  side.scrollTop=0;
+  if(!open&&MOB())mobSekme('kod')
+ }
+ $('calistirBtn').setAttribute('aria-controls','oyunKap');
+ $('durdurBtn').addEventListener('click',()=>{dismissReference();show(false)});
+ const run=kullaniciKoduCalistir;
+ kullaniciKoduCalistir=function(code){
+  dismissReference();
+  if(!code.trim()){
+   oyunuBitir();show(false);$('konsol').replaceChildren();
+   log('Önce kod yaz veya Bloklar modunu seç.','bilgi');return
+  }
+  show(true);
+  try{run(code)}finally{
+   if(!cekirdek.calisiyor&&!motor3.calisiyor&&$('konsol').querySelector('.hata'))show(false);
+   else if(document.activeElement===kodAlani)kodAlani.blur()
+  }
+ };
+ show(false)
 })();
 </script>
 </body>
