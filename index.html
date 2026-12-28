@@ -5757,13 +5757,15 @@ body.blocks #konsol:before{display:none}
  root.id='kids';root.setAttribute('aria-label','Bloklarla kodlama');
  root.innerHTML=`<div class="krow"><strong>🧩 Bloklar</strong><select id="kDim" aria-label="Oyun boyutu"><option>2D</option><option>3D</option></select><button id="kView">Kodu gör</button><button id="kReturn">Editöre dön</button></div>
  <div id="kWork"><div id="kPalette"><div id="kSearch"><input type="search" id="kQuery" placeholder="Blok ara…" aria-label="Blok ara"><button id="kReset" aria-label="Aramayı temizle">×</button></div><div class="krow" id="kTabs"></div><div class="krow" id="kShelf"></div></div>
- <div id="kArea"><div id="kStack"></div><pre id="kSource" hidden></pre></div></div>
+ <div id="kArea"><details id="kCoach"><summary>🎯 İlk görev · <span id="kScore"></span></summary>
+ <p>Yıldız sayacını göster, her saniye bir yıldız kazan ve beş yıldızda oyunu bitir.</p><div id="kSteps"></div>
+ <small id="kHint" role="status"></small></details><div id="kStack"></div><pre id="kSource" hidden></pre></div></div>
  <div id="kHelp" role="status"></div>
  <div class="krow"><button id="kUndo">↶ Geri</button><button id="kRedo" aria-label="Yinele">↷</button><button id="kClear">Temizle</button><button id="kTransfer" hidden>Koda aktar</button><button id="kRun">▶ Oyna</button></div>`;
  $('konsol').before(root);
  mode.add(new Option('🧩 Bloklar','BLOCKS'));
  const opener=document.createElement('button');opener.id='startBlocks';opener.textContent='🧩 Bloklar';$('edTools').prepend(opener);
- const categories=['Sahne','Hareket','Kurallar','Olaylar'],colors=['#2864bf','#09765e','#ae4d13','#7543c6'];
+ const categories=['Sahne','Hareket','Kurallar','Olaylar','Sayaç'],colors=['#2864bf','#09765e','#ae4d13','#7543c6','#a43068'];
  const items=[
  ['🌳 Dünya',0,'@','world','orman'],['🎨 Oyuncu',0,'oyuncu rengi @','renk','mor'],
  ['🪙 Para',0,'@ para','count','3'],['🧱 Platform',0,'@ platform','count','3'],
@@ -5789,6 +5791,25 @@ body.blocks #konsol:before{display:none}
  ['⭐ Deneyim kazan',3,'PUAN_ARTISINDA','DENEYIM'],['🎒 Çantayı göster',3,'BASLANGICTA','CANTA']
 
  ];
+ // Eski projelerin blok numaralarını korumak için yeni türler sona eklenir.
+ const meters=['yildiz','elmas','yakıt','bilet'],meterNames=['⭐ Yıldız','💎 Elmas','⛽ Yakıt','🎟 Bilet'];
+ const counterStart=items.length;
+ const counters=[
+  ['🔢 Başlangıç değeri','DEGER % @','sayi','0','Başlangıç'],
+  ['👁 Sayacı göster','GOSTERGE % 20 ~ beyaz'],
+  ['⏱ Her saniye artır','HER 1 ARTTIR % @','adet','1','Her saniye +'],
+  ['📉 Her saniye azalt','HER 1 ARTTIR % -@','adet','1','Her saniye −'],
+  ['🎮 Tuşla artır','TUSA_BAS @ ARTTIR % 1','tus','X','Tuş'],
+  ['🪙 Puan değişince artır','DEGISINCE skor ARTTIR % @','adet','1','Kazanç'],
+  ['🎲 Tuşla zar at','TUSA_BAS @ ZAR_AT % 6','tus','Z','Tuş'],
+  ['💫 Tuşla ikiye katla','TUSA_BAS @ CARP % 2','tus','F','Tuş'],
+  ['🔁 Tuşla sıfırla','TUSA_BAS @ DEGER % 0','tus','R','Tuş'],
+  ['🏆 Hedefe ulaşınca kazan','EN_AZ % @ KAZAN Başardın!','sayi','5','En az'],
+  ['🛑 Alt sınıra inince kaybet','EN_COK % @ KAYBET Tekrar dene!','sayi','0','En çok'],
+  ['🎁 Hedefe ulaşınca can ver','EN_AZ % @ CAN_EKLE 1','sayi','3','En az'],
+  ['🔔 Sayı değişince ses çal','DEGISINCE % SES @','ses','para','Ses']
+ ];
+ for(const [label,pattern,type,x] of counters)items.push([label,4,pattern,type,x]);
  const when=new Map(),then=new Map();
  for(const c of codappCombos.values()){
   const args=c.normal.split(' ').slice(2);
@@ -5803,7 +5824,7 @@ body.blocks #konsol:before{display:none}
  function state(){return JSON.stringify({rows,three})}
  function restore(s){
   const data=JSON.parse(s);
-  if(!Array.isArray(data.rows)||data.rows.length>80||!data.rows.every(r=>Number.isInteger(r.id)&&items[r.id]&&typeof r.x==='string'&&typeof r.y==='string'&&(!r.t||when.has(r.t)&&then.has(r.f))))throw Error();
+  if(!Array.isArray(data.rows)||data.rows.length>80||!data.rows.every(r=>Number.isInteger(r.id)&&items[r.id]&&(r.id<counterStart||meters.includes(r.meter))&&typeof r.x==='string'&&typeof r.y==='string'&&(!r.t||when.has(r.t)&&then.has(r.f))))throw Error();
   if(data.rows.some(r=>r.more&&(!Array.isArray(r.more)||r.more.length>5||r.more.some(x=>!then.has(x.f)||typeof x.y!=='string'))))throw Error();
   rows=data.rows;three=!!data.three
  }
@@ -5817,6 +5838,9 @@ body.blocks #konsol:before{display:none}
    if(r.t){
     const trigger=sentence(when.get(r.t)[0],r.x);
     for(const action of [r,...(r.more||[])])lines.push(trigger+' '+sentence(then.get(action.f)[0],action.y))
+   }else if(r.id>=counterStart){
+    const y=64+meters.indexOf(r.meter)*24;
+    lines.push(sentence(items[r.id][2],r.x).replace('%',r.meter).replace('~',y))
    }else lines.push(sentence(items[r.id][2],r.x))
   }
   return lines.join('\n')
@@ -5834,6 +5858,32 @@ body.blocks #konsol:before{display:none}
   if(get(16).length&&get(19).length&&Number(get(16)[0].x)<=Number(get(19)[0].x))tip='Oyunun süresini hayatta kalma süresinden uzun tut.';
   if(rows.length&&!enabled.length)tip='Bütün bloklar kapalı. Üçgen düğmesiyle birini aç.';
   if(rows.length===80)tip='80 bloğa ulaştın. Yeni bir blok için birini sil.';
+  const steps=$('kSteps');steps.replaceChildren();
+  let count=0;
+  for(const [offset,title,x] of [[1,'Yıldızı göster'],[2,'Saniyede +1','1'],[9,'5 olunca kazan','5']]){
+   const id=counterStart+offset,ok=get(id).some(r=>r.meter===meters[0]&&(!x||Number(r.x)===Number(x)));
+   if(ok)count++;
+   const b=btn(steps,(ok?'✓ ':'＋ ')+title,()=>{
+    const i=rows.findIndex(r=>r.id===id&&r.meter===meters[0]);
+    if(i<0){
+     if(rows.length>=80)return help('Önce bir blok sil.');
+     remember();rows.push({id,meter:meters[0],x:x||'',y:''})
+    }else{
+     remember();rows[i].off=false;if(x)rows[i].x=x
+    }
+    render();follow($('kStack').children[i<0?rows.length:i+1])
+   });
+   b.disabled=ok
+  }
+  $('kScore').textContent=count+'/3';
+  $('kHint').textContent=count===3?'Bloklar hazır! Oyna’ya bas ve sayacı izle.':'Bir adıma dokunarak gerekli bloğu ekle veya düzelt.';
+  for(const [i,m] of meters.entries()){
+   const keys=enabled.filter(r=>r.meter===m).map(r=>r.id-counterStart);
+   if(!keys.length)continue;
+   if(keys.filter(k=>k===0).length>1)tip=meterNames[i]+' için birden fazla başlangıç var. Son değer kullanılır.';
+   else if(keys.includes(10)&&!keys.includes(0))tip=meterNames[i]+' sıfırdan başlıyor. Hemen kaybetmemek için başlangıç değerini kontrol et.';
+   else if(!keys.includes(1))tip=meterNames[i]+' değerini oyun sırasında görmek için Sayaç → Sayacı göster bloğunu ekle.'
+  }
   help(tip)
  }
  function btn(parent,text,fn,title){
@@ -5843,7 +5893,7 @@ body.blocks #konsol:before{display:none}
  function add(id,at=rows.length,eventId,effectId){
   if(rows.length>=80){help('En fazla 80 blok kullanabilirsin.');return}
   const [,group,baseT,baseF,x]=items[id],t=eventId||baseT,f=effectId||baseF;remember();
-  rows.splice(at,0,group===3?{id,t,f,x:when.get(t)[2],y:f==='SICRA'&&!three?'420':then.get(f)[2]}:{id,x:x||'',y:''});
+  rows.splice(at,0,group===3?{id,t,f,x:when.get(t)[2],y:f==='SICRA'&&!three?'420':then.get(f)[2]}:{id,x:x||'',y:'',...(group===4?{meter:rows.slice(0,at).reverse().find(r=>r.meter&&!r.off)?.meter||meters[0]}:{})});
   $('kQuery').blur();render();follow($('kStack').children[at+1])
  }
  function move(i,j){
@@ -5929,7 +5979,7 @@ body.blocks #konsol:before{display:none}
   [...$('kTabs').children].forEach((el,n)=>el.setAttribute('aria-pressed',String(n===i)));
   $('kQuery').value='';drawShelf();
   $('kShelf').scrollTop=0;
-  if(active)help(['Bir sahne bloğu seç. Sayıları ve renkleri değiştirebilirsin.','Zıplamak için boşluğa veya ekrandaki yukarı oka bas.','Her para 10 puan. Üç para için puan hedefini 30 yap.','⚡ Ne zaman?  ↳ Ne olsun? İki kutudan istediğini seç.'][i])
+  if(active)help(['Bir sahne bloğu seç. Sayıları ve renkleri değiştirebilirsin.','Zıplamak için boşluğa veya ekrandaki yukarı oka bas.','Her para 10 puan. Üç para için puan hedefini 30 yap.','⚡ Ne zaman?  ↳ Ne olsun? İki kutudan istediğini seç.','Sayaç sıfırdan başlar. Aynı simgeyi seçen bloklar aynı sayıyı kullanır.'][i])
  }
  categories.forEach((title,i)=>btn($('kTabs'),title,()=>shelf(i)).style.setProperty('--c',colors[i]));
  shelf(0);
@@ -5970,6 +6020,13 @@ body.blocks #konsol:before{display:none}
      const [,kind,sample]=options.get(r[prop]);field(line,r,val,kind,sample)
     }
     extraEffects(fields,r)
+   }else if(g===4){
+    const line=document.createElement('label');line.textContent=label;fields.append(line);
+    select(line,'Sayaç',meters.map((m,i)=>[m,meterNames[i]]),r.meter,v=>{remember();r.meter=v;sync()});
+    if(type){
+     const amount=document.createElement('label');amount.textContent=counters[r.id-counterStart][4];fields.append(amount);
+     field(amount,r,'x',type,def)
+    }
    }else{
     const line=document.createElement('label');line.textContent=label;fields.append(line);field(line,r,'x',type,def)
    }
@@ -5996,7 +6053,7 @@ body.blocks #konsol:before{display:none}
  };
  function view(on){
   source=on;$('kWork').classList.toggle('reading',on);
-  for(const id of ['kStack','kShelf','kTabs','kClear','kUndo','kRedo'])$(id).hidden=on;
+  for(const id of ['kCoach','kStack','kShelf','kTabs','kClear','kUndo','kRedo'])$(id).hidden=on;
   $('kSource').hidden=$('kTransfer').hidden=!on;$('kView').textContent=on?'Blokları gör':'Kodu gör';area.scrollTop=0
  }
  function leave(transfer=false,external=false){
@@ -6123,6 +6180,15 @@ body.previewOpen #closeReference,body.previewOpen #referenceToggle{display:none!
 #kids .piece .fields .kPlus{background:#0002;border:1px dashed #ffffff99;color:#fff;align-self:flex-start;min-height:32px}
 #kids .piece .fields .kDel{color:white;border:none;background:#0003;font-size:16px;min-height:30px}
 #kids .piece.target{outline:3px dashed #efa02b;outline-offset:1px}
+#kids #kTabs{flex-wrap:wrap;gap:2px}
+#kids #kTabs button{font-size:12px;min-width:48px}
+#kids #kCoach{max-width:735px;margin:0 auto 12px;border:1px solid var(--kenar);background:var(--surface);border-radius:14px;padding:10px 14px;font-size:14px}
+#kids #kCoach summary{cursor:pointer;font-weight:700}
+#kids #kScore{color:var(--accent)}
+#kids #kCoach p{margin:8px 0}
+#kids #kSteps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#kids #kSteps button{min-height:40px;background:#6741be;color:white;border:none;border-radius:10px;padding:8px}
+#kids #kSteps button:disabled{opacity:1;color:#06553d;background:#ccf7e5}
 #kids #kStack{max-width:735px!important;margin:auto}
 #kids #kStack .hat{justify-content:space-between;gap:20px}
 #kids #kStack .empty{padding:24px 14px;border-radius:16px;border:2px dashed var(--kenar);margin-top:18px;background:var(--surface);font-size:15px}
