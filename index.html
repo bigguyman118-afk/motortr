@@ -3870,6 +3870,34 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
  ['DEGISINCE ad','DEGISINCE skor SES para','Değer değiştiğinde çalışır.'],
  ['YERE_ININCE nesne','YERE_ININCE oyuncu SES zipla','Havadan zemine inişte çalışır.']
  ]);
+ // Her örnek hem komut rehberini hem de uygulamalı dersi besler.
+ const workshop=[
+  ['YUZDE_ARTIR','sayi',80,25,'Güç iksiri','İksir mevcut güce onun yüzde 25’ini ekler. Önce 80’in dörtte birini bul.',(x,n)=>x+x*n/100],
+  ['YUZDE_AZALT','sayi',60,20,'Zırhlı hasar','Zırh hasarın yüzde 20’sini engeller. Hasarın beşte birini çıkar.',(x,n)=>x-x*n/100],
+  ['TAVANA_YUVARLA','',3.2,null,'Cephane kutuları','3,2 kutu için dört kutu taşıman gerekir. Yukarıdaki en yakın tam sayıyı bul.',x=>Math.ceil(x)],
+  ['TABANA_YUVARLA','',7.8,null,'Tam biletler','7,8 biletlik paran var. Yalnızca tam biletleri say.',x=>Math.floor(x)],
+  ['ADIMA_YUVARLA','guc',73,20,'Izgaraya oturt','Konumu 20’nin en yakın katına taşı. 60 ve 80 arasından yakın olanı seç.',(x,n)=>Math.round(x/n)*n],
+  ['ISARET_CEVIR','',-12,null,'Geri tepme','Hızın büyüklüğünü koruyup yönünü değiştir. Eksiyle eksinin çarpımını düşün.',x=>-x],
+  ['ISARET_BUL','',-24,null,'Yön sensörü','Negatif hız için −1, dururken 0, pozitif hız için 1 üret.',x=>Math.sign(x)],
+  ['KARE_AL','',9,null,'Kare harita','Bir kenarı 9 kare olan haritadaki hücreleri say. Kenarı kendisiyle çarp.',x=>x*x],
+  ['KAREKOK_AL','',144,null,'Haritanın kenarı','144 hücreli kare haritanın kenarını bul. Hangi sayının karesi 144 eder?',x=>Math.sqrt(Math.max(0,x))],
+  ['HEDEFE_KALAN','sayi',38,50,'Kalan yıldızlar','50 yıldızlık hedefe ulaşmak için eksik miktarı hesapla. Hedefi geçersen sonuç sıfırdır.',(x,n)=>Math.max(0,n-x)],
+  ['ORTA_NOKTA','sayi',40,120,'Kamera merkezi','Kamera iki konumun tam ortasında dursun. Konumları toplayıp ikiye böl.',(x,n)=>(x+n)/2],
+  ['DONGUSEL_SAY','adet',-1,6,'Dönen envanter','Altı yuvayı 0’dan 5’e kadar numarala. İlk yuvadan bir adım geri gidince son yuvaya dön.',(x,n)=>((Math.floor(x)%n)+n)%n]
+ ];
+ const descriptions=[
+  'Değeri belirtilen yüzde kadar artırır.','Değeri belirtilen yüzde kadar azaltır.',
+  'Yukarı doğru tam sayıya yuvarlar.','Aşağı doğru tam sayıya yuvarlar.',
+  'Verilen adımın en yakın katına yuvarlar. Eşit uzaklıkta büyük katı seçer.',
+  'İşareti tersine çevirir.','İşareti −1, 0 veya 1 olarak kaydeder.',
+  'Değeri kendisiyle çarpar.','Karekökü alır. Negatif değerlerde sıfır verir.',
+  'Hedefe kalan miktarı hesaplar. Sonuç sıfırın altına düşmez.',
+  'Değer ile verilen sayının ortalamasını alır.','Aşağı yuvarlayıp 0 ile yuva sayısının bir eksiği arasında döndürür.'
+ ];
+ group('Oyun matematiği','action',workshop.map(([key,kind,x,n],i)=>[
+  (key+' ad '+kind).trim(),key+' sonuc'+(kind?' '+n:''),descriptions[i]
+ ]));
+ workshop.forEach(([key,kind,x,n,title,tip,calc])=>Object.assign(registry.get(key),{calc,x,n,titleLesson:title,tip}));
  group('Değişkenler ve puan','action',[
  ['DEGER ad sayi','DEGER enerji 50','Adlı sayıyı oluşturur veya yeni değer verir.'],
  ['ARTTIR ad sayi','ARTTIR enerji 10','Sayıyı artırır. Negatif miktar azaltır.'],
@@ -4128,7 +4156,7 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
    if(key==='TAKAS'&&reserved.includes(args[1]))fail('Takas için iki özel değişken kullan.');
    if((key==='CAN_SINIRI'&&args[0]<1)||(['KATINDA','ZAR_AT'].includes(key)&&args[1]<1))fail('Pozitif tam sayı kullan.');
    if(['RASTGELE','SINIR_DEGER','ARALIKTA','ARALIK_DISI'].includes(key)&&args[1]>args[2])fail('Alt sınır üst sınırdan büyük olamaz.');
-   if(['REKOR_TUT','HIZ_OLC','YUZDE_HESAPLA','ZAR_AT','DEGERE_YAKLAS','DEGER','ARTTIR','CARP','RASTGELE','KOPYALA','TOPLA','CIKAR','SINIR_DEGER','KRONOMETRE','BOL','KALAN','YUVARLA','MUTLAK','TAKAS','TERSLE','KONUM_OKU','MESAFE_OLC','YENILENME','TUKETIM','GERI_SAY'].includes(key)&&reserved.includes(args[0]))fail('SKOR, CAN ve SURE ayrılmış adlardır.');
+   if((d.calc||['REKOR_TUT','HIZ_OLC','YUZDE_HESAPLA','ZAR_AT','DEGERE_YAKLAS','DEGER','ARTTIR','CARP','RASTGELE','KOPYALA','TOPLA','CIKAR','SINIR_DEGER','KRONOMETRE','BOL','KALAN','YUVARLA','MUTLAK','TAKAS','TERSLE','KONUM_OKU','MESAFE_OLC','YENILENME','TUKETIM','GERI_SAY'].includes(key))&&reserved.includes(args[0]))fail('SKOR, CAN ve SURE ayrılmış adlardır.');
    return r
   }
  window.inspectRule=inspectRule;
@@ -4172,6 +4200,7 @@ header h1,#atolye .modelTop strong{font-weight:780;color:#19213d}
   const points=new Map();
   function act(r){
    const [a,b,c]=r.args,o=map.get(a),other=map.get(b);
+   if(r.d.calc)return write(a,r.d.calc(value(a),b));
    switch(r.key){
     case 'NOKTA_KAYDET':points.set(a,axes.map(k=>o[k]));return;
     case 'NOKTAYA_DON':axes.forEach((k,i)=>{position(o,k,points.get(a)?.[i]??start.get(a)[k]);o['v'+k]=0});return;
@@ -4913,6 +4942,20 @@ body.typing #taskStrip{display:none}
   const k=[scene||basic,extra].filter(Boolean).join('\n');
   DERSLER.push({b:(DERSLER.length+1)+' · '+title,a,g,i,k,answer,c:s=>regex?regex.test(s):s.split('\n').includes(norm(answer))})
  }
+ const labStart=DERSLER.length;
+ for(const rule of codappRuleTypes.values()){
+  if(!rule.calc)continue;
+  const {key,x,n,calc,example,titleLesson,tip,help}=rule;
+  const start='DEGER sonuc '+x,expected=calc(x,n);
+  const k=basic+'\n'+start+'\nGOSTERGE sonuc 20 35 beyaz';
+  DERSLER.push({b:(DERSLER.length+1)+' · '+titleLesson,a:help+' '+tip,
+   g:'Son satıra '+key+' komutunu ekle.',
+   i:'Önce komutu, sonra sonuc adını yaz.'+(n==null?' Başka değer gerekmez.':' Sonuna '+n+' ekle.'),
+   k,answer:example,quiz:{x,expected,tip},c:s=>{
+    const lines=s.split('\n').filter(l=>l.split(' ')[1]==='SONUC');
+    return lines.length===3&&lines[0]===norm(start)&&lines[1].startsWith('GOSTERGE SONUC ')&&lines[2]===norm(example)
+   }})
+ }
  const fixes=[
   s=>s.replace('lacivert','mor'),'+KARE kutu2 240 240 60 pembe',s=>s.replace('kirmizi','sari'),
   '+PLATFORM p3 490 145 100','+PARA para2 270 260\nPARA para3 300 260','+DUSMAN dusman2 450 344','+HEDEF bayrak 470 180',
@@ -4944,7 +4987,7 @@ body.typing #taskStrip{display:none}
  <div id="courseHome"><div class="courseTools"><button id="resumeCourse" class="primary">Devam et</button><button id="backToCode">Oyunuma dön</button></div>
  <input type="search" id="lessonSearch" placeholder="Ders veya komut ara" aria-label="Ders ara"><div class="courseList"></div></div>
  <div id="coursePage" hidden><div class="courseTools"><button id="allLessons">← Tüm dersler</button><button id="resumeCode">Oyunuma dön</button></div>
- <h3 id="lessonName"></h3><p id="explainLesson"></p><div class="task"><strong>Görevin</strong><span id="mission"></span></div>
+ <h3 id="lessonName"></h3><p id="explainLesson"></p><div id="prediction" hidden><strong id="predictTitle"></strong><div class="courseTools" id="choices"></div><p role="status" id="predictFeedback"></p></div><div class="task"><strong>Görevin</strong><span id="mission"></span></div>
  <div class="courseTools"><button class="primary" id="loadLesson">Kodu aç</button><button id="checkLesson">Kontrol et</button></div>
  <p role="status" id="feedback"></p>
  <details id="hintBlock"><summary>İpucu</summary><p id="hint"></p></details>
@@ -4961,7 +5004,7 @@ body.typing #taskStrip{display:none}
   $('coursePage').hidden=true;$('courseHome').hidden=false;progress();
   const list=school.querySelector('.courseList');list.replaceChildren();
   const q=norm($('lessonSearch').value.trim());
-  for(const [start,end,title] of [[0,8,'Temel oyun yapımı'],[8,14,'3D ve aksiyon'],[14,21,'Seviyeler ve modeller'],[21,26,'Olaylar ve sayaçlar'],[26,total,'Hareket ve görevler']]){
+  for(const [start,end,title] of [[0,8,'Temel oyun yapımı'],[8,14,'3D ve aksiyon'],[14,21,'Seviyeler ve modeller'],[21,26,'Olaylar ve sayaçlar'],[26,labStart,'Hareket ve görevler'],[labStart,total,'Oyun matematiği']]){
    let first=true;
    DERSLER.slice(start,end).forEach((d,j)=>{
     const n=start+j;if(q&&!norm([d.b,d.g,d.a,d.solution].join(' ')).includes(q))return;
@@ -4976,7 +5019,24 @@ body.typing #taskStrip{display:none}
   $('nextLesson').classList.remove('primary');
   index=n;const d=DERSLER[n];save();progress();
   $('courseHome').hidden=true;$('coursePage').hidden=false;$('lessonName').textContent=d.b;
-  $('explainLesson').innerHTML=d.a;$('mission').textContent=d.g;$('hint').textContent=d.i;
+  $('explainLesson').innerHTML=d.a;$('mission').textContent=d.quiz?'Tahminini kodla doğrula. '+d.g:d.g;$('hint').textContent=d.i;
+  $('prediction').hidden=!d.quiz;
+  if(d.quiz){
+   const {x,expected,tip}=d.quiz;
+   $('predictTitle').textContent='Başlangıç değeri '+x+'. Sence sonuç kaç?';
+   $('choices').replaceChildren();$('predictFeedback').textContent='';
+   const options=[expected,expected+1,expected>1?expected-1:expected+2];
+   for(const v of options.slice(n%3).concat(options.slice(0,n%3))){
+    const button=document.createElement('button');button.textContent=v;
+    button.onclick=()=>{
+     const ok=v===expected;
+     button.disabled=true;
+     $('predictFeedback').textContent=ok?'✓ Doğru! Şimdi kodda dene.':'Tekrar dene. '+tip;
+     if(ok)for(const b of $('choices').children)b.disabled=true
+    };
+    $('choices').append(button)
+   }
+  }
   $('answer').textContent=d.solution;$('hintBlock').open=$('answerBlock').open=false;
   $('previousLesson').disabled=!n;$('nextLesson').textContent=n===total-1?'Ders listesi':'Sonraki →';
   $('loadLesson').textContent=active===n?'Baştan başla':'Kodu aç';
@@ -5022,6 +5082,7 @@ body.typing #taskStrip{display:none}
     const key=norm(d.answer.split(' ')[0]),attempt=clean.split('\n').find(s=>s.startsWith(key+' '));
     why=attempt?'Komutu buldum. Parametreleri kontrol et. '+d.i:'Eksik komut: '+key+'. '+d.i
    }
+   if(d.quiz&&clean.split('\n').includes(norm(d.answer)))why='Başlangıç değerini ve göstergeyi koru. İşlemi bu iki satırın altına yalnızca bir kez yaz.';
    feedback.textContent='Bir adım daha. '+why;return
   }
   done.add(index);const saved=save();progress();feedback.classList.add('success');
